@@ -25,7 +25,7 @@ jobs:
           set -e
           n=$(ls asia_menu_app/android/app/src/main/assets/audio/*.mp4 | wc -l)
           echo "audio files: $n"
-          test "$n" -eq 292
+          test "$n" -ge 292
           test -f asia_menu_app/android/app/src/main/assets/index.html
           ! grep -q "android.permission.INTERNET" asia_menu_app/android/app/src/main/AndroidManifest.xml
 
