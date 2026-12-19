@@ -65,7 +65,7 @@ public class MainActivity extends Activity {
         // 인터넷 권한 자체가 없고, 네트워크 로드도 차단해 100% 오프라인으로 동작한다.
         settings.setBlockNetworkLoads(true);
 
-        webView.setBackgroundColor(0xFFFFF7EF);
+        webView.setBackgroundColor(0xFFFFF8F0);
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {

@@ -4,965 +4,1045 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<title>중국 식당 주문·한자</title>
+<title>중국메뉴학습</title>
 <style>
 :root{
-  --bg:#FFF7EF; --card:#FFFFFF; --text:#2B1A10; --muted:#8C6E5A;
+  --bg:#FFF8F0; --bg-soft:#FBEEE1; --card:#FFFFFF; --text:#2B1A10; --muted:#8C6E5A;
   --primary:#E2481B; --primary-d:#B93210; --primary-soft:#FFE7D6;
   --border:#F0DCCC; --chip:#FBEDE0; --chip-active:#E2481B;
   --ok:#15803D; --ok-bg:#E6F5EA; --bad:#B91C1C; --bad-bg:#FDE8E8;
-  --shadow:0 4px 14px rgba(120,50,10,.10);
+  --gold:#D99A00;
+  --shadow:0 4px 16px rgba(120,50,10,.10);
   --tab-h:64px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
 }
 @media (prefers-color-scheme: dark){
   :root{
-    --bg:#17100C; --card:#231812; --text:#F8EEE4; --muted:#BFA792;
+    --bg:#17100C; --bg-soft:#1F1610; --card:#231812; --text:#F8EEE4; --muted:#BFA792;
     --primary:#FF7B47; --primary-d:#FFA477; --primary-soft:#3A2417;
     --border:#3A2A20; --chip:#2B1E16; --chip-active:#FF7B47;
     --ok:#4ADE80; --ok-bg:#143022; --bad:#F87171; --bad-bg:#3A1717;
-    --shadow:0 4px 14px rgba(0,0,0,.35);
+    --gold:#F2B84B;
+    --shadow:0 4px 16px rgba(0,0,0,.35);
   }
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
-body{min-height:100vh;font-size:16px;line-height:1.45;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;touch-action:manipulation;}
+body{min-height:100vh;font-size:16px;line-height:1.45;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;}
 button,input{font-family:inherit;color:inherit}
-.hz{font-family:"Noto Sans CJK SC","Noto Sans SC","Source Han Sans SC","PingFang SC","Microsoft YaHei","Noto Sans KR",sans-serif;font-weight:800;letter-spacing:.02em;}
+button{cursor:pointer}
+.hz{font-family:"Noto Sans CJK SC","Noto Sans SC","Noto Sans CJK JP","Noto Sans JP","Source Han Sans SC","PingFang SC","Microsoft YaHei","Noto Sans KR",sans-serif;}
+.hidden{display:none !important}
 
 /* ---------- top bar ---------- */
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(8px + var(--safe-t)) 14px 8px;background:var(--bg);border-bottom:1px solid var(--border);}
-.brand{display:flex;align-items:center;gap:10px;min-width:0}
-.logo{font-size:26px;line-height:1}
-.topbar h1{margin:0;font-size:18px;font-weight:800;white-space:nowrap}
-.topbar p{margin:0;font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.offline{flex:0 0 auto;font-size:11.5px;font-weight:700;color:var(--ok);background:var(--ok-bg);border-radius:999px;padding:4px 8px;}
+.topbar{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:calc(10px + var(--safe-t)) 12px 10px;
+  background:var(--bg);
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+.brand-mark{font-size:20px;line-height:1}
+.app-title{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--border);flex:none}
+.lang-switch button{border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:6px 9px;border-radius:999px;line-height:1}
+.lang-switch button.active{background:var(--primary);color:#fff}
 
 /* ---------- layout ---------- */
-#main{padding:10px 12px 112px;}
-body.has-cart #main{padding-bottom:176px;}
-.view{display:none}
-.view.active{display:block}
+.main{max-width:560px;margin:0 auto;padding:12px 12px calc(var(--tab-h) + 24px + var(--safe-b));}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
 
 /* ---------- chips ---------- */
-.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none;-webkit-overflow-scrolling:touch;}
-.chips::-webkit-scrollbar{display:none}
-.chip{flex:0 0 auto;border:1px solid var(--border);background:var(--chip);border-radius:999px;padding:8px 14px;font-size:14.5px;font-weight:700;min-height:40px;cursor:pointer;}
-.chip.active{background:var(--primary);border-color:var(--primary);color:#fff;}
-.chip.toggle.on{background:var(--ok);border-color:var(--ok);color:#fff;}
-.chip .hz{font-weight:800;margin-left:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+.chip{border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;line-height:1.2}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
 
-/* ---------- cards ---------- */
-.pcard,.mcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:var(--shadow);}
-.prow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
-.hz-lg{font-size:30px;line-height:1.25;}
-.hz-md{font-size:25px;line-height:1.3;}
-.hz-sm{font-size:19px;line-height:1.3;}
-.py{color:var(--primary);font-weight:700;font-size:15px;margin-top:2px;word-break:break-word;}
-.hg{color:var(--muted);font-size:15px;}
-.ko{font-size:19px;font-weight:800;margin-top:6px;}
-.ko-sm{font-size:16.5px;}
-.note{font-size:13px;color:var(--muted);margin-top:4px;}
-.pactions{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;}
-.catpill{font-size:12px;font-weight:700;color:var(--muted);background:var(--chip);border-radius:999px;padding:4px 10px;white-space:nowrap;}
+/* ---------- progress ---------- */
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 4px 6px}
+.progress{height:8px;border-radius:999px;background:var(--chip);overflow:hidden;margin-bottom:12px}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .25s ease}
 
-.listen{flex:0 0 auto;border:1px solid var(--border);background:var(--primary-soft);color:var(--primary-d);border-radius:999px;padding:9px 13px;font-size:14px;font-weight:800;min-height:42px;cursor:pointer;}
-.listen.sq{padding:8px 11px;font-size:17px;}
-.listen.playing{background:var(--primary);border-color:var(--primary);color:#fff;animation:pulse .9s infinite;}
-.btn.ghost{border:1px solid var(--border);background:var(--card);color:var(--text);border-radius:999px;padding:8px 13px;font-size:14px;font-weight:700;min-height:40px;cursor:pointer;}
-.btn.big{border:none;border-radius:14px;min-height:52px;padding:12px 16px;font-size:17px;font-weight:800;cursor:pointer;}
-.btn.big.primary{background:var(--primary);color:#fff;}
-.btn.big.ghost2{background:var(--card);border:1px solid var(--border);color:var(--text);}
-@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+/* ---------- flashcard ---------- */
+.flashcard{background:var(--card);border:1px solid var(--border);border-radius:26px;padding:16px 14px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.flashcard.memorized{border-color:var(--ok)}
+.flashcard.memorized::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ok-bg),transparent 30%);opacity:.55;pointer-events:none}
+.flashcard>*{position:relative}
+.flash-hz{font-size:clamp(96px,30vw,128px);line-height:1.08;font-weight:800;text-align:center;margin:2px 0 0;letter-spacing:.02em}
+.pinyin{text-align:center;font-size:22px;font-weight:800;color:var(--primary);letter-spacing:.01em;margin-top:2px}
+.meaning{text-align:center;font-size:26px;font-weight:800;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.meaning.lang-ja{font-size:22px}
+.meaning.lang-en{font-size:24px}
+.hangul{text-align:center;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
+.mem-flag{position:absolute;top:12px;right:12px;background:var(--ok-bg);color:var(--ok);font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid var(--ok)}
 
-.mrow{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;}
-.mgrow{min-width:0;flex:1 1 auto;}
-.mfoot{display:flex;align-items:center;gap:8px;margin-top:10px;}
-.mspacer{flex:1 1 auto;}
-.addbtn{border:none;border-radius:999px;padding:10px 16px;min-height:44px;font-size:15px;font-weight:800;background:var(--primary);color:#fff;cursor:pointer;}
-.addbtn.in-cart{background:var(--ok-bg);color:var(--ok);border:1px solid var(--ok);}
+.btn-audio{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:14px auto 0;padding:14px 20px;min-width:74%;max-width:100%;
+  border:none;border-radius:16px;background:var(--primary);color:#fff;
+  font-size:16.5px;font-weight:800;box-shadow:0 3px 10px rgba(226,72,27,.28);
+  transition:transform .08s ease;
+}
+.btn-audio:active{transform:scale(.97)}
+.btn-audio .audio-ico{font-size:19px;display:inline-block}
+.btn-audio.playing{animation:pulse .9s ease-in-out infinite;background:var(--primary-d)}
+.btn-audio.playing .audio-ico{animation:wiggle .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(226,72,27,.45)}50%{box-shadow:0 0 0 9px rgba(226,72,27,0)}}
+@keyframes wiggle{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.btn-audio-sm{margin:10px auto 0;padding:11px 16px;font-size:14.5px;min-width:0}
 
-.searchwrap{margin:2px 0 8px;}
-#menuSearch{width:100%;border:1.5px solid var(--border);background:var(--card);border-radius:14px;padding:12px 14px;font-size:16px;outline:none;}
-#menuSearch:focus{border-color:var(--primary);}
-.list-head{font-size:13px;color:var(--muted);font-weight:700;margin:0 2px 8px;}
-.empty{text-align:center;color:var(--muted);padding:30px 10px;font-size:15px;}
+.ex-title{font-size:12px;font-weight:800;color:var(--muted);margin:16px 4px 6px;letter-spacing:.02em}
+.ex-list{display:flex;flex-direction:column;gap:6px}
+.ex-row{display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:9px 10px 9px 12px}
+.ex-hz{font-size:20px;font-weight:800;white-space:nowrap}
+.ex-mean{flex:1;font-size:13.5px;font-weight:600;color:var(--text);min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.ex-play{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+.ex-play.playing{background:var(--primary);border-color:var(--primary);animation:pulse .9s ease-in-out infinite}
+.ex-none{flex:none;width:38px;text-align:center;color:var(--muted);opacity:.4}
 
-/* ---------- floating cart bar ---------- */
-.cartbar{position:fixed;left:12px;right:12px;bottom:calc(var(--tab-h) + var(--safe-b) + 10px);z-index:30;height:56px;border:none;border-radius:16px;padding:0 16px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--primary),#F59E0B);color:#fff;font-size:16px;font-weight:800;box-shadow:0 8px 20px rgba(200,70,20,.35);cursor:pointer;}
-.cartbar .cb-ico{font-size:20px}
-.cartbar .cb-text{flex:1 1 auto;text-align:left}
-.cartbar .cb-go{font-size:14px;opacity:.95}
-.cartbar.hidden{display:none}
-
-/* ---------- tab bar ---------- */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;height:calc(var(--tab-h) + var(--safe-b));padding-bottom:var(--safe-b);background:var(--card);border-top:1px solid var(--border);}
-.tab{flex:1 1 0;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12.5px;font-weight:700;color:var(--muted);cursor:pointer;}
-.tab span{font-size:22px;line-height:1.1}
-.tab.active{color:var(--primary);}
-.tab.active b{font-weight:900}
-
-/* ---------- overlays ---------- */
-.overlay{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;padding:calc(12px + var(--safe-t)) 16px calc(16px + var(--safe-b));overflow-y:auto;}
-.overlay.hidden{display:none}
-.ov-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex:0 0 auto;}
-.ov-label{font-size:13px;font-weight:700;color:var(--muted);}
-.closebtn{border:1px solid var(--border);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:800;min-height:40px;cursor:pointer;}
-.ov-body{flex:1 1 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:10px;padding:10px 0;}
-.ov-hz{font-weight:900;line-height:1.2;word-break:break-word;max-width:100%;}
-.ov-hz.s1{font-size:min(24vw, 190px, 34vh);}
-.ov-hz.s2{font-size:min(18vw, 150px, 30vh);}
-.ov-hz.s3{font-size:min(13vw, 110px, 24vh);}
-.ov-hz.s4{font-size:min(9.5vw, 80px, 18vh);}
-.ov-hz.s5{font-size:min(7.2vw, 60px, 14vh);}
-.ov-py{font-size:23px;font-weight:800;color:var(--primary);}
-.ov-hg{font-size:21px;color:var(--muted);font-weight:700;}
-.ov-ko{font-size:25px;font-weight:900;}
-.ov-note{font-size:15px;color:var(--muted);}
-.ov-actions{display:flex;gap:10px;width:100%;max-width:420px;justify-content:center;flex-wrap:wrap;}
-.ov-actions .btn.big{flex:1 1 150px;}
-.ov-order{width:100%;text-align:left;font-weight:800;line-height:1.55;background:var(--card);border:2px solid var(--primary);border-radius:18px;padding:16px;}
-.ov-order.o1{font-size:min(clamp(28px,7.5vw,58px), 9vh)}
-.ov-order.o2{font-size:min(clamp(25px,6vw,48px), 7.5vh)}
-.ov-order.o3{font-size:min(clamp(22px,5vw,40px), 6vh)}
-.ov-order.o4{font-size:min(clamp(19px,4vw,32px), 5vh)}
-.ov-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.ov-chip{background:var(--primary-soft);color:var(--primary-d);border-radius:999px;padding:6px 14px;font-size:18px;font-weight:800;}
-.ov-tip{font-size:13px;color:var(--muted)}
-.orderbody{justify-content:flex-start;padding-top:12px;overflow-y:auto;}
-
-/* ---------- cart sheet ---------- */
-.sheet{position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.45);display:flex;flex-direction:column;justify-content:flex-end;}
-.sheet.hidden{display:none}
-.sheet-inner{background:var(--bg);border-radius:22px 22px 0 0;max-height:92vh;display:flex;flex-direction:column;overflow:hidden;}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 16px;border-bottom:1px solid var(--border);flex:0 0 auto;}
-.sheet-head h2{margin:0;font-size:18px;font-weight:900;}
-.sheet-body{overflow-y:auto;padding:12px 16px calc(20px + var(--safe-b));}
-.citem{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:10px 10px;margin-bottom:8px;}
-.citem-main{flex:1 1 auto;min-width:0;}
-.citem-ko{font-size:13px;color:var(--muted);}
-.qty{display:flex;align-items:center;gap:2px;flex:0 0 auto;}
-.qbtn{width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:var(--chip);font-size:20px;font-weight:800;line-height:1;cursor:pointer;}
-.qnum{min-width:26px;text-align:center;font-weight:900;font-size:17px;}
-.delbtn{flex:0 0 auto;width:40px;height:40px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--bad);font-size:15px;font-weight:800;cursor:pointer;}
-.sect-label{font-size:13px;font-weight:800;color:var(--muted);margin:14px 2px 8px;}
-.orderbox{background:var(--card);border:2px solid var(--primary);border-radius:16px;padding:12px 14px;font-size:20px;font-weight:800;line-height:1.55;word-break:break-word;}
-.orderbox .hz{font-weight:800}
-.orderbox.empty{border-color:var(--border);color:var(--muted);font-size:15px;font-weight:600;}
-.sheet-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;}
-.sheet-actions .btn.big{flex:1 1 140px;}
-.mini-note{font-size:12.5px;color:var(--muted);margin-top:8px}
+.controls{display:flex;gap:6px;margin-top:12px}
+.btn-nav{flex:1;padding:13px 4px;border-radius:14px;border:1px solid var(--border);background:var(--chip);font-size:14.5px;font-weight:800;white-space:nowrap}
+.btn-nav.btn-next{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-mem{flex:1.25;padding:13px 4px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:14.5px;font-weight:800;white-space:nowrap;color:var(--muted)}
+.btn-mem.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn-shuffle{margin-top:8px;width:100%;padding:11px;border-radius:14px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:13.5px;font-weight:700}
 
 /* ---------- quiz ---------- */
-.seg{display:flex;background:var(--chip);border-radius:14px;padding:4px;gap:4px;margin:2px 0 10px;}
-.seg button{flex:1 1 0;border:none;background:transparent;border-radius:11px;padding:10px 6px;font-size:15px;font-weight:800;color:var(--muted);cursor:pointer;}
-.seg button.active{background:var(--card);color:var(--primary);box-shadow:var(--shadow);}
-.stats{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
-.stat{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:7px 10px;font-size:13px;font-weight:700;color:var(--muted);}
-.stat b{color:var(--text);font-size:15px;font-weight:900;}
-.qcard{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:16px 14px 14px;text-align:center;box-shadow:var(--shadow);}
-.qhint{font-size:13px;color:var(--muted);font-weight:700;}
-.qhanzi{font-weight:900;line-height:1.2;margin:8px 0 4px;word-break:break-word;}
-.qhanzi.s1{font-size:min(21vw, 110px, 26vh);}
-.qhanzi.s2{font-size:min(17vw, 88px, 22vh);}
-.qhanzi.s3{font-size:min(12vw, 64px, 17vh);}
-.qhanzi.s4{font-size:min(8.4vw, 46px, 13vh);}
-.qhanzi.s5{font-size:min(6.2vw, 36px, 10vh);}
-.qask{font-size:14px;color:var(--muted);font-weight:700;}
-.opts{display:flex;flex-direction:column;gap:10px;margin-top:14px;}
-.opt{background:var(--card);border:2px solid var(--border);border-radius:14px;padding:14px;font-size:18px;font-weight:800;text-align:left;min-height:56px;cursor:pointer;}
-.opt.correct{border-color:var(--ok);background:var(--ok-bg);color:var(--ok);}
-.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad);}
-.feedback{margin-top:14px;border-radius:18px;padding:14px;background:var(--card);border:2px solid var(--border);}
-.feedback.ok{border-color:var(--ok);}
-.feedback.bad{border-color:var(--bad);}
-.fb-title{font-size:17px;font-weight:900;margin-bottom:6px;}
-.feedback.ok .fb-title{color:var(--ok);}
-.feedback.bad .fb-title{color:var(--bad);}
-.fb-row{display:flex;align-items:center;justify-content:space-between;gap:10px;}
-.fb-hz{font-size:32px;line-height:1.25;}
-.fb-ko{font-size:19px;font-weight:800;margin-top:2px;}
-.nextbtn{width:100%;margin-top:12px;min-height:54px;border-radius:14px;background:var(--primary);color:#fff;font-size:18px;font-weight:900;border:none;cursor:pointer;}
+.quiz-toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.quiz-toprow .chips{flex:1;margin-bottom:10px}
+.btn-reset{flex:none;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.btn-reset.armed{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 2px 6px;text-align:center}
+.stat b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px 14px 16px;box-shadow:var(--shadow);text-align:center}
+.q-prompt{font-size:13px;font-weight:800;color:var(--muted)}
+.q-hz{margin:6px auto 0;font-weight:800;line-height:1.15;word-break:keep-all}
+.q-hz.char{font-size:clamp(88px,26vw,112px)}
+.q-hz.menu{font-size:clamp(34px,9.6vw,46px);letter-spacing:.02em}
+.options{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border-radius:15px;border:1.5px solid var(--border);background:var(--card);font-size:15.5px;font-weight:700;box-shadow:0 2px 6px rgba(120,50,10,.06);transition:transform .06s ease}
+.opt:active{transform:scale(.985)}
+.opt-key{flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--muted);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt-text{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.correct .opt-key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt.wrong .opt-key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.feedback{margin-top:12px;padding:13px 14px;border-radius:18px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)}
+.feedback.ok{border-color:var(--ok);background:var(--ok-bg)}
+.feedback.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb-title{font-size:16px;font-weight:800}
+.feedback.ok .fb-title{color:var(--ok)}
+.feedback.bad .fb-title{color:var(--bad)}
+.fb-answer{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.fb-hz{font-size:26px;font-weight:800}
+.fb-hz.single{font-size:40px}
+.fb-pinyin{font-size:15px;font-weight:800;color:var(--primary)}
+.fb-meaning{font-size:15.5px;font-weight:700;margin-top:2px}
+.fb-break-title{font-size:12px;font-weight:800;color:var(--muted);margin-top:10px}
+.fb-breakdown{margin-top:4px;font-size:14px;font-weight:600;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.tk{display:inline-block;white-space:nowrap;margin-right:2px}
+.tk .tk-hz{font-weight:800}
+.tk-m{color:var(--text);opacity:.85}
+.tk-sep{color:var(--muted);margin:0 4px}
+.btn-primary{width:100%;margin-top:12px;padding:14px;border:none;border-radius:15px;background:var(--primary);color:#fff;font-size:16px;font-weight:800;box-shadow:0 3px 10px rgba(226,72,27,.25)}
 
-/* ---------- wordbook ---------- */
-.wrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:12px 14px;margin-bottom:8px;cursor:pointer;}
-.wrow-hz{font-size:30px;min-width:74px;line-height:1.2;}
-.wrow-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;}
-.wrow-mid .py{font-size:14px;margin:0;display:inline}
-.wrow-mid .hg{font-size:14px;}
-.wrow-ko{font-size:17px;font-weight:800;}
-.wrow-tip{font-size:12.5px;color:var(--muted);}
-.wrow-ico{font-size:18px;color:var(--primary);}
-.wrow.playing{border-color:var(--primary);background:var(--primary-soft);}
+/* ---------- list ---------- */
+.seg{display:flex;gap:4px;padding:3px;background:var(--chip);border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+.seg-btn{flex:1;border:none;background:transparent;border-radius:11px;padding:10px 6px;font-size:14px;font-weight:800;color:var(--muted)}
+.seg-btn.active{background:var(--card);color:var(--primary);box-shadow:0 1px 4px rgba(120,50,10,.12)}
+.seg-btn .cnt{font-size:11px;font-weight:700;opacity:.7}
+.search-wrap{position:relative;margin-bottom:6px}
+.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7;pointer-events:none}
+#listSearch{width:100%;padding:12px 14px 12px 38px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-weight:600;outline:none}
+#listSearch:focus{border-color:var(--primary)}
+.list-hint{font-size:11.5px;color:var(--muted);margin:0 4px 8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 10px 10px 12px;margin-bottom:6px;cursor:pointer}
+.item:active{background:var(--bg-soft)}
+.item-hz{flex:none;min-width:44px;text-align:center;font-size:30px;font-weight:800;line-height:1.1}
+.item-hz.menu{min-width:0;font-size:20px;text-align:left;white-space:nowrap}
+.item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.item-title{font-size:15px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.item-sub{font-size:12px;font-weight:600;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.item-break{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.item-mem{flex:none;color:var(--ok);font-weight:800;font-size:15px}
+.mini-audio{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--chip);font-size:15px;display:flex;align-items:center;justify-content:center;line-height:1}
+.mini-audio.playing{background:var(--primary);border-color:var(--primary);animation:pulse .9s ease-in-out infinite}
+.empty{text-align:center;color:var(--muted);font-weight:700;font-size:14px;padding:34px 10px}
+.empty .big{display:block;font-size:34px;margin-bottom:8px}
 
-/* ---------- toast ---------- */
-.toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + var(--safe-b) + 76px);transform:translateX(-50%) translateY(10px);z-index:80;background:rgba(35,22,12,.94);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:88vw;text-align:center;}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
-.hidden{display:none !important}
-@media (max-width:360px){ .offline{display:none} .topbar h1{font-size:16.5px} }
+/* ---------- tab bar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--tab-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);
+  display:flex;align-items:stretch;
+  background:var(--card);
+  background:color-mix(in srgb, var(--card) 94%, transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+}
+.tab{flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11.5px;font-weight:800;padding:6px 2px}
+.tab .tab-ico{font-size:21px;line-height:1.1;filter:grayscale(.4);opacity:.8}
+.tab.active{color:var(--primary)}
+.tab.active .tab-ico{filter:none;opacity:1}
+.tab-txt{white-space:nowrap}
+@media (max-width:360px){
+  .app-title{font-size:16px}
+  .lang-switch button{padding:5px 7px;font-size:11px}
+  .stat span{font-size:10px}
+}
 </style>
 </head>
 <body>
 
 <header class="topbar">
   <div class="brand">
-    <span class="logo">🥢</span>
-    <div>
-      <h1>중국 식당 주문·한자</h1>
-      <p>상하이 가족 여행 · 오프라인 메뉴판</p>
-    </div>
+    <span class="brand-mark" aria-hidden="true">🥢</span>
+    <h1 id="appTitle" class="app-title">중국메뉴학습</h1>
   </div>
-  <span class="offline">100% 오프라인</span>
+  <div id="langSwitch" class="lang-switch" role="group" aria-label="Language">
+    <button type="button" data-action="lang" data-lang="ko">한국어</button>
+    <button type="button" data-action="lang" data-lang="en">EN</button>
+    <button type="button" data-action="lang" data-lang="ja">日本語</button>
+  </div>
 </header>
 
-<main id="main">
-  <section id="view-order" class="view active">
-    <div class="chips" id="phraseChips"></div>
-    <div id="phraseList" class="list"></div>
-  </section>
-
-  <section id="view-menu" class="view">
-    <div class="searchwrap">
-      <input id="menuSearch" type="search" placeholder="한글·병음·한자 검색 (예: 샤오롱바오, xiao, 虾)" autocomplete="off" autocapitalize="off" spellcheck="false">
-    </div>
-    <div class="chips" id="menuChips"></div>
-    <div class="list-head" id="menuCount"></div>
-    <div id="menuList" class="list"></div>
-  </section>
-
-  <section id="view-quiz" class="view">
-    <div class="seg" id="quizSeg">
-      <button type="button" data-mode="quiz" class="active">🧠 퀴즈 풀기</button>
-      <button type="button" data-mode="book">📖 단어장 보기</button>
-    </div>
-    <div class="chips" id="quizChips"></div>
-    <div id="quizStats" class="stats"></div>
-    <div id="quizBody"></div>
-    <div id="bookBody" class="hidden"></div>
-  </section>
+<main id="main" class="main">
+  <section id="view-learn" class="view"></section>
+  <section id="view-quiz" class="view hidden"></section>
+  <section id="view-list" class="view hidden"></section>
 </main>
 
-<button type="button" id="cartbar" class="cartbar hidden">
-  <span class="cb-ico">🧾</span>
-  <span class="cb-text" id="cartbarText">주문서 · 0개 담음</span>
-  <span class="cb-go">열기 ›</span>
-</button>
-
-<nav class="tabbar">
-  <button type="button" class="tab active" data-tab="order"><span>🧾</span><b>바로 주문</b></button>
-  <button type="button" class="tab" data-tab="menu"><span>🥟</span><b>상하이 메뉴</b></button>
-  <button type="button" class="tab" data-tab="quiz"><span>🀄</span><b>한자 퀴즈</b></button>
+<nav id="tabbar" class="tabbar" role="tablist">
+  <button type="button" class="tab" data-action="tab" data-tab="learn"><span class="tab-ico" aria-hidden="true">📖</span><span id="tabLearn" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="quiz"><span class="tab-ico" aria-hidden="true">🎯</span><span id="tabQuiz" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="list"><span class="tab-ico" aria-hidden="true">📚</span><span id="tabList" class="tab-txt"></span></button>
 </nav>
 
-<!-- big fullscreen card -->
-<div id="bigCard" class="overlay hidden" role="dialog" aria-label="크게 보기"></div>
-
-<!-- cart sheet -->
-<div id="cartSheet" class="sheet hidden" role="dialog" aria-label="주문서">
-  <div class="sheet-inner">
-    <div class="sheet-head">
-      <h2 id="cartTitle">🧾 주문서</h2>
-      <button type="button" class="closebtn" data-close="cartSheet">닫기 ✕</button>
-    </div>
-    <div class="sheet-body" id="cartBody"></div>
-  </div>
-</div>
-
-<!-- fullscreen show-to-staff order -->
-<div id="showOrder" class="overlay hidden" role="dialog" aria-label="직원에게 보여주기"></div>
-
-<div id="toast" class="toast" aria-live="polite"></div>
-
-<script id="app-data" type="application/json">{"phraseCats":["전체","입장·인원","맛·요청","추가·포장","계산"],"phrases":[{"id":"p_hello","cat":"입장·인원","hanzi":"你好","pinyin":"nǐ hǎo","hangul":"니하오","ko":"안녕하세요","note":"들어가며 가볍게 인사"},{"id":"p_four","cat":"입장·인원","hanzi":"四位","pinyin":"sì wèi","hangul":"쓰웨이","ko":"4명이에요 (네 분)","note":"四个人(쓰꺼런)도 같은 뜻"},{"id":"p_four_people","cat":"입장·인원","hanzi":"四个人","pinyin":"sì gè rén","hangul":"쓰꺼런","ko":"4명이에요 (네 사람)","note":"四位(쓰웨이)도 같은 뜻 — 식당에선 四位를 더 많이 써요"},{"id":"p_seat","cat":"입장·인원","hanzi":"有空位吗？","pinyin":"yǒu kòng wèi ma","hangul":"요우 콩웨이 마","ko":"자리 있나요?","note":"들어가며 직원에게"},{"id":"p_menu","cat":"입장·인원","hanzi":"请给我菜单","pinyin":"qǐng gěi wǒ cài dān","hangul":"칭 겟워 차이단","ko":"메뉴판 주세요","note":""},{"id":"p_menu_lang","cat":"입장·인원","hanzi":"有韩文或英文菜单吗？","pinyin":"yǒu hán wén huò yīng wén cài dān ma","hangul":"요우 한원 훠 잉원 차이단 마","ko":"한국어·영어 메뉴 있나요?","note":"韩文=한국어, 英文=영어"},{"id":"p_recommend","cat":"입장·인원","hanzi":"有什么推荐的吗？","pinyin":"yǒu shén me tuī jiàn de ma","hangul":"요우 션머 투이찌엔더 마","ko":"추천 메뉴 뭐예요?","note":""},{"id":"p_this","cat":"입장·인원","hanzi":"我要这个","pinyin":"wǒ yào zhè ge","hangul":"워 야오 쩌꺼","ko":"이걸로 주세요","note":"메뉴판을 손가락으로 가리키며"},{"id":"p_waiter","cat":"입장·인원","hanzi":"服务员！","pinyin":"fú wù yuán","hangul":"푸우위엔","ko":"직원 불러 주세요 (여기요!)","note":"중국에선 '服务员!' 하고 부릅니다"},{"id":"p_nospicy","cat":"맛·요청","hanzi":"不要辣","pinyin":"bù yào là","hangul":"뿌 야오 라","ko":"안 맵게 해 주세요","note":""},{"id":"p_mild","cat":"맛·요청","hanzi":"微辣","pinyin":"wēi là","hangul":"웨이 라","ko":"덜 맵게 해 주세요","note":""},{"id":"p_medium","cat":"맛·요청","hanzi":"中辣","pinyin":"zhōng là","hangul":"중 라","ko":"보통 맵게 해 주세요","note":""},{"id":"p_nocilantro","cat":"맛·요청","hanzi":"不要香菜","pinyin":"bù yào xiāng cài","hangul":"뿌 야오 시앙차이","ko":"고수 빼 주세요","note":""},{"id":"p_nogarlic","cat":"맛·요청","hanzi":"不要蒜","pinyin":"bù yào suàn","hangul":"뿌 야오 쏸","ko":"마늘 빼 주세요","note":""},{"id":"p_noice","cat":"맛·요청","hanzi":"去冰","pinyin":"qù bīng","hangul":"취 빙","ko":"얼음 빼 주세요","note":"음료 주문할 때"},{"id":"p_nosugar","cat":"맛·요청","hanzi":"无糖","pinyin":"wú táng","hangul":"우 탕","ko":"설탕 빼 주세요","note":""},{"id":"p_slow","cat":"맛·요청","hanzi":"慢一点","pinyin":"màn yī diǎn","hangul":"만 이디엔","ko":"천천히 해 주세요","note":"말이 빨라서 못 알아들을 때"},{"id":"p_less_salt","cat":"맛·요청","hanzi":"少盐","pinyin":"shǎo yán","hangul":"샤오 옌","ko":"덜 짜게 해 주세요","note":""},{"id":"p_peel_shrimp","cat":"맛·요청","hanzi":"帮我剥虾","pinyin":"bāng wǒ bō xiā","hangul":"방워 보시아","ko":"새우 껍질 벗겨 주세요","note":"롱샤집 직원이 손질해 주는 경우가 있어요"},{"id":"p_water_hot","cat":"추가·포장","hanzi":"请给我热水","pinyin":"qǐng gěi wǒ rè shuǐ","hangul":"칭 겟워 러수이","ko":"따뜻한 물 주세요","note":"중국 식당은 보통 따뜻한 물"},{"id":"p_water_cold","cat":"추가·포장","hanzi":"请给我冰水","pinyin":"qǐng gěi wǒ bīng shuǐ","hangul":"칭 겟워 빙수이","ko":"찬물 주세요","note":""},{"id":"p_one_more","cat":"추가·포장","hanzi":"再来一份","pinyin":"zài lái yī fèn","hangul":"짜이 라이 이 펀","ko":"하나 더 주세요","note":"메뉴판을 가리키며 말하면 확실"},{"id":"p_tissue","cat":"추가·포장","hanzi":"请给我纸巾","pinyin":"qǐng gěi wǒ zhǐ jīn","hangul":"칭 겟워 즈진","ko":"휴지 주세요","note":"중국 식당은 휴지가 유료인 곳도 있어요"},{"id":"p_plate","cat":"추가·포장","hanzi":"请给我小盘子","pinyin":"qǐng gěi wǒ xiǎo pán zi","hangul":"칭 겟워 샤오판쯔","ko":"앞접시 주세요","note":""},{"id":"p_takeaway","cat":"추가·포장","hanzi":"打包","pinyin":"dǎ bāo","hangul":"다 바오","ko":"포장해 주세요","note":""},{"id":"p_bill","cat":"계산","hanzi":"买单","pinyin":"mǎi dān","hangul":"마이 단","ko":"계산해 주세요","note":"结账(지에장)도 같은 뜻"},{"id":"p_alipay","cat":"계산","hanzi":"可以用支付宝吗？","pinyin":"kě yǐ yòng zhī fù bǎo ma","hangul":"커이 용 즈푸바오 마","ko":"알리페이 되나요?","note":""},{"id":"p_card","cat":"계산","hanzi":"可以刷卡吗？","pinyin":"kě yǐ shuā kǎ ma","hangul":"커이 솨카 마","ko":"카드 되나요?","note":""},{"id":"p_wechatpay","cat":"계산","hanzi":"可以用微信支付吗？","pinyin":"kě yǐ yòng wēi xìn zhī fù ma","hangul":"커이 용 웨이신 즈푸 마","ko":"위챗페이 되나요?","note":""},{"id":"p_toilet","cat":"계산","hanzi":"洗手间在哪里？","pinyin":"xǐ shǒu jiān zài nǎ lǐ","hangul":"시서우찌엔 짜이 나리","ko":"화장실 어디예요?","note":""},{"id":"p_receipt","cat":"계산","hanzi":"请给我小票","pinyin":"qǐng gěi wǒ xiǎo piào","hangul":"칭 겟워 샤오피아오","ko":"영수증 주세요","note":"小票=영수증"}],"menuCats":[{"id":"dimsum","label":"딤섬","sub":"소소류·점도덕"},{"id":"lamb","label":"양꼬치","sub":"헌지우이치엔"},{"id":"crayfish","label":"마라롱샤","sub":"홍쿠이지아·후샤오팡"},{"id":"kaoyu","label":"카오위","sub":"장볜청와이"},{"id":"hotpot","label":"훠궈","sub":"주광옥·좌정우원"},{"id":"duck","label":"베이징덕","sub":"경운화"},{"id":"street","label":"아침·길거리·음료","sub":"길거리·카페"}],"menus":[{"id":"m_xlb_pork","cat":"dimsum","hanzi":"鲜肉小笼包","pinyin":"xiān ròu xiǎo lóng bāo","hangul":"시엔러우 샤오롱바오","ko":"생돼지고기 샤오롱바오","tip":"육즙이 가득 — 젓가락으로 살짝 들어 국물부터"},{"id":"m_xlb_crab","cat":"dimsum","hanzi":"蟹粉小笼包","pinyin":"xiè fěn xiǎo lóng bāo","hangul":"시에펀 샤오롱바오","ko":"게살 샤오롱바오","tip":"게살 듬뿍, 가을·겨울 별미"},{"id":"m_hongmichang","cat":"dimsum","hanzi":"红米肠","pinyin":"hóng mǐ cháng","hangul":"홍미창","ko":"홍미창 (빨간 쌀가루 바삭롤)","tip":"튀김·새우 속, 소스에 찍어"},{"id":"m_xiagjiao","cat":"dimsum","hanzi":"虾饺","pinyin":"xiā jiǎo","hangul":"시아지아오","ko":"새우 교자(하교)","tip":"쫄깃한 새우살 — 점도덕 대표"},{"id":"m_shaomai","cat":"dimsum","hanzi":"烧卖","pinyin":"shāo mài","hangul":"샤오마이","ko":"샤오마이(찜만두)","tip":"고기·새우 소"},{"id":"m_chashaobao","cat":"dimsum","hanzi":"叉烧包","pinyin":"chā shāo bāo","hangul":"차샤오바오","ko":"차슈바오(달콤한 돼지고기 찐빵)","tip":""},{"id":"m_liushabao","cat":"dimsum","hanzi":"流沙包","pinyin":"liú shā bāo","hangul":"리우사바오","ko":"소금노른자 크림 찐빵","tip":"뜨거운 노른자 소스 — 베어 물 때 주의"},{"id":"m_eggtart","cat":"dimsum","hanzi":"蛋挞","pinyin":"dàn tà","hangul":"딴타","ko":"에그타르트","tip":"바삭한 타르트지"},{"id":"m_nuomiji","cat":"dimsum","hanzi":"糯米鸡","pinyin":"nuò mǐ jī","hangul":"누오미지","ko":"연잎 찹쌀 닭고기밥","tip":"연잎에 싸서 쪄요"},{"id":"m_tingzaizhou","cat":"dimsum","hanzi":"艇仔粥","pinyin":"tǐng zǎi zhōu","hangul":"팅자이저우","ko":"광둥식 해물 죽","tip":"새우·생선·땅콩 토핑"},{"id":"m_lamb_skewer","cat":"lamb","hanzi":"呼伦贝尔羊肉串","pinyin":"hū lún bèi ěr yáng ròu chuàn","hangul":"후룬베이얼 양러우촨","ko":"후룬베이얼 양고기 꼬치","tip":"헌지우이치엔 대표 — 자동 회전 구이"},{"id":"m_beef_skewer","cat":"lamb","hanzi":"烤牛肉串","pinyin":"kǎo niú ròu chuàn","hangul":"카오 뉴러우촨","ko":"소고기 꼬치","tip":""},{"id":"m_chicken_wing","cat":"lamb","hanzi":"烤鸡翅","pinyin":"kǎo jī chì","hangul":"카오 지츠","ko":"닭날개 구이","tip":""},{"id":"m_eggplant","cat":"lamb","hanzi":"烤茄子","pinyin":"kǎo qié zi","hangul":"카오 치에쯔","ko":"가지 구이","tip":"마늘 소스 듬뿍"},{"id":"m_scallop","cat":"lamb","hanzi":"蒜蓉粉丝扇贝","pinyin":"suàn róng fěn sī shàn bèi","hangul":"쏸롱 펀쓰 산베이","ko":"마늘 가리비 구이","tip":"당면과 함께"},{"id":"m_corn","cat":"lamb","hanzi":"烤玉米","pinyin":"kǎo yù mǐ","hangul":"카오 위미","ko":"옥수수 구이","tip":""},{"id":"m_cucumber","cat":"lamb","hanzi":"拍黄瓜","pinyin":"pāi huáng guā","hangul":"파이 황꽈","ko":"오이 무침","tip":"새콤·마늘 — 입가심"},{"id":"m_mantou","cat":"lamb","hanzi":"烤馒头","pinyin":"kǎo mán tou","hangul":"카오 만터우","ko":"구운 찐빵","tip":"고소한 구운 만터우"},{"id":"m_oyster","cat":"lamb","hanzi":"烤生蚝","pinyin":"kǎo shēng háo","hangul":"카오 셩하오","ko":"굴 구이","tip":"마늘 소스 굴"},{"id":"m_crayfish_mala","cat":"crayfish","hanzi":"麻辣小龙虾","pinyin":"má là xiǎo lóng xiā","hangul":"마라 샤오롱시아","ko":"마라 롱샤 (매운)","tip":"가장 기본 — 손으로 까서"},{"id":"m_crayfish_garlic","cat":"crayfish","hanzi":"蒜蓉小龙虾","pinyin":"suàn róng xiǎo lóng xiā","hangul":"쏸롱 샤오롱시아","ko":"마늘 롱샤","tip":"홍쿠이지아 시그니처 (198위안)"},{"id":"m_crayfish_13","cat":"crayfish","hanzi":"十三香小龙虾","pinyin":"shí sān xiāng xiǎo lóng xiā","hangul":"스싼시앙 샤오롱시아","ko":"13가지 향신료 롱샤","tip":"향신료 향이 깊어요"},{"id":"m_crayfish_ice","cat":"crayfish","hanzi":"冰镇小龙虾","pinyin":"bīng zhèn xiǎo lóng xiā","hangul":"빙전 샤오롱시아","ko":"아이스 롱샤","tip":"차갑게 — 살이 탱탱"},{"id":"m_banmian","cat":"crayfish","hanzi":"拌面","pinyin":"bàn miàn","hangul":"반 미엔","ko":"비빔면","tip":"남은 롱샤 소스에 비벼"},{"id":"m_paomian","cat":"crayfish","hanzi":"泡面","pinyin":"pào miàn","hangul":"파오 미엔","ko":"라면 사리","tip":"롱샤 국물에 불려 먹기"},{"id":"m_maodou","cat":"crayfish","hanzi":"毛豆","pinyin":"máo dòu","hangul":"마오 더우","ko":"풋콩","tip":"소금삶은 완두콩 안주"},{"id":"m_cornfritter","cat":"crayfish","hanzi":"玉米烙","pinyin":"yù mǐ lào","hangul":"위미 라오","ko":"옥수수 부침튀김","tip":"달콤·바삭 — 홍쿠이지아 인기"},{"id":"m_xofriedrice","cat":"crayfish","hanzi":"XO酱蛋炒饭","pinyin":"XO jiàng dàn chǎo fàn","hangul":"XO지앙 딴차오판","ko":"XO소스 계란볶음밥","tip":"고소·매콤"},{"id":"m_fish_garlic","cat":"kaoyu","hanzi":"蒜香烤鱼","pinyin":"suàn xiāng kǎo yú","hangul":"쏸시앙 카오위","ko":"마늘 향 구운 생선","tip":"장볜청와이 대표 — 농어(하이루위)"},{"id":"m_fish_spicy","cat":"kaoyu","hanzi":"香辣烤鱼","pinyin":"xiāng là kǎo yú","hangul":"시앙라 카오위","ko":"향신 매운 구운 생선","tip":""},{"id":"m_fish_greenpepper","cat":"kaoyu","hanzi":"青花椒烤鱼","pinyin":"qīng huā jiāo kǎo yú","hangul":"칭화지아오 카오위","ko":"청산초 구운 생선","tip":"알싸한 청후추 향"},{"id":"m_fish_mala","cat":"kaoyu","hanzi":"麻辣烤鱼","pinyin":"má là kǎo yú","hangul":"마라 카오위","ko":"마라 구운 생선","tip":"맵기 조절 — 微辣 요청"},{"id":"m_fish_tofu","cat":"kaoyu","hanzi":"鱼豆腐","pinyin":"yú dòu fu","hangul":"위 더우푸","ko":"어묵 두부 사리","tip":""},{"id":"m_potato","cat":"kaoyu","hanzi":"土豆","pinyin":"tǔ dòu","hangul":"투 더우","ko":"감자 사리","tip":""},{"id":"m_ricecake","cat":"kaoyu","hanzi":"年糕","pinyin":"nián gāo","hangul":"니엔까오","ko":"떡 사리","tip":"쫄깃한 떡"},{"id":"m_babycabbage","cat":"kaoyu","hanzi":"娃娃菜","pinyin":"wá wa cài","hangul":"와와차이","ko":"베이비 배추 사리","tip":"국물에 불려 먹기"},{"id":"m_enoki","cat":"kaoyu","hanzi":"金针菇","pinyin":"jīn zhēn gū","hangul":"진전꾸","ko":"팽이버섯 사리","tip":""},{"id":"m_friedrice","cat":"kaoyu","hanzi":"蛋炒饭","pinyin":"dàn chǎo fàn","hangul":"딴 차오판","ko":"계란 볶음밥","tip":"카오위 곁들임"},{"id":"m_hotpot_half","cat":"hotpot","hanzi":"鸳鸯锅","pinyin":"yuān yāng guō","hangul":"위엔양 궈","ko":"원앙궈(반반 육수)","tip":"마라+맑은 반반 — 추천!"},{"id":"m_hotpot_clear","cat":"hotpot","hanzi":"清汤锅","pinyin":"qīng tāng guō","hangul":"칭탕 궈","ko":"맑은 육수","tip":""},{"id":"m_hotpot_mala","cat":"hotpot","hanzi":"麻辣锅","pinyin":"má là guō","hangul":"마라 궈","ko":"마라 육수","tip":"꽤 매워요 — 微辣 요청 가능"},{"id":"m_beef_roll","cat":"hotpot","hanzi":"肥牛卷","pinyin":"féi niú juǎn","hangul":"페이뉴 쥐엔","ko":"소고기 롤(비우)","tip":""},{"id":"m_lamb_roll","cat":"hotpot","hanzi":"羊肉卷","pinyin":"yáng ròu juǎn","hangul":"양러우 쥐엔","ko":"양고기 롤","tip":""},{"id":"m_tripe","cat":"hotpot","hanzi":"毛肚","pinyin":"máo dù","hangul":"마오 두","ko":"소 결엽(마오두)","tip":"15초쯤 흔들어 익히기"},{"id":"m_duckblood","cat":"hotpot","hanzi":"鸭血","pinyin":"yā xuè","hangul":"야 쉐","ko":"오리 선지","tip":"푸딩처럼 부드러움"},{"id":"m_shrimp_paste","cat":"hotpot","hanzi":"虾滑","pinyin":"xiā huá","hangul":"시아 화","ko":"새우 완자(새우살 반죽)","tip":""},{"id":"m_frozen_tofu","cat":"hotpot","hanzi":"冻豆腐","pinyin":"dòng dòu fu","hangul":"똥 더우푸","ko":"얼린 두부","tip":"국물 흡수 최고"},{"id":"m_wide_noodle","cat":"hotpot","hanzi":"宽粉","pinyin":"kuān fěn","hangul":"콴 펀","ko":"넓은 당면","tip":"쫄깃한 사리"},{"id":"m_lotus","cat":"hotpot","hanzi":"藕片","pinyin":"ǒu piàn","hangul":"어우 피엔","ko":"연근 슬라이스","tip":""},{"id":"m_aorta","cat":"hotpot","hanzi":"黄喉","pinyin":"huáng hóu","hangul":"황 허우","ko":"대동맥(아오리)","tip":"15초 만에 아삭"},{"id":"m_peking_duck","cat":"duck","hanzi":"北京烤鸭","pinyin":"běi jīng kǎo yā","hangul":"베이징 카오야","ko":"베이징덕","tip":"경운화 세트 추천"},{"id":"m_lotus_pancake","cat":"duck","hanzi":"荷叶饼","pinyin":"hé yè bǐng","hangul":"허예 빙","ko":"연잎 모양 얇은 전병","tip":"오리·파·소스를 싸 먹기"},{"id":"m_sweet_bean","cat":"duck","hanzi":"甜面酱","pinyin":"tián miàn jiàng","hangul":"티엔미엔 지앙","ko":"톈몐장(달콤한 검은 소스)","tip":""},{"id":"m_duck_bone_soup","cat":"duck","hanzi":"鸭架汤","pinyin":"yā jià tāng","hangul":"야지아 탕","ko":"오리 뼈탕","tip":"남은 오리 뼈로 끓인 탕"},{"id":"m_plum_juice","cat":"duck","hanzi":"酸梅汤","pinyin":"suān méi tāng","hangul":"쏸메이 탕","ko":"산매탕(신매 음료)","tip":"새콤달콤 — 기름기 씻기"},{"id":"m_kungpao","cat":"duck","hanzi":"宫保鸡丁","pinyin":"gōng bǎo jī dīng","hangul":"꿍바오 지딩","ko":"궁보계정(땅콩 닭볶음)","tip":"살짝 매콤"},{"id":"m_jingjiang","cat":"duck","hanzi":"京酱肉丝","pinyin":"jīng jiàng ròu sī","hangul":"징지앙 러우쓰","ko":"경장육사","tip":"채소·전병에 싸서"},{"id":"m_mapo","cat":"duck","hanzi":"麻婆豆腐","pinyin":"má pó dòu fu","hangul":"마포 더우푸","ko":"마파두부","tip":"맵고 얼얼"},{"id":"m_hongshaorou","cat":"duck","hanzi":"红烧肉","pinyin":"hóng shāo ròu","hangul":"홍샤오 러우","ko":"홍소육(간장 조림 삼겹살)","tip":"달짝지근"},{"id":"m_beijing_yogurt","cat":"duck","hanzi":"老北京酸奶","pinyin":"lǎo běi jīng suān nǎi","hangul":"라오베이징 쏸나이","ko":"베이징 전통 요구르트","tip":"아이들 입맛에 좋아요"},{"id":"m_jianbing","cat":"street","hanzi":"煎饼果子","pinyin":"jiān bǐng guǒ zi","hangul":"찌엔빙 궈쯔","ko":"찌엔빙궈(중국식 계란 크레페)","tip":"아침 길거리 대표"},{"id":"m_shengjianbao","cat":"street","hanzi":"生煎包","pinyin":"shēng jiān bāo","hangul":"셩찌엔 바오","ko":"생선반(바삭 군만두)","tip":"밑면 바삭, 육즙"},{"id":"m_congyoubanmian","cat":"street","hanzi":"葱油拌面","pinyin":"cōng yóu bàn miàn","hangul":"총여우 반미엔","ko":"파기름 비빔면","tip":"쫄깃한 국수"},{"id":"m_huntun","cat":"street","hanzi":"馄饨","pinyin":"hún tun","hangul":"훈 툰","ko":"훈툰(완탕)","tip":"맑은 육수 완탕"},{"id":"m_doujiang","cat":"street","hanzi":"豆浆","pinyin":"dòu jiāng","hangul":"더우 지앙","ko":"두유","tip":"따뜻하게 또는 차갑게"},{"id":"m_youtiao","cat":"street","hanzi":"油条","pinyin":"yóu tiáo","hangul":"여우 티아오","ko":"유탸오(튀김꽈배기)","tip":"두유·죽과 함께"},{"id":"m_milktea","cat":"street","hanzi":"奶茶","pinyin":"nǎi chá","hangul":"나이 차","ko":"밀크티","tip":"无糖(무당) 선택 가능"},{"id":"m_lemontea","cat":"street","hanzi":"柠檬茶","pinyin":"níng méng chá","hangul":"닝멍 차","ko":"레몬차","tip":"去冰(취빙) 요청"},{"id":"m_tsingtao","cat":"street","hanzi":"青岛啤酒","pinyin":"qīng dǎo pí jiǔ","hangul":"칭다오 피지우","ko":"칭다오 맥주","tip":""},{"id":"m_cola","cat":"street","hanzi":"可乐","pinyin":"kě lè","hangul":"커러","ko":"콜라","tip":"아이들용"},{"id":"m_xianyuebing","cat":"street","hanzi":"鲜肉月饼","pinyin":"xiān ròu yuè bǐng","hangul":"시엔러우 위에빙","ko":"상하이식 육즙 돼지고기 월병","tip":"상하이 명물 — 따뜻할 때"}],"chips":[{"id":"p_nospicy","ko":"안 맵게","hanzi":"不要辣"},{"id":"p_mild","ko":"덜 맵게","hanzi":"微辣"},{"id":"p_nocilantro","ko":"고수 빼기","hanzi":"不要香菜"},{"id":"p_noice","ko":"얼음 빼기","hanzi":"去冰"},{"id":"p_four","ko":"4인분","hanzi":"四位"}],"chars":[{"id":"q_chao","hanzi":"炒","pinyin":"chǎo","hangul":"차오","ko":"볶음 (볶다)","group":"cook","tip":"蛋炒饭 계란볶음밥"},{"id":"q_kao","hanzi":"烤","pinyin":"kǎo","hangul":"카오","ko":"구이 (굽다)","group":"cook","tip":"烤鸭 구운 오리"},{"id":"q_zheng","hanzi":"蒸","pinyin":"zhēng","hangul":"정","ko":"찜 (찌다)","group":"cook","tip":"蒸饺 찐만두"},{"id":"q_zha","hanzi":"炸","pinyin":"zhá","hangul":"자","ko":"튀김 (튀기다)","group":"cook","tip":"炸鸡 튀긴 닭"},{"id":"q_dun","hanzi":"炖","pinyin":"dùn","hangul":"뚠","ko":"조림·뭉근하게 끓임","group":"cook","tip":"炖汤 뭉근한 탕"},{"id":"q_zhu","hanzi":"煮","pinyin":"zhǔ","hangul":"주","ko":"삶음 (삶다)","group":"cook","tip":"水煮鱼 매운 생선탕"},{"id":"q_liangban","hanzi":"凉拌","pinyin":"liáng bàn","hangul":"리앙반","ko":"무침 (차갑게 버무림)","group":"cook","tip":"凉拌黄瓜 오이무침"},{"id":"q_tang","hanzi":"汤","pinyin":"tāng","hangul":"탕","ko":"국·탕","group":"cook","tip":"鸭架汤 오리뼈탕"},{"id":"q_la","hanzi":"辣","pinyin":"là","hangul":"라","ko":"매움 (맵다)","group":"taste","tip":"麻辣 얼얼하고 매운"},{"id":"q_tian","hanzi":"甜","pinyin":"tián","hangul":"티엔","ko":"달콤","group":"taste","tip":"甜面酱 단 된장 소스"},{"id":"q_suan","hanzi":"酸","pinyin":"suān","hangul":"쏸","ko":"새콤","group":"taste","tip":"酸梅汤 신매 음료"},{"id":"q_xian","hanzi":"咸","pinyin":"xián","hangul":"시엔","ko":"짭짤","group":"taste","tip":"咸豆浆 짠 두유"},{"id":"q_ma","hanzi":"麻","pinyin":"má","hangul":"마","ko":"얼얼","group":"taste","tip":"麻辣 얼얼하고 매운"},{"id":"q_garlic","hanzi":"蒜","pinyin":"suàn","hangul":"쏸","ko":"마늘","group":"taste","tip":"蒜蓉 마늘 다진 것"},{"id":"q_xiangcai","hanzi":"香菜","pinyin":"xiāng cài","hangul":"시앙차이","ko":"고수","group":"taste","tip":"不要香菜 고수 빼 주세요"},{"id":"q_bing","hanzi":"冰","pinyin":"bīng","hangul":"빙","ko":"얼음","group":"taste","tip":"去冰 얼음 빼 주세요"},{"id":"q_pig","hanzi":"猪","pinyin":"zhū","hangul":"주","ko":"돼지","group":"ingredient","tip":"猪肉 돼지고기"},{"id":"q_niu","hanzi":"牛","pinyin":"niú","hangul":"니우","ko":"소","group":"ingredient","tip":"牛肉 소고기"},{"id":"q_ji","hanzi":"鸡","pinyin":"jī","hangul":"지","ko":"닭","group":"ingredient","tip":"鸡翅 닭날개"},{"id":"q_ya","hanzi":"鸭","pinyin":"yā","hangul":"야","ko":"오리","group":"ingredient","tip":"烤鸭 구운 오리"},{"id":"q_yu","hanzi":"鱼","pinyin":"yú","hangul":"위","ko":"생선","group":"ingredient","tip":"烤鱼 구운 생선"},{"id":"q_xia","hanzi":"虾","pinyin":"xiā","hangul":"시아","ko":"새우","group":"ingredient","tip":"小龙虾 롱샤"},{"id":"q_xie","hanzi":"蟹","pinyin":"xiè","hangul":"시에","ko":"게","group":"ingredient","tip":"蟹粉 게살"},{"id":"q_dan","hanzi":"蛋","pinyin":"dàn","hangul":"딴","ko":"달걀","group":"ingredient","tip":"蛋挞 에그타르트"},{"id":"q_doufu","hanzi":"豆腐","pinyin":"dòu fu","hangul":"더우푸","ko":"두부","group":"ingredient","tip":"麻婆豆腐 마파두부"},{"id":"q_fan","hanzi":"饭","pinyin":"fàn","hangul":"판","ko":"밥","group":"ingredient","tip":"蛋炒饭 계란볶음밥"},{"id":"q_mian","hanzi":"面","pinyin":"miàn","hangul":"미엔","ko":"면","group":"ingredient","tip":"拌面 비빔면"},{"id":"q_cai","hanzi":"菜","pinyin":"cài","hangul":"차이","ko":"채소·요리","group":"ingredient","tip":"娃娃菜 베이비 배추"}]}</script>
+<script id="app-data" type="application/json">{"CN":{"code":"CN","name":{"ko":"중국","en":"China","ja":"中国"},"lang":"zh-CN","categories":[{"id":"cook","label":{"ko":"조리법","en":"Cooking","ja":"調理法"},"icon":"🍳"},{"id":"taste","label":{"ko":"맛·향","en":"Taste & Aroma","ja":"味・香り"},"icon":"🌶️"},{"id":"meat","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・海鮮"},"icon":"🍖"},{"id":"veg","label":{"ko":"채소·재료","en":"Veggies & Pantry","ja":"野菜・食材"},"icon":"🥬"},{"id":"staple","label":{"ko":"주식·요리","en":"Staple & Dish","ja":"主食・料理"},"icon":"🍚"}],"chars":[{"id":"q_chao","hanzi":"炒","pinyin":"chǎo","hangul":"차오","cat":"cook","ko":"볶을 초","en":"stir-fry","ja":"炒める（いためる）","examples":[{"hanzi":"蛋炒饭","ko":"계란 볶음밥","en":"Egg fried rice","ja":"卵チャーハン","audio":"m_friedrice"},{"hanzi":"扬州炒饭","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯","audio":"m_yangzhouchaofan"}]},{"id":"q_kao","hanzi":"烤","pinyin":"kǎo","hangul":"카오","cat":"cook","ko":"구울 고","en":"roast / grill","ja":"焼く（やく）","examples":[{"hanzi":"北京烤鸭","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","audio":"m_peking_duck"},{"hanzi":"烤羊肉串","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","audio":"m_kaoyangrouchuan"}]},{"id":"q_zheng","hanzi":"蒸","pinyin":"zhēng","hangul":"정","cat":"cook","ko":"찔 증","en":"steam","ja":"蒸す（むす）","examples":[{"hanzi":"蒸饺","ko":"찐만두","en":"Steamed dumplings","ja":"蒸し餃子"},{"hanzi":"蒸鱼","ko":"찐 생선","en":"Steamed fish","ja":"蒸し魚"}]},{"id":"q_zha","hanzi":"炸","pinyin":"zhá","hangul":"자","cat":"cook","ko":"튀길 작","en":"deep-fry","ja":"揚げる（あげる）","examples":[{"hanzi":"炸鸡","ko":"튀긴 닭","en":"Fried chicken","ja":"フライドチキン"},{"hanzi":"炸春卷","ko":"튀김 춘권","en":"Fried spring rolls","ja":"揚げ春巻き"}]},{"id":"q_dun","hanzi":"炖","pinyin":"dùn","hangul":"뚠","cat":"cook","ko":"푹 삶을 돈","en":"stew / braise","ja":"煮込む（にこむ）","examples":[{"hanzi":"炖牛肉","ko":"소고기 뭉근 조림","en":"Beef stew","ja":"牛肉煮込み"},{"hanzi":"炖汤","ko":"뭉근한 탕","en":"Slow-cooked soup","ja":"煮込みスープ"}]},{"id":"q_zhu","hanzi":"煮","pinyin":"zhǔ","hangul":"주","cat":"cook","ko":"삶을 자","en":"boil / poach","ja":"茹でる（ゆでる）","examples":[{"hanzi":"水煮鱼","ko":"매운 생선탕 (쓰촨식)","en":"Sichuan poached fish","ja":"四川風茹で魚"},{"hanzi":"煮鸡蛋","ko":"삶은 달걀","en":"Boiled egg","ja":"ゆで卵"}]},{"id":"q_jian","hanzi":"煎","pinyin":"jiān","hangul":"지엔","cat":"cook","ko":"지질 전","en":"pan-fry","ja":"焼く・揚げ焼き","examples":[{"hanzi":"生煎包","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","audio":"m_shengjianbao"},{"hanzi":"煎饼果子","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese crepe)","ja":"煎餅果子（中国式クレープ）","audio":"m_jianbing"}]},{"id":"q_men","hanzi":"焖","pinyin":"mèn","hangul":"먼","cat":"cook","ko":"뜸 들일 민","en":"braise (covered)","ja":"蒸し煮にする","examples":[{"hanzi":"黄焖鸡","ko":"황먼지 (간장 닭조림)","en":"Braised chicken","ja":"黄焖鶏"},{"hanzi":"焖饭","ko":"뜸 들인 밥","en":"Braised rice","ja":"炊き込みご飯"}]},{"id":"q_ban","hanzi":"拌","pinyin":"bàn","hangul":"반","cat":"cook","ko":"섞을 반","en":"mix / toss","ja":"和える（あえる）","examples":[{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","audio":"m_congyoubanmian"},{"hanzi":"凉拌黄瓜","ko":"오이무침","en":"Smashed cucumber salad","ja":"冷やしきゅうり"}]},{"id":"q_lu","hanzi":"卤","pinyin":"lǔ","hangul":"루","cat":"cook","ko":"절일 로","en":"braise in spiced soy","ja":"醤油煮（しょうゆに）","examples":[{"hanzi":"卤肉饭","ko":"루러우판 (돼지고기 덮밥)","en":"Braised pork rice","ja":"魯肉飯"},{"hanzi":"卤蛋","ko":"간장 조림 달걀","en":"Braised egg","ja":"煮卵"}]},{"id":"q_tang4","hanzi":"烫","pinyin":"tàng","hangul":"탕","cat":"cook","ko":"데칠 탕","en":"blanch / scald","ja":"茹でる・火を通す","examples":[{"hanzi":"麻辣烫","ko":"마라탕","en":"Malatang (spicy hot pot)","ja":"麻辣湯（マーラータン）"},{"hanzi":"烫青菜","ko":"데친 채소","en":"Blanched greens","ja":"青菜のお浸し"}]},{"id":"q_shao","hanzi":"烧","pinyin":"shāo","hangul":"샤오","cat":"cook","ko":"태울/조릴 소","en":"braise / roast","ja":"煮る・焼く","examples":[{"hanzi":"红烧肉","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","audio":"m_hongshaorou"},{"hanzi":"叉烧包","ko":"차슈바오 (달콤한 돼지고기 찐빵)","en":"BBQ pork bun","ja":"叉焼包（チャーシューまん）","audio":"m_chashaobao"}]},{"id":"q_la","hanzi":"辣","pinyin":"là","hangul":"라","cat":"taste","ko":"매울 랄","en":"spicy","ja":"辛い（からい）","examples":[{"hanzi":"麻辣小龙虾","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ","audio":"m_crayfish_mala"},{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","audio":"m_suanlatang"}]},{"id":"q_tian","hanzi":"甜","pinyin":"tián","hangul":"티엔","cat":"taste","ko":"달 첨","en":"sweet","ja":"甘い（あまい）","examples":[{"hanzi":"甜面酱","ko":"톈몐장 (달콤한 된장 소스)","en":"Sweet bean sauce","ja":"甘味噌だれ"},{"hanzi":"甜品","ko":"디저트","en":"Dessert","ja":"デザート"}]},{"id":"q_suan","hanzi":"酸","pinyin":"suān","hangul":"쏸","cat":"taste","ko":"실 산","en":"sour","ja":"酸っぱい（すっぱい）","examples":[{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","audio":"m_suanlatang"},{"hanzi":"酸梅汤","ko":"산매탕 (신매 음료)","en":"Sour plum drink","ja":"酸梅湯"}]},{"id":"q_xian","hanzi":"咸","pinyin":"xián","hangul":"시엔","cat":"taste","ko":"짤 함","en":"salty","ja":"塩辛い（しおからい）","examples":[{"hanzi":"咸豆浆","ko":"짠 두유","en":"Savory soy milk","ja":"塩味の豆乳"},{"hanzi":"咸鸭蛋","ko":"짠 오리알","en":"Salted duck egg","ja":"塩漬けアヒル卵"}]},{"id":"q_ma","hanzi":"麻","pinyin":"má","hangul":"마","cat":"taste","ko":"얼얼할 마","en":"numbing (Sichuan pepper)","ja":"痺れる（しびれる）","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","audio":"m_mapo"},{"hanzi":"麻辣锅","ko":"마라 육수 훠궈","en":"Spicy mala hot pot","ja":"麻辣火鍋（マーラー火鍋）","audio":"m_hotpot_mala"}]},{"id":"q_xian1","hanzi":"鲜","pinyin":"xiān","hangul":"시엔","cat":"taste","ko":"고울/감칠 선","en":"fresh / umami","ja":"新鮮・旨み（あまみ）","examples":[{"hanzi":"鲜肉小笼包","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings","ja":"鮮肉小籠包（豚肉の小籠包）","audio":"m_xlb_pork"},{"hanzi":"海鲜","ko":"해산물","en":"Seafood","ja":"海鮮"}]},{"id":"q_xiang","hanzi":"香","pinyin":"xiāng","hangul":"시앙","cat":"taste","ko":"향기 향","en":"fragrant","ja":"香りがよい","examples":[{"hanzi":"鱼香肉丝","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲","audio":"m_yuxiangrousi"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","audio":"m_fish_garlic"}]},{"id":"q_cui","hanzi":"脆","pinyin":"cuì","hangul":"추이","cat":"taste","ko":"연할/바삭할 취","en":"crispy","ja":"サクサク・パリッ","examples":[{"hanzi":"脆皮烤鸭","ko":"바삭한 껍질 구운 오리","en":"Crispy-skin roast duck","ja":"パリパリ皮のローストダック"},{"hanzi":"脆黄瓜","ko":"아삭 오이","en":"Crisp cucumber","ja":"歯ごたえのあるきゅうり"}]},{"id":"q_nen","hanzi":"嫩","pinyin":"nèn","hangul":"넌","cat":"taste","ko":"어릴/부드러울 눈","en":"tender","ja":"柔らかい（やわらかい）","examples":[{"hanzi":"嫩豆腐","ko":"연두부","en":"Silken tofu","ja":"絹ごし豆腐"},{"hanzi":"嫩牛肉","ko":"연한 소고기","en":"Tender beef","ja":"柔らか牛肉"}]},{"id":"q_bing","hanzi":"冰","pinyin":"bīng","hangul":"빙","cat":"taste","ko":"얼음 빙","en":"ice / iced","ja":"氷・冷たい","examples":[{"hanzi":"冰镇小龙虾","ko":"아이스 롱샤 (얼음 냉각 가재)","en":"Chilled crawfish","ja":"冷やしザリガニ","audio":"m_crayfish_ice"},{"hanzi":"冰糖","ko":"얼음사탕","en":"Rock sugar","ja":"氷砂糖"}]},{"id":"q_pig","hanzi":"猪","pinyin":"zhū","hangul":"주","cat":"meat","ko":"돼지 저","en":"pig / pork","ja":"豚（ぶた）","examples":[{"hanzi":"猪肉","ko":"돼지고기","en":"Pork","ja":"豚肉"},{"hanzi":"烤猪肉","ko":"돼지고기 구이","en":"Grilled pork","ja":"豚焼き"}]},{"id":"q_niu","hanzi":"牛","pinyin":"niú","hangul":"니우","cat":"meat","ko":"소 우","en":"cow / beef","ja":"牛（うし）","examples":[{"hanzi":"肥牛卷","ko":"소고기 롤 (마블링 소고기)","en":"Sliced fatty beef rolls","ja":"霜降り牛肉ロール","audio":"m_beef_roll"},{"hanzi":"牛肉面","ko":"소고기 국수","en":"Beef noodle soup","ja":"牛肉麺"}]},{"id":"q_yang","hanzi":"羊","pinyin":"yáng","hangul":"양","cat":"meat","ko":"양 양","en":"sheep / lamb","ja":"羊（ひつじ）","examples":[{"hanzi":"烤羊肉串","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","audio":"m_kaoyangrouchuan"},{"hanzi":"羊肉卷","ko":"양고기 롤","en":"Sliced lamb rolls","ja":"羊肉の薄切りロール","audio":"m_lamb_roll"}]},{"id":"q_ji","hanzi":"鸡","pinyin":"jī","hangul":"지","cat":"meat","ko":"닭 계","en":"chicken","ja":"鶏（にわとり）","examples":[{"hanzi":"宫保鸡丁","ko":"궁보계정 (땅콩 닭볶음)","en":"Kung Pao chicken","ja":"宮保鶏丁","audio":"m_kungpao"},{"hanzi":"烤鸡翅","ko":"닭날개 구이","en":"Grilled chicken wings","ja":"手羽先焼き","audio":"m_chicken_wing"}]},{"id":"q_ya","hanzi":"鸭","pinyin":"yā","hangul":"야","cat":"meat","ko":"오리 압","en":"duck","ja":"アヒル・鴨","examples":[{"hanzi":"北京烤鸭","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","audio":"m_peking_duck"},{"hanzi":"鸭蛋","ko":"오리알","en":"Duck egg","ja":"アヒル卵"}]},{"id":"q_yu","hanzi":"鱼","pinyin":"yú","hangul":"위","cat":"meat","ko":"고기 어","en":"fish","ja":"魚（さかな）","examples":[{"hanzi":"鱼香肉丝","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲","audio":"m_yuxiangrousi"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","audio":"m_fish_garlic"}]},{"id":"q_xia","hanzi":"虾","pinyin":"xiā","hangul":"시아","cat":"meat","ko":"새우 하","en":"shrimp","ja":"エビ","examples":[{"hanzi":"虾饺","ko":"하교 (새우 교자)","en":"Shrimp dumplings","ja":"海老餃子","audio":"m_xiagjiao"},{"hanzi":"麻辣小龙虾","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ","audio":"m_crayfish_mala"}]},{"id":"q_xie","hanzi":"蟹","pinyin":"xiè","hangul":"시에","cat":"meat","ko":"게 해","en":"crab","ja":"カニ","examples":[{"hanzi":"蟹粉小笼包","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings","ja":"蟹粉小籠包（カニ入り小籠包）","audio":"m_xlb_crab"},{"hanzi":"螃蟹","ko":"게","en":"Crab","ja":"カニ"}]},{"id":"q_rou","hanzi":"肉","pinyin":"ròu","hangul":"러우","cat":"meat","ko":"고기 육","en":"meat","ja":"肉（にく）","examples":[{"hanzi":"红烧肉","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","audio":"m_hongshaorou"},{"hanzi":"回锅肉","ko":"훼이궈러우 (두 번 볶은 삼겹살)","en":"Twice-cooked pork","ja":"回鍋肉（ホイコーロー）","audio":"m_huiguorou"}]},{"id":"q_dan","hanzi":"蛋","pinyin":"dàn","hangul":"딴","cat":"meat","ko":"알 단","en":"egg","ja":"卵（たまご）","examples":[{"hanzi":"番茄炒蛋","ko":"토마토 계란 볶음","en":"Tomato and egg stir-fry","ja":"トマトと卵の炒め物","audio":"m_fanqiechaodan"},{"hanzi":"蛋挞","ko":"에그타르트","en":"Egg tart","ja":"エッグタルト","audio":"m_eggtart"}]},{"id":"q_cai","hanzi":"菜","pinyin":"cài","hangul":"차이","cat":"veg","ko":"나물 채","en":"vegetable / dish","ja":"野菜・料理","examples":[{"hanzi":"白菜","ko":"배추","en":"Napa cabbage","ja":"白菜"},{"hanzi":"青菜","ko":"청채소","en":"Green vegetables","ja":"青菜"}]},{"id":"q_dou","hanzi":"豆","pinyin":"dòu","hangul":"더우","cat":"veg","ko":"콩 두","en":"bean","ja":"豆（まめ）","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","audio":"m_mapo"},{"hanzi":"豆芽","ko":"콩나물","en":"Bean sprouts","ja":"もやし"}]},{"id":"q_fu","hanzi":"腐","pinyin":"fǔ","hangul":"푸","cat":"veg","ko":"썩을/두부 부","en":"rotten (tofu)","ja":"腐る・豆腐","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","audio":"m_mapo"},{"hanzi":"豆腐","ko":"두부","en":"Tofu","ja":"豆腐"}]},{"id":"q_gu","hanzi":"菇","pinyin":"gū","hangul":"꾸","cat":"veg","ko":"버섯 고","en":"mushroom","ja":"きのこ","examples":[{"hanzi":"香菇","ko":"표고버섯","en":"Shiitake mushroom","ja":"椎茸"},{"hanzi":"金针菇","ko":"팽이버섯","en":"Enoki mushroom","ja":"えのき"}]},{"id":"q_sun","hanzi":"笋","pinyin":"sǔn","hangul":"쑨","cat":"veg","ko":"죽순 순","en":"bamboo shoot","ja":"たけのこ","examples":[{"hanzi":"竹笋","ko":"죽순","en":"Bamboo shoots","ja":"竹の子"},{"hanzi":"笋尖","ko":"죽순 끝","en":"Bamboo shoot tips","ja":"たけのこ先端"}]},{"id":"q_garlic","hanzi":"蒜","pinyin":"suàn","hangul":"쏸","cat":"veg","ko":"마늘 산","en":"garlic","ja":"ニンニク","examples":[{"hanzi":"蒜蓉小龙虾","ko":"마늘롱샤 (가재 마늘 볶음)","en":"Garlic crawfish","ja":"ガーリックザリガニ","audio":"m_crayfish_garlic"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","audio":"m_fish_garlic"}]},{"id":"q_cong","hanzi":"葱","pinyin":"cōng","hangul":"총","cat":"veg","ko":"파 총","en":"green onion","ja":"ねぎ","examples":[{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","audio":"m_congyoubanmian"},{"hanzi":"葱花","ko":"송송 썬 파","en":"Chopped scallion","ja":"刻みねぎ"}]},{"id":"q_jiang1","hanzi":"姜","pinyin":"jiāng","hangul":"지앙","cat":"veg","ko":"생강 강","en":"ginger","ja":"しょうが","examples":[{"hanzi":"姜茶","ko":"생강차","en":"Ginger tea","ja":"しょうが茶"},{"hanzi":"姜丝","ko":"생강채","en":"Shredded ginger","ja":"せん切りしょうが"}]},{"id":"q_jiao","hanzi":"椒","pinyin":"jiāo","hangul":"지아오","cat":"veg","ko":"산초/고추 초","en":"pepper (chili / Sichuan)","ja":"唐辛子・山椒","examples":[{"hanzi":"花椒","ko":"화자오 (산초)","en":"Sichuan pepper","ja":"花椒"},{"hanzi":"青椒","ko":"피망","en":"Green pepper","ja":"ピーマン"}]},{"id":"q_jiang4","hanzi":"酱","pinyin":"jiàng","hangul":"지앙","cat":"veg","ko":"장 장","en":"sauce / paste","ja":"ソース・味噌","examples":[{"hanzi":"京酱肉丝","ko":"경장육사 (달콤한 된장소스 돼지고기채)","en":"Shredded pork in sweet bean sauce","ja":"京醤肉絲","audio":"m_jingjiang"},{"hanzi":"酱油","ko":"간장","en":"Soy sauce","ja":"醤油"}]},{"id":"q_cu","hanzi":"醋","pinyin":"cù","hangul":"추","cat":"veg","ko":"초 초","en":"vinegar","ja":"酢（す）","examples":[{"hanzi":"糖醋里脊","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊","audio":"m_tangculiji"},{"hanzi":"陈醋","ko":"묵은 식초","en":"Aged vinegar","ja":"黒酢"}]},{"id":"q_tang2","hanzi":"糖","pinyin":"táng","hangul":"탕","cat":"veg","ko":"엿/설탕 당","en":"sugar","ja":"砂糖（さとう）","examples":[{"hanzi":"糖醋里脊","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊","audio":"m_tangculiji"},{"hanzi":"白糖","ko":"흰 설탕","en":"White sugar","ja":"砂糖"}]},{"id":"q_tang","hanzi":"汤","pinyin":"tāng","hangul":"탕","cat":"staple","ko":"끓일/국 탕","en":"soup","ja":"スープ・汁","examples":[{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","audio":"m_suanlatang"},{"hanzi":"清汤锅","ko":"맑은 육수 훠궈","en":"Clear broth hot pot","ja":"あっさり火鍋","audio":"m_hotpot_clear"}]},{"id":"q_zhou","hanzi":"粥","pinyin":"zhōu","hangul":"저우","cat":"staple","ko":"죽 죽","en":"porridge / congee","ja":"お粥（おかゆ）","examples":[{"hanzi":"艇仔粥","ko":"팅짜이저우 (광둥식 해물 죽)","en":"Sampan congee","ja":"艇仔粥（広東風海鮮お粥）","audio":"m_tingzaizhou"},{"hanzi":"白粥","ko":"흰죽","en":"Plain rice porridge","ja":"白粥"}]},{"id":"q_fan","hanzi":"饭","pinyin":"fàn","hangul":"판","cat":"staple","ko":"밥 반","en":"rice / meal","ja":"ご飯（ごはん）","examples":[{"hanzi":"扬州炒饭","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯","audio":"m_yangzhouchaofan"},{"hanzi":"米饭","ko":"쌀밥","en":"Steamed rice","ja":"白ご飯"}]},{"id":"q_mian","hanzi":"面","pinyin":"miàn","hangul":"미엔","cat":"staple","ko":"국수 면","en":"noodles","ja":"麺（めん）","examples":[{"hanzi":"担担面","ko":"단단몐 (땅콩·고추 소스 비빔국수)","en":"Dan dan noodles","ja":"担々麺（タンタンメン）","audio":"m_dandanmian"},{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","audio":"m_congyoubanmian"}]},{"id":"q_fen","hanzi":"粉","pinyin":"fěn","hangul":"펀","cat":"staple","ko":"가루 분","en":"rice noodle / powder","ja":"粉・春雨","examples":[{"hanzi":"蟹粉小笼包","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings","ja":"蟹粉小籠包（カニ入り小籠包）","audio":"m_xlb_crab"},{"hanzi":"蒜蓉粉丝扇贝","ko":"마늘 가리비 구이 (당면 곁들임)","en":"Garlic scallops with glass noodles","ja":"ガーリック帆立の春雨蒸し","audio":"m_scallop"}]},{"id":"q_jiao3","hanzi":"饺","pinyin":"jiǎo","hangul":"지아오","cat":"staple","ko":"교자 교","en":"dumpling","ja":"餃子（ぎょうざ）","examples":[{"hanzi":"虾饺","ko":"하교 (새우 교자)","en":"Shrimp dumplings","ja":"海老餃子","audio":"m_xiagjiao"},{"hanzi":"饺子","ko":"만두","en":"Dumplings","ja":"餃子"}]},{"id":"q_bao","hanzi":"包","pinyin":"bāo","hangul":"바오","cat":"staple","ko":"쌀/만두 포","en":"bun / wrap","ja":"包子・包む","examples":[{"hanzi":"鲜肉小笼包","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings","ja":"鮮肉小籠包","audio":"m_xlb_pork"},{"hanzi":"生煎包","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","audio":"m_shengjianbao"}]},{"id":"q_bing3","hanzi":"饼","pinyin":"bǐng","hangul":"빙","cat":"staple","ko":"떡/전 병","en":"flatbread / pancake","ja":"餅・パンケーキ","examples":[{"hanzi":"煎饼果子","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese crepe)","ja":"煎餅果子（中国式クレープ）","audio":"m_jianbing"},{"hanzi":"葱油饼","ko":"파기름 전병","en":"Scallion pancake","ja":"葱油餅"}]},{"id":"q_mi","hanzi":"米","pinyin":"mǐ","hangul":"미","cat":"staple","ko":"쌀 미","en":"rice / grain","ja":"米（こめ）","examples":[{"hanzi":"红米肠","ko":"홍미창 (빨간 쌀가루 바삭 롤)","en":"Red rice noodle roll","ja":"紅米腸","audio":"m_hongmichang"},{"hanzi":"烤玉米","ko":"옥수수 구이","en":"Grilled corn","ja":"焼きとうもろこし","audio":"m_corn"}]},{"id":"q_nai","hanzi":"奶","pinyin":"nǎi","hangul":"나이","cat":"staple","ko":"젖/우유 내","en":"milk","ja":"乳・ミルク","examples":[{"hanzi":"奶茶","ko":"밀크티","en":"Milk tea","ja":"ミルクティー","audio":"m_milktea"},{"hanzi":"酸奶","ko":"요구르트","en":"Yogurt","ja":"ヨーグルト"}]}],"menus":[{"id":"m_kungpao","cat":"classic","hanzi":"宫保鸡丁","pinyin":"gōng bǎo jī dīng","ko":"궁보계정 (땅콩 닭볶음)","en":"Kung Pao chicken","ja":"宮保鶏丁（鶏肉とピーナッツの炒め物）","tokens":[{"h":"宫","p":"gōng","ko":"궁궐 궁","en":"palace","ja":"宮"},{"h":"保","p":"bǎo","ko":"지킬 보","en":"protect","ja":"保つ"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏"},{"h":"丁","p":"dīng","ko":"깍둑썰기 정","en":"diced cubes","ja":"角切り"}]},{"id":"m_mapo","cat":"classic","hanzi":"麻婆豆腐","pinyin":"má pó dòu fu","ko":"마파두부","en":"Mapo tofu (spicy braised tofu)","ja":"麻婆豆腐（マーボー豆腐）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ"},{"h":"婆","p":"pó","ko":"할머니 파","en":"old woman","ja":"おばあさん"},{"h":"豆","p":"dòu","ko":"콩 두","en":"bean","ja":"豆"},{"h":"腐","p":"fǔ","ko":"두부 부","en":"tofu","ja":"豆腐"}]},{"id":"m_yuxiangrousi","cat":"classic","hanzi":"鱼香肉丝","pinyin":"yú xiāng ròu sī","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲（豚肉の細切り炒め）","tokens":[{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り"}]},{"id":"m_huiguorou","cat":"classic","hanzi":"回锅肉","pinyin":"huí guō ròu","ko":"훼이궈러우 (두 번 볶은 삼겹살)","en":"Twice-cooked pork","ja":"回鍋肉（ホイコーロー）","tokens":[{"h":"回","p":"huí","ko":"돌아올 회","en":"return","ja":"戻る"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"}]},{"id":"m_hongshaorou","cat":"classic","hanzi":"红烧肉","pinyin":"hóng shāo ròu","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","tokens":[{"h":"红","p":"hóng","ko":"붉을 홍","en":"red","ja":"赤"},{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"}]},{"id":"m_tangculiji","cat":"classic","hanzi":"糖醋里脊","pinyin":"táng cù lǐ jǐ","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊（豚ヒレ肉の甘酢あんかけ）","tokens":[{"h":"糖","p":"táng","ko":"엿 당","en":"sugar","ja":"砂糖"},{"h":"醋","p":"cù","ko":"식초 초","en":"vinegar","ja":"酢"},{"h":"里","p":"lǐ","ko":"안 리","en":"inside","ja":"中"},{"h":"脊","p":"jǐ","ko":"등골 척","en":"loin","ja":"背"}]},{"id":"m_fanqiechaodan","cat":"classic","hanzi":"番茄炒蛋","pinyin":"fān qié chǎo dàn","ko":"토마토 계란 볶음","en":"Tomato and egg stir-fry","ja":"トマトと卵の炒め物","tokens":[{"h":"番","p":"fān","ko":"번갈아 번","en":"foreign","ja":"番"},{"h":"茄","p":"qié","ko":"가지 가","en":"eggplant","ja":"なす"},{"h":"炒","p":"chǎo","ko":"볶을 초","en":"stir-fry","ja":"炒める"},{"h":"蛋","p":"dàn","ko":"알 단","en":"egg","ja":"卵"}]},{"id":"m_yangzhouchaofan","cat":"classic","hanzi":"扬州炒饭","pinyin":"yáng zhōu chǎo fàn","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯（ヤンジョウチャーハン）","tokens":[{"h":"扬","p":"yáng","ko":"오를 양","en":"raise","ja":"揚げる"},{"h":"州","p":"zhōu","ko":"고을 주","en":"prefecture","ja":"州"},{"h":"炒","p":"chǎo","ko":"볶을 초","en":"stir-fry","ja":"炒める"},{"h":"饭","p":"fàn","ko":"밥 반","en":"rice","ja":"ご飯"}]},{"id":"m_suanlatang","cat":"classic","hanzi":"酸辣汤","pinyin":"suān là tāng","ko":"산라탕 (새콤매운 중국식 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","tokens":[{"h":"酸","p":"suān","ko":"실 산","en":"sour","ja":"酸っぱい"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ"}]},{"id":"m_dandanmian","cat":"classic","hanzi":"担担面","pinyin":"dàn dàn miàn","ko":"단단몐 (땅콩·고추 소스 비빔국수)","en":"Dan dan noodles","ja":"担々麺（タンタンメン）","tokens":[{"h":"担","p":"dàn","ko":"짊어질 담","en":"carry","ja":"担ぐ"},{"h":"担","p":"dàn","ko":"짊어질 담","en":"carry","ja":"担ぐ"},{"h":"面","p":"miàn","ko":"국수 면","en":"noodles","ja":"麺"}]},{"id":"m_jingjiang","cat":"classic","hanzi":"京酱肉丝","pinyin":"jīng jiàng ròu sī","ko":"경장육사 (달콤한 된장소스 돼지고기채 볶음)","en":"Shredded pork in sweet bean sauce","ja":"京醤肉絲（豚肉の甘味噌炒め）","tokens":[{"h":"京","p":"jīng","ko":"서울 경","en":"capital","ja":"京"},{"h":"酱","p":"jiàng","ko":"장 장","en":"sauce","ja":"ソース"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り"}]},{"id":"m_xlb_pork","cat":"dimsum","hanzi":"鲜肉小笼包","pinyin":"xiān ròu xiǎo lóng bāo","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings (xiaolongbao)","ja":"鮮肉小籠包（豚肉の小籠包）","tokens":[{"h":"鲜","p":"xiān","ko":"신선할 선","en":"fresh","ja":"新鮮"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい"},{"h":"笼","p":"lóng","ko":"대롱 롱","en":"steamer basket","ja":"籠"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子"}]},{"id":"m_xlb_crab","cat":"dimsum","hanzi":"蟹粉小笼包","pinyin":"xiè fěn xiǎo lóng bāo","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings (xiaolongbao)","ja":"蟹粉小籠包（カニ入り小籠包）","tokens":[{"h":"蟹","p":"xiè","ko":"게 해","en":"crab","ja":"カニ"},{"h":"粉","p":"fěn","ko":"가루 분","en":"rice noodle","ja":"粉"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい"},{"h":"笼","p":"lóng","ko":"대롱 롱","en":"steamer basket","ja":"籠"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子"}]},{"id":"m_shengjianbao","cat":"dimsum","hanzi":"生煎包","pinyin":"shēng jiān bāo","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","tokens":[{"h":"生","p":"shēng","ko":"날 생","en":"raw","ja":"生"},{"h":"煎","p":"jiān","ko":"지질 전","en":"pan-fry","ja":"焼く"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子"}]},{"id":"m_congyoubanmian","cat":"dimsum","hanzi":"葱油拌面","pinyin":"cōng yóu bàn miàn","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺（ねぎ油の和え麺）","tokens":[{"h":"葱","p":"cōng","ko":"파 총","en":"scallion","ja":"ねぎ"},{"h":"油","p":"yóu","ko":"기름 유","en":"oil","ja":"油"},{"h":"拌","p":"bàn","ko":"섞을 반","en":"mix","ja":"和える"},{"h":"面","p":"miàn","ko":"국수 면","en":"noodles","ja":"麺"}]},{"id":"m_xiagjiao","cat":"dimsum","hanzi":"虾饺","pinyin":"xiā jiǎo","ko":"하교 (새우 교자)","en":"Shrimp dumplings (har gow)","ja":"海老餃子（ハーガウ）","tokens":[{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ"},{"h":"饺","p":"jiǎo","ko":"만두 교","en":"dumpling","ja":"餃子"}]},{"id":"m_shaomai","cat":"dimsum","hanzi":"烧卖","pinyin":"shāo mài","ko":"샤오마이 (찜만두)","en":"Siu mai (steamed pork dumplings)","ja":"焼売（シューマイ）","tokens":[{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る"},{"h":"卖","p":"mài","ko":"팔 매","en":"sell","ja":"売る"}]},{"id":"m_hongmichang","cat":"dimsum","hanzi":"红米肠","pinyin":"hóng mǐ cháng","ko":"홍미창 (빨간 쌀가루 바삭 롤)","en":"Red rice noodle roll","ja":"紅米腸（赤米のライスクレープ巻き）","tokens":[{"h":"红","p":"hóng","ko":"붉을 홍","en":"red","ja":"赤"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米"},{"h":"肠","p":"cháng","ko":"창자 장","en":"intestine","ja":"腸"}]},{"id":"m_eggtart","cat":"dimsum","hanzi":"蛋挞","pinyin":"dàn tà","ko":"에그타르트","en":"Egg tart","ja":"エッグタルト","tokens":[{"h":"蛋","p":"dàn","ko":"알 단","en":"egg","ja":"卵"},{"h":"挞","p":"tà","ko":"타르트 탑","en":"tart","ja":"タルト"}]},{"id":"m_jianbing","cat":"dimsum","hanzi":"煎饼果子","pinyin":"jiān bǐng guǒ zi","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese savory crepe)","ja":"煎餅果子（中国式クレープ）","tokens":[{"h":"煎","p":"jiān","ko":"지질 전","en":"pan-fry","ja":"焼く"},{"h":"饼","p":"bǐng","ko":"떡 병","en":"pancake","ja":"餅"},{"h":"果","p":"guǒ","ko":"열매 과","en":"fruit","ja":"果物"},{"h":"子","p":"zǐ","ko":"씨 자","en":"seed","ja":"種"}]},{"id":"m_chashaobao","cat":"dimsum","hanzi":"叉烧包","pinyin":"chā shāo bāo","ko":"차슈바오 (달콤한 돼지고기 찐빵)","en":"BBQ pork bun (char siu bao)","ja":"叉焼包（チャーシューまん）","tokens":[{"h":"叉","p":"chā","ko":"갈래 차","en":"fork","ja":"叉"},{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子"}]},{"id":"m_liushabao","cat":"dimsum","hanzi":"流沙包","pinyin":"liú shā bāo","ko":"류사바오 (소금노른자 크림 찐빵)","en":"Salted egg yolk lava buns","ja":"流沙包（とろける黄身あんの蒸しパン）","tokens":[{"h":"流","p":"liú","ko":"흐를 류","en":"flow","ja":"流れる"},{"h":"沙","p":"shā","ko":"모래 사","en":"sand","ja":"砂"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子"}]},{"id":"m_nuomiji","cat":"dimsum","hanzi":"糯米鸡","pinyin":"nuò mǐ jī","ko":"누오미지 (연잎 찹쌀 닭고기밥)","en":"Sticky rice chicken (lo mai gai)","ja":"糯米鶏（もち米と鶏肉の葉包み蒸し）","tokens":[{"h":"糯","p":"nuò","ko":"찹쌀 나","en":"glutinous","ja":"もち米"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏"}]},{"id":"m_tingzaizhou","cat":"dimsum","hanzi":"艇仔粥","pinyin":"tǐng zǎi zhōu","ko":"팅짜이저우 (광둥식 해물 죽)","en":"Sampan congee (Cantonese seafood porridge)","ja":"艇仔粥（広東風海鮮お粥）","tokens":[{"h":"艇","p":"tǐng","ko":"배 정","en":"boat","ja":"艇"},{"h":"仔","p":"zǐ","ko":"아들 자","en":"small","ja":"仔"},{"h":"粥","p":"zhōu","ko":"죽 죽","en":"porridge","ja":"お粥"}]},{"id":"m_kaoyangrouchuan","cat":"grill","hanzi":"烤羊肉串","pinyin":"kǎo yáng ròu chuàn","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"羊","p":"yáng","ko":"양 양","en":"lamb","ja":"羊"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"},{"h":"串","p":"chuàn","ko":"꼬치 관","en":"skewer","ja":"串"}]},{"id":"m_chicken_wing","cat":"grill","hanzi":"烤鸡翅","pinyin":"kǎo jī chì","ko":"닭날개 구이","en":"Grilled chicken wings","ja":"手羽先焼き","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏"},{"h":"翅","p":"chì","ko":"날개 시","en":"wing","ja":"手羽"}]},{"id":"m_eggplant","cat":"grill","hanzi":"烤茄子","pinyin":"kǎo qié zi","ko":"가지 구이","en":"Grilled eggplant","ja":"焼きなす","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"茄","p":"qié","ko":"가지 가","en":"eggplant","ja":"なす"},{"h":"子","p":"zǐ","ko":"씨 자","en":"seed","ja":"種"}]},{"id":"m_corn","cat":"grill","hanzi":"烤玉米","pinyin":"kǎo yù mǐ","ko":"옥수수 구이","en":"Grilled corn","ja":"焼きとうもろこし","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"玉","p":"yù","ko":"옥 옥","en":"jade","ja":"玉"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米"}]},{"id":"m_cucumber","cat":"grill","hanzi":"拍黄瓜","pinyin":"pāi huáng guā","ko":"오이 무침 (두드려 만든)","en":"Smashed cucumber salad","ja":"叩ききゅうりの和え物","tokens":[{"h":"拍","p":"pāi","ko":"칠 박","en":"slap","ja":"叩く"},{"h":"黄","p":"huáng","ko":"누를 황","en":"yellow","ja":"黄"},{"h":"瓜","p":"guā","ko":"오이 과","en":"melon","ja":"瓜"}]},{"id":"m_scallop","cat":"grill","hanzi":"蒜蓉粉丝扇贝","pinyin":"suàn róng fěn sī shàn bèi","ko":"마늘 가리비 구이 (당면 곁들임)","en":"Garlic scallops with glass noodles","ja":"ガーリック帆立の春雨蒸し","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク"},{"h":"蓉","p":"róng","ko":"고운 살 영","en":"minced","ja":"蓉"},{"h":"粉","p":"fěn","ko":"가루 분","en":"rice noodle","ja":"粉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り"},{"h":"扇","p":"shàn","ko":"부채 선","en":"fan","ja":"扇"},{"h":"贝","p":"bèi","ko":"조개 패","en":"shell","ja":"貝"}]},{"id":"m_crayfish_mala","cat":"crayfish","hanzi":"麻辣小龙虾","pinyin":"má là xiǎo lóng xiā","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ（マーラー小龙虾）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ"}]},{"id":"m_crayfish_garlic","cat":"crayfish","hanzi":"蒜蓉小龙虾","pinyin":"suàn róng xiǎo lóng xiā","ko":"마늘롱샤 (가재 마늘 볶음)","en":"Garlic crawfish","ja":"ガーリックザリガニ","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク"},{"h":"蓉","p":"róng","ko":"고운 살 영","en":"minced","ja":"蓉"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ"}]},{"id":"m_crayfish_ice","cat":"crayfish","hanzi":"冰镇小龙虾","pinyin":"bīng zhèn xiǎo lóng xiā","ko":"아이스 롱샤 (얼음 냉각 가재)","en":"Chilled crawfish","ja":"冷やしザリガニ","tokens":[{"h":"冰","p":"bīng","ko":"얼음 빙","en":"ice","ja":"氷"},{"h":"镇","p":"zhèn","ko":"진압할 진","en":"chill","ja":"冷やす"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ"}]},{"id":"m_crayfish_13","cat":"crayfish","hanzi":"十三香小龙虾","pinyin":"shí sān xiāng xiǎo lóng xiā","ko":"13가지 향신료 롱샤","en":"Thirteen-spice crawfish","ja":"十三香ザリガニ","tokens":[{"h":"十","p":"shí","ko":"열 십","en":"ten","ja":"十"},{"h":"三","p":"sān","ko":"석 삼","en":"three","ja":"三"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ"}]},{"id":"m_fish_garlic","cat":"fish","hanzi":"蒜香烤鱼","pinyin":"suàn xiāng kǎo yú","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚"}]},{"id":"m_fish_spicy","cat":"fish","hanzi":"香辣烤鱼","pinyin":"xiāng là kǎo yú","ko":"향신 매운 구운 생선","en":"Spicy roasted fish","ja":"辛い焼き魚","tokens":[{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚"}]},{"id":"m_hotpot_half","cat":"hotpot","hanzi":"鸳鸯锅","pinyin":"yuān yāng guō","ko":"원앙궈 (반반 육수)","en":"Yuan-yang split hot pot (half spicy, half clear)","ja":"鴛鴦鍋（二色スープの火鍋）","tokens":[{"h":"鸳","p":"yuān","ko":"원앙 원","en":"mandarin duck","ja":"おしどり"},{"h":"鸯","p":"yāng","ko":"원앙 앙","en":"mandarin duck","ja":"おしどり"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋"}]},{"id":"m_hotpot_mala","cat":"hotpot","hanzi":"麻辣锅","pinyin":"má là guō","ko":"마라 육수 훠궈","en":"Spicy mala hot pot","ja":"麻辣火鍋（マーラー火鍋）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋"}]},{"id":"m_hotpot_clear","cat":"hotpot","hanzi":"清汤锅","pinyin":"qīng tāng guō","ko":"맑은 육수 훠궈","en":"Clear broth hot pot","ja":"あっさり火鍋","tokens":[{"h":"清","p":"qīng","ko":"맑을 청","en":"clear","ja":"澄んだ"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋"}]},{"id":"m_lamb_roll","cat":"hotpot","hanzi":"羊肉卷","pinyin":"yáng ròu juǎn","ko":"양고기 롤","en":"Sliced lamb rolls","ja":"羊肉の薄切りロール","tokens":[{"h":"羊","p":"yáng","ko":"양 양","en":"lamb","ja":"羊"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉"},{"h":"卷","p":"juǎn","ko":"말 권","en":"roll","ja":"巻く"}]},{"id":"m_beef_roll","cat":"hotpot","hanzi":"肥牛卷","pinyin":"féi niú juǎn","ko":"소고기 롤 (마블링 소고기)","en":"Sliced fatty beef rolls","ja":"霜降り牛肉ロール","tokens":[{"h":"肥","p":"féi","ko":"살찔 비","en":"fatty","ja":"脂の多い"},{"h":"牛","p":"niú","ko":"소 우","en":"beef","ja":"牛"},{"h":"卷","p":"juǎn","ko":"말 권","en":"roll","ja":"巻く"}]},{"id":"m_shrimp_paste","cat":"hotpot","hanzi":"虾滑","pinyin":"xiā huá","ko":"새우 완자 (새우살 반죽)","en":"Shrimp paste balls","ja":"海老すり身団子","tokens":[{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ"},{"h":"滑","p":"huá","ko":"미끄러울 활","en":"slippery","ja":"すべすべ"}]},{"id":"m_peking_duck","cat":"duck","hanzi":"北京烤鸭","pinyin":"běi jīng kǎo yā","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","tokens":[{"h":"北","p":"běi","ko":"북녘 북","en":"north","ja":"北"},{"h":"京","p":"jīng","ko":"서울 경","en":"capital","ja":"京"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く"},{"h":"鸭","p":"yā","ko":"오리 압","en":"duck","ja":"アヒル"}]},{"id":"m_milktea","cat":"drink","hanzi":"奶茶","pinyin":"nǎi chá","ko":"밀크티","en":"Milk tea","ja":"ミルクティー","tokens":[{"h":"奶","p":"nǎi","ko":"우유 내","en":"milk","ja":"ミルク"},{"h":"茶","p":"chá","ko":"차 차","en":"tea","ja":"茶"}]},{"id":"m_plum_juice","cat":"drink","hanzi":"酸梅汤","pinyin":"suān méi tāng","ko":"산매탕 (신매 음료)","en":"Sour plum drink","ja":"酸梅湯（甘酸っぱい梅ジュース）","tokens":[{"h":"酸","p":"suān","ko":"실 산","en":"sour","ja":"酸っぱい"},{"h":"梅","p":"méi","ko":"매화 매","en":"plum","ja":"梅"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ"}]}]}}</script>
 <script>
-(function () {
+(function(){
   'use strict';
 
-  var DATA = JSON.parse(document.getElementById('app-data').textContent);
-  var PHRASES = DATA.phrases || [];
-  var MENUS = DATA.menus || [];
-  var CHARS = DATA.chars || [];
-  var CHIPS = DATA.chips || [];
-  var MCATS = DATA.menuCats || [];
-  var PCATS = DATA.phraseCats || ['전체'];
+  /* =========================================================
+     COUNTRY_PACK — multi-country data packs.
+     Currently only the CN pack is bundled. To add Japan (JP),
+     Taiwan (TW), Vietnam (VN), Philippines (PH), Indonesia (ID),
+     UK (GB), France (FR), Germany (DE), Czech (CZ), Portugal (PT)
+     or Spain (ES), append a pack with the same schema:
+       { code, name{ko,en,ja}, lang, categories[], chars[], menus[] }
+     ========================================================= */
+  var COUNTRY_PACK = JSON.parse(document.getElementById('app-data').textContent);
+  var ACTIVE_PACK = 'CN';
 
-  var menuById = {}, phraseById = {}, charById = {}, catLabel = {}, catSub = {}, allInfo = {};
-  MENUS.forEach(function (m) { menuById[m.id] = m; });
-  PHRASES.forEach(function (p) { phraseById[p.id] = p; });
-  CHARS.forEach(function (c) { charById[c.id] = c; });
-  MCATS.forEach(function (c) { catLabel[c.id] = c.label; catSub[c.id] = c.sub || ''; });
-  PHRASES.forEach(function (p) { allInfo[p.id] = p; });
-  MENUS.forEach(function (m) { allInfo[m.id] = m; });
-  CHARS.forEach(function (c) { allInfo[c.id] = c; });
-
-  var GROUP_LABEL = { cook: '조리법', taste: '맛·요청', ingredient: '재료' };
-
-  function $(id) { return document.getElementById(id); }
-  function esc(s) {
-    return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
-      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
-    });
-  }
-  function deaccent(s) {
-    try { return String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
-    catch (e) { return String(s); }
-  }
-  function normSearch(s) { return String(s == null ? '' : s).toLowerCase().replace(/\s+/g, ''); }
-
-  // precompute search keys for menus
-  MENUS.forEach(function (m) {
-    m._key = normSearch([m.hanzi, m.pinyin, deaccent(m.pinyin), m.hangul, deaccent(m.hangul), m.ko, m.tip, catLabel[m.cat] || '', catSub[m.cat] || ''].join(' '));
-  });
-
-  // ---------------- state & storage ----------------
-  var state = { tab: 'order', phraseCat: '전체', menuCat: '전체', query: '', quizMode: 'quiz', scope: 'all' };
-  var cart = { items: {}, chips: [] };
-  var quizStats = { total: 0, correct: 0, bestStreak: 0 };
-  var sessionStreak = 0;
-  var currentQ = null;
-
-  function readJSON(key, fallback) {
-    try { var raw = localStorage.getItem(key); if (!raw) return fallback; return JSON.parse(raw); }
-    catch (e) { return fallback; }
-  }
-  function writeJSON(key, val) {
-    try { localStorage.setItem(key, JSON.stringify(val)); } catch (e) {}
+  function pack(){
+    return COUNTRY_PACK[ACTIVE_PACK];
   }
 
-  (function loadSaved() {
-    var saved = readJSON('cma_cart_v1', null);
-    if (saved && saved.items && typeof saved.items === 'object') {
-      Object.keys(saved.items).forEach(function (id) {
-        var q = parseInt(saved.items[id], 10);
-        if (menuById[id] && q > 0) cart.items[id] = Math.min(q, 99);
-      });
+  var LS = { lang: 'cmh_lang', mem: 'cmh_memorized', stats: 'cmh_quiz_stats' };
+
+  /* =========================================================
+     I18N — 100% of visible text, for ko / en / ja
+     ========================================================= */
+  var I18N = {
+    ko: {
+      title: '중국메뉴학습',
+      tab: { learn: '한자 학습', quiz: '메뉴 퀴즈', list: '한자·메뉴 목록' },
+      cat: { all: '전체' },
+      menuCat: { classic: '클래식 요리', dimsum: '딤섬·만두', grill: '꼬치·구이', crayfish: '가재(룽샤)', fish: '생선구이', hotpot: '훠궈', duck: '베이징덕', drink: '음료' },
+      learn: {
+        listen: '중국어 발음 듣기', listenShort: '발음 듣기',
+        examples: '이 글자가 들어간 메뉴', exPlay: '이 메뉴 발음 듣기',
+        prev: '← 이전', next: '다음 →', memorize: '암기 완료', memorized: '✓ 암기됨',
+        shuffle: '🔀 순서 섞기', hangulPrefix: '중국어 발음',
+        memorizedCount: '암기 {a} / {n}', empty: '표시할 한자가 없습니다'
+      },
+      quiz: {
+        typeMenu: '메뉴 맞히기', typeChar: '한자 1글자', typeMix: '섞어서',
+        promptMenu: '이 메뉴는 어떤 요리일까요?', promptChar: '이 한자의 뜻은 무엇일까요?',
+        correct: '정답입니다! 🎉', wrong: '아쉬워요! 정답은', nextQ: '다음 문제 →',
+        breakdownTitle: '글자별 뜻 풀이',
+        statCorrect: '정답', statStreak: '연속 정답', statBest: '최고 연속', statAcc: '정답률',
+        reset: '기록 초기화', resetConfirm: '한 번 더 누르면 초기화',
+        empty: '문제를 만들 수 없습니다'
+      },
+      list: {
+        subChars: '한자', subMenus: '메뉴',
+        placeholder: '검색 — 한자·병음·한국어·영어·일본어',
+        hint: '탭하면 발음을 재생합니다 · 한자는 플래시카드로 이동합니다',
+        noResults: '검색 결과가 없습니다'
+      }
+    },
+    en: {
+      title: 'Chinese Menu',
+      tab: { learn: 'Hanzi Study', quiz: 'Menu Quiz', list: 'Word List' },
+      cat: { all: 'All' },
+      menuCat: { classic: 'Classics', dimsum: 'Dim Sum', grill: 'Grill & Skewers', crayfish: 'Crawfish', fish: 'Grilled Fish', hotpot: 'Hot Pot', duck: 'Peking Duck', drink: 'Drinks' },
+      learn: {
+        listen: 'Play Chinese pronunciation', listenShort: 'Play audio',
+        examples: 'Dishes with this character', exPlay: 'Play dish name',
+        prev: '← Prev', next: 'Next →', memorize: 'Mark learned', memorized: '✓ Learned',
+        shuffle: '🔀 Shuffle', hangulPrefix: 'Pronunciation',
+        memorizedCount: 'Learned {a} / {n}', empty: 'No characters to show'
+      },
+      quiz: {
+        typeMenu: 'Guess the dish', typeChar: 'Single hanzi', typeMix: 'Mixed',
+        promptMenu: 'What is this dish?', promptChar: 'What does this character mean?',
+        correct: 'Correct! 🎉', wrong: 'Not quite — the answer is', nextQ: 'Next question →',
+        breakdownTitle: 'Character breakdown',
+        statCorrect: 'Correct', statStreak: 'Streak', statBest: 'Best', statAcc: 'Accuracy',
+        reset: 'Reset stats', resetConfirm: 'Tap again to reset',
+        empty: 'No questions available'
+      },
+      list: {
+        subChars: 'Characters', subMenus: 'Dishes',
+        placeholder: 'Search — hanzi, pinyin, Korean, English, Japanese',
+        hint: 'Tap to play audio · Characters jump to the flashcard',
+        noResults: 'No results found'
+      }
+    },
+    ja: {
+      title: '中国料理メニュー',
+      tab: { learn: '漢字学習', quiz: 'メニュークイズ', list: '漢字・メニュー一覧' },
+      cat: { all: 'すべて' },
+      menuCat: { classic: '定番料理', dimsum: '点心・包子', grill: '串焼き・焼き物', crayfish: 'ザリガニ', fish: '焼き魚', hotpot: '火鍋', duck: '北京ダック', drink: '飲み物' },
+      learn: {
+        listen: '中国語の発音を聞く', listenShort: '発音を聞く',
+        examples: 'この漢字が入る料理', exPlay: '料理名の発音を聞く',
+        prev: '← 前へ', next: '次へ →', memorize: '覚えた', memorized: '✓ 覚えた',
+        shuffle: '🔀 シャッフル', hangulPrefix: '発音',
+        memorizedCount: '覚えた {a} / {n}', empty: '表示する漢字がありません'
+      },
+      quiz: {
+        typeMenu: '料理当て', typeChar: '漢字1文字', typeMix: 'ミックス',
+        promptMenu: 'この料理の名前は？', promptChar: 'この漢字の意味は？',
+        correct: '正解です！ 🎉', wrong: '残念！正解は', nextQ: '次の問題へ →',
+        breakdownTitle: '漢字ごとの意味',
+        statCorrect: '正解', statStreak: '連続正解', statBest: '最高連続', statAcc: '正解率',
+        reset: '記録リセット', resetConfirm: 'もう一度押すとリセット',
+        empty: '問題がありません'
+      },
+      list: {
+        subChars: '漢字', subMenus: 'メニュー',
+        placeholder: '検索 — 漢字・ピンイン・韓国語・英語・日本語',
+        hint: 'タップで発音を再生 · 漢字はフラッシュカードへ移動',
+        noResults: '検索結果がありません'
+      }
     }
-    if (saved && Object.prototype.toString.call(saved.chips) === '[object Array]') {
-      cart.chips = saved.chips.filter(function (id) {
-        return CHIPS.some(function (c) { return c.id === id; });
-      });
-    }
-    var st = readJSON('cma_quiz_v1', null);
-    if (st && typeof st === 'object') {
-      quizStats.total = st.total || 0;
-      quizStats.correct = st.correct || 0;
-      quizStats.bestStreak = st.bestStreak || 0;
-    }
-  })();
-
-  function saveCart() { writeJSON('cma_cart_v1', cart); }
-
-  // ---------------- audio ----------------
-  var bridge = (window.AndroidAudio && typeof window.AndroidAudio.play === 'function') ? window.AndroidAudio : null;
-  var fbAudio = null;
-  var fbQueue = [];
-
-  function clearPlaying() {
-    var els = document.querySelectorAll('.playing');
-    for (var i = 0; i < els.length; i++) els[i].classList.remove('playing');
-  }
-  function markPlaying(id) {
-    clearPlaying();
-    var els = document.querySelectorAll('[data-audio="' + id + '"]');
-    for (var i = 0; i < els.length; i++) els[i].classList.add('playing');
-  }
-  function audioFailed() { toast('음성을 재생할 수 없어요'); }
-
-  function playAudio(id) {
-    if (!id) return;
-    fbQueue = [];
-    markPlaying(id);
-    if (bridge) {
-      try { bridge.play(id); return; } catch (e) {}
-    }
-    fbQueue = [id];
-    fbPlayNext();
-  }
-
-  function playQueue(ids) {
-    var clean = [];
-    for (var i = 0; i < ids.length; i++) { if (ids[i]) clean.push(ids[i]); }
-    if (!clean.length) { toast('담은 메뉴가 없어요'); return; }
-    if (bridge) {
-      try {
-        markPlaying(clean[0]);
-        bridge.playQueue(clean.join(','));
-        return;
-      } catch (e) {}
-    }
-    fbQueue = clean.slice();
-    fbPlayNext();
-  }
-
-  function stopAudio() {
-    fbQueue = [];
-    if (bridge) { try { bridge.stop(); } catch (e) {} }
-    if (fbAudio) { try { fbAudio.pause(); } catch (e) {} fbAudio = null; }
-    clearPlaying();
-  }
-
-  function fbPlayNext() {
-    if (!fbQueue.length) { clearPlaying(); return; }
-    var id = fbQueue.shift();
-    markPlaying(id);
-    try { if (fbAudio) fbAudio.pause(); } catch (e) {}
-    try {
-      fbAudio = new Audio('audio/' + id + '.mp4');
-      fbAudio.onended = function () { fbPlayNext(); };
-      fbAudio.onerror = function () { audioFailed(); fbPlayNext(); };
-      var p = fbAudio.play();
-      if (p && p.catch) { p.catch(function () { audioFailed(); fbPlayNext(); }); }
-    } catch (e) { audioFailed(); }
-  }
-
-  window.onAudioState = function (stateStr, id) {
-    if (stateStr === 'playing') { markPlaying(id); }
-    else if (stateStr === 'ended') { clearPlaying(); }
-    else if (stateStr === 'error') { clearPlaying(); audioFailed(); }
   };
 
-  // ---------------- toast ----------------
-  var toastTimer = null;
-  function toast(msg) {
-    var el = $('toast');
-    el.textContent = msg;
-    el.classList.add('show');
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 1900);
-  }
-
-  // ---------------- cart helpers ----------------
-  var CN_NUM = { 1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九', 10: '十' };
-
-  function cartCount() {
-    var n = 0;
-    Object.keys(cart.items).forEach(function (id) { n += cart.items[id]; });
-    return n;
-  }
-  function cartIds() {
-    return Object.keys(cart.items).filter(function (id) { return cart.items[id] > 0 && menuById[id]; });
-  }
-  function addToCart(id) {
-    var m = menuById[id];
-    if (!m) return;
-    var q = cart.items[id] || 0;
-    cart.items[id] = Math.min(q + 1, 99);
-    saveCart();
-    toast(m.hanzi + ' 담았어요 (' + cartCount() + '개)');
-    renderMenus();
-    renderCartbar();
-    if (!$('cartSheet').classList.contains('hidden')) renderCartSheet();
-  }
-  function changeQty(id, delta) {
-    var q = (cart.items[id] || 0) + delta;
-    if (q <= 0) { delete cart.items[id]; }
-    else { cart.items[id] = Math.min(q, 99); }
-    saveCart();
-    renderMenus();
-    renderCartbar();
-    renderCartSheet();
-  }
-  function removeItem(id) {
-    delete cart.items[id];
-    saveCart();
-    toast('뺐어요');
-    renderMenus();
-    renderCartbar();
-    renderCartSheet();
-  }
-  function toggleChip(id) {
-    var idx = cart.chips.indexOf(id);
-    if (idx === -1) cart.chips.push(id); else cart.chips.splice(idx, 1);
-    saveCart();
-    renderCartSheet();
-  }
-  function clearCart() {
-    cart.items = {};
-    cart.chips = [];
-    saveCart();
-    renderMenus();
-    renderCartbar();
-    renderCartSheet();
-    toast('주문서를 비웠어요');
-  }
-
-  function buildOrderSentence() {
-    var ids = cartIds();
-    if (!ids.length) return '';
-    var parts = ids.map(function (id) {
-      var q = cart.items[id];
-      var cn = CN_NUM[q] || String(q);
-      return menuById[id].hanzi + ' ' + cn + '份';
+  /* =========================================================
+     helpers
+     ========================================================= */
+  function el(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
     });
-    var s = '你好，我们要：' + parts.join('，') + '。';
-    if (cart.chips.length) {
-      var chipTexts = [];
-      cart.chips.forEach(function (id) {
-        for (var i = 0; i < CHIPS.length; i++) { if (CHIPS[i].id === id) { chipTexts.push(CHIPS[i].hanzi); break; } }
-      });
-      if (chipTexts.length) s += chipTexts.join('，') + '。';
+  }
+  function t(path, vars){
+    var parts = path.split('.');
+    var v = I18N[state.lang];
+    for (var i = 0; i < parts.length; i++){
+      if (v == null) break;
+      v = v[parts[i]];
     }
-    s += '谢谢！';
+    if (v === undefined) {
+      v = I18N.ko;
+      for (var j = 0; j < parts.length; j++){ if (v == null) break; v = v[parts[j]]; }
+    }
+    if (typeof v !== 'string') return path;
+    if (vars) {
+      for (var k in vars) {
+        v = v.split('{' + k + '}').join(String(vars[k]));
+      }
+    }
+    return v;
+  }
+  function loc(obj){
+    if (obj == null) return '';
+    if (typeof obj === 'string') return obj;
+    return obj[state.lang] !== undefined ? obj[state.lang] : (obj.ko || obj.en || '');
+  }
+  function lsGet(k, def){
+    try { var v = localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; }
+  }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function parseObj(s){
+    try { var o = JSON.parse(s); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; }
+  }
+  function parseStats(s){
+    var base = { total: 0, score: 0, streak: 0, bestStreak: 0 };
+    try {
+      var o = JSON.parse(s);
+      if (o && typeof o === 'object') {
+        ['total','score','streak','bestStreak'].forEach(function(k){
+          if (typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0) base[k] = Math.floor(o[k]);
+        });
+      }
+    } catch(e){}
+    return base;
+  }
+  function fold(s){
+    s = String(s).toLowerCase();
+    try { if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch(e){}
     return s;
   }
-  function orderQueueIds() {
-    return cartIds().concat(cart.chips.slice());
-  }
-
-  // ---------------- render: tabs ----------------
-  function switchTab(tab) {
-    state.tab = tab;
-    var tabs = document.querySelectorAll('.tab');
-    for (var i = 0; i < tabs.length; i++) {
-      tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab') === tab);
-    }
-    var views = ['order', 'menu', 'quiz'];
-    for (var j = 0; j < views.length; j++) {
-      $('view-' + views[j]).classList.toggle('active', views[j] === tab);
-    }
-    updateCartVisibility();
-    if (tab === 'quiz') {
-      if (state.quizMode === 'quiz' && !currentQ) newQuestion();
-    }
-    try { window.scrollTo(0, 0); } catch (e) {}
-  }
-
-  function updateCartVisibility() {
-    var show = cartCount() > 0 && state.tab === 'menu';
-    $('cartbar').classList.toggle('hidden', !show);
-    document.body.classList.toggle('has-cart', cartCount() > 0 && state.tab === 'menu');
-  }
-
-  // ---------------- render: phrases ----------------
-  function renderPhraseChips() {
-    var html = PCATS.map(function (c) {
-      return '<button type="button" class="chip' + (state.phraseCat === c ? ' active' : '') + '" data-pcat="' + esc(c) + '">' + esc(c) + '</button>';
-    }).join('');
-    $('phraseChips').innerHTML = html;
-  }
-
-  function renderPhrases() {
-    var list = PHRASES.filter(function (p) { return state.phraseCat === '전체' || p.cat === state.phraseCat; });
-    var html = list.map(function (p) {
-      return '<article class="pcard" data-id="' + esc(p.id) + '">' +
-        '<div class="prow">' +
-          '<div class="hz hz-lg">' + esc(p.hanzi) + '</div>' +
-          '<button type="button" class="listen" data-audio="' + esc(p.id) + '">🔊 듣기</button>' +
-        '</div>' +
-        '<div class="py">' + esc(p.pinyin) + '</div>' +
-        '<div class="hg">' + esc(p.hangul) + '</div>' +
-        '<div class="ko">' + esc(p.ko) + '</div>' +
-        (p.note ? '<div class="note">💡 ' + esc(p.note) + '</div>' : '') +
-        '<div class="pactions">' +
-          '<span class="catpill">' + esc(p.cat) + '</span>' +
-          '<button type="button" class="btn ghost" data-big="' + esc(p.id) + '">🔍 크게 보기</button>' +
-        '</div>' +
-      '</article>';
-    }).join('');
-    $('phraseList').innerHTML = html || '<div class="empty">문구가 없어요.</div>';
-  }
-
-  // ---------------- render: menus ----------------
-  function renderMenuChips() {
-    var items = [{ id: '전체', label: '전체' }].concat(MCATS.map(function (c) { return { id: c.label, label: c.label }; }));
-    var html = items.map(function (c) {
-      return '<button type="button" class="chip' + (state.menuCat === c.id ? ' active' : '') + '" data-mcat="' + esc(c.id) + '">' + esc(c.label) + '</button>';
-    }).join('');
-    $('menuChips').innerHTML = html;
-  }
-
-  function addButtonHtml(id) {
-    var n = cart.items[id] || 0;
-    if (n > 0) return '<button type="button" class="addbtn in-cart" data-add="' + esc(id) + '">✓ ' + n + '개 담김 ＋</button>';
-    return '<button type="button" class="addbtn" data-add="' + esc(id) + '">＋ 담기</button>';
-  }
-
-  function renderMenus() {
-    var q = normSearch(state.query);
-    var list = MENUS.filter(function (m) {
-      if (state.menuCat !== '전체' && catLabel[m.cat] !== state.menuCat) return false;
-      if (q && m._key.indexOf(q) === -1) return false;
-      return true;
-    });
-    $('menuCount').textContent = list.length + '개 메뉴' + (state.menuCat !== '전체' ? ' · ' + state.menuCat : '') + (q ? ' · "' + state.query.trim() + '"' : '');
-    var html = list.map(function (m) {
-      return '<article class="mcard" data-id="' + esc(m.id) + '">' +
-        '<div class="mrow">' +
-          '<div class="mgrow">' +
-            '<div class="hz hz-md">' + esc(m.hanzi) + '</div>' +
-            '<div class="py">' + esc(m.pinyin) + '</div>' +
-            '<div class="hg">' + esc(m.hangul) + '</div>' +
-          '</div>' +
-          '<button type="button" class="listen sq" data-audio="' + esc(m.id) + '" aria-label="듣기">🔊</button>' +
-        '</div>' +
-        '<div class="ko ko-sm">' + esc(m.ko) + '</div>' +
-        (m.tip ? '<div class="note">💡 ' + esc(m.tip) + '</div>' : '') +
-        '<div class="mfoot">' +
-          '<span class="catpill">' + esc(catLabel[m.cat] || m.cat) + '</span>' +
-          '<span class="mspacer"></span>' +
-          addButtonHtml(m.id) +
-        '</div>' +
-      '</article>';
-    }).join('');
-    $('menuList').innerHTML = html || '<div class="empty">검색 결과가 없어요.<br>다른 낱말로 찾아보세요.</div>';
-  }
-
-  function renderCartbar() {
-    $('cartbarText').textContent = '주문서 · ' + cartCount() + '개 담음';
-    updateCartVisibility();
-  }
-
-  // ---------------- cart sheet ----------------
-  function openCartSheet() {
-    renderCartSheet();
-    $('cartSheet').classList.remove('hidden');
-  }
-  function closeCartSheet() { $('cartSheet').classList.add('hidden'); }
-
-  function renderCartSheet() {
-    var ids = cartIds();
-    var itemsHtml = ids.map(function (id) {
-      var m = menuById[id];
-      var q = cart.items[id];
-      return '<div class="citem">' +
-        '<div class="citem-main">' +
-          '<div class="hz hz-sm">' + esc(m.hanzi) + '</div>' +
-          '<div class="citem-ko">' + esc(m.ko) + '</div>' +
-        '</div>' +
-        '<div class="qty">' +
-          '<button type="button" class="qbtn" data-dec="' + esc(id) + '" aria-label="빼기">−</button>' +
-          '<span class="qnum">' + q + '</span>' +
-          '<button type="button" class="qbtn" data-inc="' + esc(id) + '" aria-label="더하기">＋</button>' +
-        '</div>' +
-        '<button type="button" class="listen sq" data-audio="' + esc(id) + '" aria-label="듣기">🔊</button>' +
-        '<button type="button" class="delbtn" data-del="' + esc(id) + '" aria-label="삭제">✕</button>' +
-      '</div>';
-    }).join('') || '<div class="empty" style="padding:16px 4px">아직 담은 메뉴가 없어요.<br>메뉴 탭에서 ＋ 담기를 눌러 보세요.</div>';
-
-    var chipsHtml = CHIPS.map(function (c) {
-      var on = cart.chips.indexOf(c.id) !== -1;
-      return '<button type="button" class="chip toggle' + (on ? ' on' : '') + '" data-chiptoggle="' + esc(c.id) + '">' + esc(c.ko) + ' <span class="hz">' + esc(c.hanzi) + '</span></button>';
-    }).join('');
-
-    var sentence = buildOrderSentence();
-    var boxHtml = sentence
-      ? '<div class="orderbox hz" id="orderText">' + esc(sentence) + '</div>'
-      : '<div class="orderbox empty">메뉴를 담으면 중국어 주문 문장이 자동으로 만들어져요.</div>';
-
-    $('cartTitle').textContent = '🧾 주문서 · ' + cartCount() + '개';
-    $('cartBody').innerHTML =
-      '<div id="cartItems">' + itemsHtml + '</div>' +
-      '<div class="sect-label">공통 요청 (눌러서 선택)</div>' +
-      '<div class="chips" style="padding-bottom:4px">' + chipsHtml + '</div>' +
-      '<div class="sect-label">주문 문장</div>' +
-      boxHtml +
-      '<div class="sheet-actions">' +
-        '<button type="button" class="btn big primary" data-act="queue"' + (sentence ? '' : ' disabled style="opacity:.45"') + '>🔊 전체 듣기</button>' +
-        '<button type="button" class="btn big ghost2" data-act="show"' + (sentence ? '' : ' disabled style="opacity:.45"') + '>📱 직원에게 크게 보여주기</button>' +
-      '</div>' +
-      '<div class="sheet-actions">' +
-        '<button type="button" class="btn big ghost2" data-act="clear">🗑 주문서 비우기</button>' +
-      '</div>' +
-      '<div class="mini-note">💡 주문 문장은 메뉴 이름 + 수량(一/二/三…份) + 선택한 요청 순서로 만들어져요.</div>';
-  }
-
-  // ---------------- show order fullscreen ----------------
-  function orderSizeClass(len) {
-    if (len <= 24) return 'o1';
-    if (len <= 46) return 'o2';
-    if (len <= 80) return 'o3';
-    return 'o4';
-  }
-  function openShowOrder() {
-    var sentence = buildOrderSentence();
-    if (!sentence) { toast('먼저 메뉴를 담아 주세요'); return; }
-    var chipsHtml = cart.chips.map(function (id) {
-      for (var i = 0; i < CHIPS.length; i++) {
-        if (CHIPS[i].id === id) return '<span class="ov-chip hz">' + esc(CHIPS[i].hanzi) + '</span>';
-      }
-      return '';
-    }).join('');
-    $('showOrder').innerHTML =
-      '<div class="ov-top">' +
-        '<span class="ov-label">📱 직원에게 보여주세요</span>' +
-        '<button type="button" class="closebtn" data-close="showOrder">닫기 ✕</button>' +
-      '</div>' +
-      '<div class="ov-body orderbody">' +
-        '<div class="ov-order hz ' + orderSizeClass(sentence.length) + '">' + esc(sentence) + '</div>' +
-        (chipsHtml ? '<div class="ov-chips">' + chipsHtml + '</div>' : '') +
-        '<div class="ov-actions">' +
-          '<button type="button" class="btn big primary" data-act="queue">🔊 전체 듣기</button>' +
-        '</div>' +
-        '<div class="ov-tip">이 화면을 직원에게 보여 주거나 🔊 를 눌러 주세요</div>' +
-      '</div>';
-    $('showOrder').classList.remove('hidden');
-  }
-  function closeShowOrder() { $('showOrder').classList.add('hidden'); }
-
-  // ---------------- big card ----------------
-  function bigSizeClass(len) {
-    if (len <= 4) return 's1';
-    if (len <= 6) return 's2';
-    if (len <= 8) return 's3';
-    if (len <= 12) return 's4';
-    return 's5';
-  }
-  function openBigCard(id) {
-    var it = allInfo[id];
-    if (!it) return;
-    var note = it.note || it.tip || '';
-    $('bigCard').innerHTML =
-      '<div class="ov-top">' +
-        '<span class="ov-label">🔍 크게 보기</span>' +
-        '<button type="button" class="closebtn" data-close="bigCard">닫기 ✕</button>' +
-      '</div>' +
-      '<div class="ov-body">' +
-        '<div class="ov-hz hz ' + bigSizeClass(it.hanzi.length) + '">' + esc(it.hanzi) + '</div>' +
-        '<div class="ov-py">' + esc(it.pinyin) + '</div>' +
-        '<div class="ov-hg">' + esc(it.hangul) + '</div>' +
-        '<div class="ov-ko">' + esc(it.ko) + '</div>' +
-        (note ? '<div class="ov-note">💡 ' + esc(note) + '</div>' : '') +
-        '<div class="ov-actions">' +
-          '<button type="button" class="btn big primary" data-audio="' + esc(id) + '">🔊 듣기</button>' +
-        '</div>' +
-      '</div>';
-    $('bigCard').classList.remove('hidden');
-  }
-  function closeBigCard() { $('bigCard').classList.add('hidden'); }
-
-  // ---------------- quiz ----------------
-  var POOL = {
-    chars: CHARS.map(function (c) { return { id: c.id, hanzi: c.hanzi, pinyin: c.pinyin, hangul: c.hangul, ko: c.ko, tip: c.tip, group: c.group, kind: 'char' }; }),
-    menus: MENUS.map(function (m) { return { id: m.id, hanzi: m.hanzi, pinyin: m.pinyin, hangul: m.hangul, ko: m.ko, tip: m.tip, group: catLabel[m.cat] || m.cat, kind: 'menu' }; })
-  };
-  POOL.all = POOL.chars.concat(POOL.menus);
-
-  var SCOPES = [
-    { id: 'all', label: '전체' },
-    { id: 'chars', label: '조리법·재료 한자' },
-    { id: 'menus', label: '상하이 대표 메뉴' }
-  ];
-
-  function renderQuizChips() {
-    $('quizChips').innerHTML = SCOPES.map(function (s) {
-      return '<button type="button" class="chip' + (state.scope === s.id ? ' active' : '') + '" data-scope="' + s.id + '">' + esc(s.label) + '</button>';
-    }).join('');
-  }
-
-  function renderQuizStats() {
-    var acc = quizStats.total ? Math.round(quizStats.correct / quizStats.total * 100) : 0;
-    $('quizStats').innerHTML =
-      '<span class="stat">⭐ 총점 <b>' + quizStats.correct + '</b></span>' +
-      '<span class="stat">📚 푼 문제 <b>' + quizStats.total + '</b></span>' +
-      '<span class="stat">🔥 현재 연속 <b>' + sessionStreak + '</b></span>' +
-      '<span class="stat">🏆 최고 연속 <b>' + quizStats.bestStreak + '</b></span>' +
-      '<span class="stat">🎯 정답률 <b>' + acc + '%</b></span>';
-  }
-
-  function qSizeClass(len) {
-    if (len <= 4) return 's1';
-    if (len <= 6) return 's2';
-    if (len <= 8) return 's3';
-    if (len <= 12) return 's4';
-    return 's5';
-  }
-
-  function newQuestion() {
-    var pool = POOL[state.scope] || POOL.all;
-    var prevId = currentQ ? currentQ.item.id : null;
-    var item = pool[Math.floor(Math.random() * pool.length)];
-    var guard = 0;
-    while (pool.length > 1 && item.id === prevId && guard++ < 30) {
-      item = pool[Math.floor(Math.random() * pool.length)];
-    }
-    var opts = [item];
-    var seen = {};
-    seen[item.ko] = true;
-    var tries = 0;
-    while (opts.length < 4 && tries++ < 300) {
-      var cand = pool[Math.floor(Math.random() * pool.length)];
-      if (cand.id === item.id || seen[cand.ko]) continue;
-      seen[cand.ko] = true;
-      opts.push(cand);
-    }
-    tries = 0;
-    while (opts.length < 4 && tries++ < 300) {
-      var c2 = POOL.all[Math.floor(Math.random() * POOL.all.length)];
-      if (seen[c2.ko]) continue;
-      seen[c2.ko] = true;
-      opts.push(c2);
-    }
-    for (var i = opts.length - 1; i > 0; i--) {
+  function shuffleArr(a){
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--){
       var j = Math.floor(Math.random() * (i + 1));
-      var t = opts[i]; opts[i] = opts[j]; opts[j] = t;
+      var tmp = r[i]; r[i] = r[j]; r[j] = tmp;
     }
-    currentQ = { item: item, opts: opts, answered: false, picked: null };
-    renderQuestion();
+    return r;
   }
 
-  function renderQuestion() {
-    var q = currentQ;
-    if (!q) { newQuestion(); return; }
-    var it = q.item;
-    var hint = it.kind === 'menu' ? ('상하이 메뉴 · ' + it.group) : ('한자 · ' + (GROUP_LABEL[it.group] || ''));
-    var optsHtml = q.opts.map(function (o, idx) {
-      var cls = 'opt';
-      if (q.answered) {
-        if (o.ko === it.ko) cls += ' correct';
-        else if (o.ko === q.picked) cls += ' wrong';
+  /* =========================================================
+     state
+     ========================================================= */
+  var savedLang = lsGet(LS.lang, 'ko');
+  if (savedLang !== 'ko' && savedLang !== 'en' && savedLang !== 'ja') savedLang = 'ko';
+
+  var state = {
+    lang: savedLang,
+    tab: 'learn',
+    memorized: parseObj(lsGet(LS.mem, '{}')),
+    learn: { cat: 'all', pos: 0, order: [] },
+    quiz: {
+      type: 'menu', mixFlip: 0, current: null, lastId: null, resetArmed: false,
+      stats: parseStats(lsGet(LS.stats, 'null'))
+    },
+    list: { sub: 'chars', query: '' },
+    audio: { playingId: null }
+  };
+
+  function saveMemorized(){ lsSet(LS.mem, JSON.stringify(state.memorized)); }
+  function saveStats(){ lsSet(LS.stats, JSON.stringify(state.quiz.stats)); }
+
+  /* =========================================================
+     audio bridge — window.AndroidAudio.play(id) (mp4 only, no TTS)
+     ========================================================= */
+  function playAudio(id){
+    if (!id) return;
+    state.audio.playingId = id;
+    updateAudioButtons();
+    if (window.AndroidAudio && typeof window.AndroidAudio.play === 'function') {
+      try { window.AndroidAudio.play(id); } catch(e){}
+      return;
+    }
+    try {
+      if (window.__cmhAudio) { try { window.__cmhAudio.pause(); } catch(e){} }
+      var a = new Audio('audio/' + id + '.mp4');
+      window.__cmhAudio = a;
+      a.onended = function(){
+        if (state.audio.playingId === id) { state.audio.playingId = null; updateAudioButtons(); }
+      };
+      var p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(function(){});
+    } catch(e){}
+  }
+  function stopAudio(){
+    state.audio.playingId = null;
+    if (window.AndroidAudio && typeof window.AndroidAudio.stop === 'function') {
+      try { window.AndroidAudio.stop(); } catch(e){}
+    } else if (window.__cmhAudio) {
+      try { window.__cmhAudio.pause(); } catch(e){}
+    }
+    updateAudioButtons();
+  }
+  function updateAudioButtons(){
+    var nodes = document.querySelectorAll('[data-audio-id]');
+    if (!nodes || !nodes.length) return;
+    for (var i = 0; i < nodes.length; i++){
+      var n = nodes[i];
+      var id = n.getAttribute('data-audio-id');
+      if (state.audio.playingId === id) n.classList.add('playing');
+      else n.classList.remove('playing');
+    }
+  }
+  window.onAudioState = function(st, id){
+    if (st === 'playing') {
+      state.audio.playingId = id;
+    } else if (st === 'ended' || st === 'error') {
+      if (!id || state.audio.playingId === id) state.audio.playingId = null;
+    }
+    updateAudioButtons();
+  };
+
+  /* =========================================================
+     language / tab
+     ========================================================= */
+  function setLang(lang){
+    if (lang !== 'ko' && lang !== 'en' && lang !== 'ja') return;
+    state.lang = lang;
+    lsSet(LS.lang, lang);
+    render();
+  }
+  function setTab(tab){
+    if (tab !== 'learn' && tab !== 'quiz' && tab !== 'list') return;
+    state.tab = tab;
+    state.quiz.resetArmed = false;
+    if (tab === 'quiz' && !state.quiz.current) newQuestion();
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* =========================================================
+     learn (flashcards)
+     ========================================================= */
+  function filteredChars(){
+    var p = pack();
+    if (state.learn.cat === 'all') return p.chars.slice();
+    return p.chars.filter(function(c){ return c.cat === state.learn.cat; });
+  }
+  function ensureLearnOrder(){
+    var arr = filteredChars();
+    var ids = arr.map(function(c){ return c.id; });
+    var order = state.learn.order;
+    var valid = order.length === ids.length;
+    if (valid) {
+      for (var i = 0; i < ids.length; i++){
+        if (order.indexOf(ids[i]) === -1) { valid = false; break; }
       }
-      return '<button type="button" class="' + cls + '" data-opt="' + idx + '"' + (q.answered ? ' disabled' : '') + '>' + esc(o.ko) + '</button>';
-    }).join('');
-    var fb = '';
-    if (q.answered) {
-      var ok = q.picked === it.ko;
-      fb = '<div class="feedback ' + (ok ? 'ok' : 'bad') + '">' +
-        '<div class="fb-title">' + (ok ? '정답이에요! 🎉' : '아쉬워요! 정답은 아래예요') + '</div>' +
-        '<div class="fb-row">' +
-          '<div class="hz fb-hz">' + esc(it.hanzi) + '</div>' +
-          '<button type="button" class="listen sq" data-audio="' + esc(it.id) + '" aria-label="듣기">🔊</button>' +
+    }
+    if (!valid) state.learn.order = ids.slice();
+    if (state.learn.pos < 0) state.learn.pos = 0;
+    if (state.learn.pos >= state.learn.order.length) state.learn.pos = 0;
+  }
+  function currentChar(){
+    var id = state.learn.order[state.learn.pos];
+    var chars = pack().chars;
+    for (var i = 0; i < chars.length; i++) if (chars[i].id === id) return chars[i];
+    return null;
+  }
+  function setLearnCat(cat){
+    state.learn.cat = cat;
+    state.learn.pos = 0;
+    state.learn.order = [];
+    ensureLearnOrder();
+    render();
+  }
+  function learnPrev(){
+    ensureLearnOrder();
+    var n = state.learn.order.length;
+    if (!n) return;
+    state.learn.pos = (state.learn.pos - 1 + n) % n;
+    render();
+  }
+  function learnNext(){
+    ensureLearnOrder();
+    var n = state.learn.order.length;
+    if (!n) return;
+    state.learn.pos = (state.learn.pos + 1) % n;
+    render();
+  }
+  function shuffleLearn(){
+    ensureLearnOrder();
+    var curId = state.learn.order[state.learn.pos];
+    var sh = shuffleArr(state.learn.order);
+    if (sh.length > 1 && sh[0] === curId) { var tmp = sh[0]; sh[0] = sh[1]; sh[1] = tmp; }
+    state.learn.order = sh;
+    state.learn.pos = 0;
+    render();
+  }
+  function toggleMemorized(){
+    ensureLearnOrder();
+    var c = currentChar();
+    if (!c) return;
+    if (state.memorized[c.id]) delete state.memorized[c.id];
+    else state.memorized[c.id] = true;
+    saveMemorized();
+    render();
+  }
+  function categoryLabel(catId){
+    var cats = pack().categories;
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === catId) return loc(cats[i].label);
+    return catId;
+  }
+  function menuCatLabel(catId){
+    var mc = I18N[state.lang].menuCat || {};
+    return mc[catId] || catId;
+  }
+
+  function renderLearn(){
+    var view = el('view-learn');
+    var arr = filteredChars();
+    ensureLearnOrder();
+    var n = state.learn.order.length;
+    if (!n) {
+      view.innerHTML = '<div class="empty"><span class="big">🈳</span>' + esc(t('learn.empty')) + '</div>';
+      return;
+    }
+    var c = currentChar();
+    var pos = state.learn.pos;
+    var mem = !!state.memorized[c.id];
+    var memCount = 0;
+    for (var i = 0; i < arr.length; i++) if (state.memorized[arr[i].id]) memCount++;
+    var pct = Math.round(((pos + 1) / n) * 100);
+
+    var catChips = '<button type="button" class="chip' + (state.learn.cat === 'all' ? ' active' : '') +
+      '" data-action="learn-cat" data-cat="all">' + esc(t('cat.all')) + '</button>';
+    var cats = pack().categories;
+    for (var ci = 0; ci < cats.length; ci++){
+      catChips += '<button type="button" class="chip' + (state.learn.cat === cats[ci].id ? ' active' : '') +
+        '" data-action="learn-cat" data-cat="' + esc(cats[ci].id) + '">' +
+        esc(cats[ci].icon ? cats[ci].icon + ' ' : '') + esc(loc(cats[ci].label)) + '</button>';
+    }
+
+    var exHtml = '';
+    for (var ei = 0; ei < c.examples.length; ei++){
+      var ex = c.examples[ei];
+      exHtml += '<div class="ex-row">' +
+        '<span class="ex-hz hz">' + esc(ex.hanzi) + '</span>' +
+        '<span class="ex-mean">' + esc(loc(ex)) + '</span>' +
+        (ex.audio
+          ? '<button type="button" class="ex-play" data-action="play" data-audio-id="' + esc(ex.audio) +
+            '" aria-label="' + esc(t('learn.exPlay')) + '">🔊</button>'
+          : '<span class="ex-none">·</span>') +
+        '</div>';
+    }
+
+    var meaningClass = 'meaning lang-' + state.lang;
+
+    view.innerHTML =
+      '<div class="chips" id="learnChips">' + catChips + '</div>' +
+      '<div class="progress-head"><span id="learnProgress">' + (pos + 1) + ' / ' + n + '</span>' +
+        '<span id="learnMemCount">' + esc(t('learn.memorizedCount', { a: memCount, n: n })) + '</span></div>' +
+      '<div class="progress"><div class="progress-fill" id="learnBar" style="width:' + pct + '%"></div></div>' +
+      '<div class="flashcard' + (mem ? ' memorized' : '') + '" id="flashcard">' +
+        (mem ? '<span class="mem-flag">' + esc(t('learn.memorized')) + '</span>' : '') +
+        '<div class="flash-hz hz" id="flashHanzi">' + esc(c.hanzi) + '</div>' +
+        '<div class="pinyin" id="flashPinyin">' + esc(c.pinyin) + '</div>' +
+        '<div class="' + meaningClass + '" id="flashMeaning">' + esc(loc(c)) + '</div>' +
+        (state.lang === 'ko'
+          ? '<div class="hangul" id="flashHangul">' + esc(t('learn.hangulPrefix')) + ' · ' + esc(c.hangul) + '</div>'
+          : '') +
+        '<button type="button" class="btn-audio" data-action="play" data-audio-id="' + esc(c.id) + '">' +
+          '<span class="audio-ico">🔊</span><span class="audio-label">' + esc(t('learn.listen')) + '</span></button>' +
+        '<div class="ex-title">' + esc(t('learn.examples')) + '</div>' +
+        '<div class="ex-list">' + exHtml + '</div>' +
+      '</div>' +
+      '<div class="controls">' +
+        '<button type="button" class="btn-nav" data-action="prev">' + esc(t('learn.prev')) + '</button>' +
+        '<button type="button" class="btn-mem' + (mem ? ' done' : '') + '" id="btnMemorize" data-action="memorize">' +
+          esc(mem ? t('learn.memorized') : t('learn.memorize')) + '</button>' +
+        '<button type="button" class="btn-nav btn-next" data-action="next">' + esc(t('learn.next')) + '</button>' +
+      '</div>' +
+      '<button type="button" class="btn-shuffle" data-action="shuffle">' + esc(t('learn.shuffle')) + '</button>';
+  }
+
+  /* =========================================================
+     quiz
+     ========================================================= */
+  function itemById(kind, id){
+    var list = kind === 'menu' ? pack().menus : pack().chars;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function pickDistractors(pool, correctId, count, sameCat){
+    var others = pool.filter(function(x){ return x.id !== correctId; });
+    var preferred = sameCat ? others.filter(function(x){ return x.cat === sameCat; }) : [];
+    var rest = others.filter(function(x){ return preferred.indexOf(x) === -1; });
+    var picked = shuffleArr(preferred).slice(0, count);
+    var fill = shuffleArr(rest);
+    var fi = 0;
+    while (picked.length < count && fi < fill.length) picked.push(fill[fi++]);
+    return picked;
+  }
+  function newQuestion(){
+    var p = pack();
+    var kind;
+    if (state.quiz.type === 'menu') kind = 'menu';
+    else if (state.quiz.type === 'char') kind = 'char';
+    else { kind = state.quiz.mixFlip % 2 === 0 ? 'menu' : 'char'; state.quiz.mixFlip++; }
+
+    var pool = kind === 'menu' ? p.menus : p.chars;
+    if (!pool.length) { state.quiz.current = null; return; }
+    var candidates = pool.filter(function(x){ return x.id !== state.quiz.lastId; });
+    if (!candidates.length) candidates = pool;
+    var item = candidates[Math.floor(Math.random() * candidates.length)];
+    var distractors = pickDistractors(pool, item.id, 3, item.cat);
+    var options = [{ kind: kind, id: item.id }];
+    for (var i = 0; i < distractors.length; i++) options.push({ kind: kind, id: distractors[i].id });
+    options = shuffleArr(options);
+    var correctIndex = 0;
+    for (var j = 0; j < options.length; j++) if (options[j].id === item.id) correctIndex = j;
+
+    state.quiz.current = {
+      kind: kind, id: item.id, hanzi: item.hanzi,
+      options: options, correctIndex: correctIndex,
+      answered: false, selected: -1, isCorrect: false
+    };
+    state.quiz.lastId = item.id;
+    state.quiz.resetArmed = false;
+  }
+  function optionText(opt){
+    var item = itemById(opt.kind, opt.id);
+    return item ? loc(item) : opt.id;
+  }
+  function setQuizType(type){
+    if (type !== 'menu' && type !== 'char' && type !== 'mix') return;
+    state.quiz.type = type;
+    state.quiz.mixFlip = 0;
+    state.quiz.current = null;
+    state.quiz.lastId = null;
+    state.quiz.resetArmed = false;
+    newQuestion();
+    render();
+  }
+  function answerQuiz(index){
+    var cur = state.quiz.current;
+    if (!cur || cur.answered) return;
+    if (index < 0 || index >= cur.options.length) return;
+    cur.answered = true;
+    cur.selected = index;
+    cur.isCorrect = index === cur.correctIndex;
+    var st = state.quiz.stats;
+    st.total++;
+    if (cur.isCorrect) {
+      st.score++;
+      st.streak++;
+      if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+    } else {
+      st.streak = 0;
+    }
+    saveStats();
+    state.quiz.resetArmed = false;
+    render();
+  }
+  function nextQuestion(){
+    newQuestion();
+    render();
+  }
+  function resetStats(){
+    if (!state.quiz.resetArmed) {
+      state.quiz.resetArmed = true;
+      render();
+      return;
+    }
+    state.quiz.stats = { total: 0, score: 0, streak: 0, bestStreak: 0 };
+    state.quiz.resetArmed = false;
+    saveStats();
+    render();
+  }
+
+  function breakdownHtml(menu){
+    var out = [];
+    for (var i = 0; i < menu.tokens.length; i++){
+      var tk = menu.tokens[i];
+      out.push('<span class="tk"><span class="tk-hz hz">' + esc(tk.h) + '</span>(<span class="tk-m">' +
+        esc(loc(tk)) + '</span>)</span>');
+    }
+    return out.join('<span class="tk-sep">·</span>');
+  }
+
+  function renderQuiz(){
+    var view = el('view-quiz');
+    if (!state.quiz.current) newQuestion();
+
+    var typeChips =
+      '<button type="button" class="chip' + (state.quiz.type === 'menu' ? ' active' : '') + '" data-action="quiz-type" data-qtype="menu">' + esc(t('quiz.typeMenu')) + '</button>' +
+      '<button type="button" class="chip' + (state.quiz.type === 'char' ? ' active' : '') + '" data-action="quiz-type" data-qtype="char">' + esc(t('quiz.typeChar')) + '</button>' +
+      '<button type="button" class="chip' + (state.quiz.type === 'mix' ? ' active' : '') + '" data-action="quiz-type" data-qtype="mix">' + esc(t('quiz.typeMix')) + '</button>';
+
+    var st = state.quiz.stats;
+    var acc = st.total ? Math.round((st.score / st.total) * 100) : 0;
+    var statsHtml =
+      '<div class="stat-grid" id="quizStats">' +
+        '<div class="stat"><b id="statScore">' + st.score + '/' + st.total + '</b><span>' + esc(t('quiz.statCorrect')) + '</span></div>' +
+        '<div class="stat"><b id="statStreak">' + st.streak + '</b><span>' + esc(t('quiz.statStreak')) + '</span></div>' +
+        '<div class="stat"><b id="statBest">' + st.bestStreak + '</b><span>' + esc(t('quiz.statBest')) + '</span></div>' +
+        '<div class="stat"><b id="statAcc">' + acc + '%</b><span>' + esc(t('quiz.statAcc')) + '</span></div>' +
+      '</div>';
+
+    var cur = state.quiz.current;
+    if (!cur) {
+      view.innerHTML = '<div class="empty"><span class="big">🎯</span>' + esc(t('quiz.empty')) + '</div>';
+      return;
+    }
+
+    var html =
+      '<div class="quiz-toprow"><div class="chips">' + typeChips + '</div>' +
+        '<button type="button" class="btn-reset' + (state.quiz.resetArmed ? ' armed' : '') + '" id="btnResetStats" data-action="reset-stats">' +
+          esc(state.quiz.resetArmed ? t('quiz.resetConfirm') : t('quiz.reset')) + '</button></div>' +
+      statsHtml +
+      '<div class="q-card">' +
+        '<div class="q-prompt" id="quizPrompt">' + esc(t(cur.kind === 'menu' ? 'quiz.promptMenu' : 'quiz.promptChar')) + '</div>' +
+        '<div class="q-hz hz ' + (cur.kind === 'menu' ? 'menu' : 'char') + '" id="quizHanzi">' + esc(cur.hanzi) + '</div>' +
+        '<button type="button" class="btn-audio btn-audio-sm" data-action="play" data-audio-id="' + esc(cur.id) + '">' +
+          '<span class="audio-ico">🔊</span><span class="audio-label">' + esc(t('learn.listenShort')) + '</span></button>' +
+      '</div>' +
+      '<div class="options" id="quizOptions">';
+    for (var i = 0; i < cur.options.length; i++){
+      var o = cur.options[i];
+      var cls = 'opt';
+      if (cur.answered) {
+        if (i === cur.correctIndex) cls += ' correct';
+        else if (i === cur.selected) cls += ' wrong';
+        else cls += ' dim';
+      }
+      html += '<button type="button" class="' + cls + '" data-action="answer" data-index="' + i + '">' +
+        '<span class="opt-key">' + 'ABCD'.charAt(i) + '</span>' +
+        '<span class="opt-text">' + esc(optionText(o)) + '</span></button>';
+    }
+    html += '</div>';
+
+    if (cur.answered) {
+      var item = itemById(cur.kind, cur.id);
+      var ok = cur.isCorrect;
+      var pinyinLine = item.pinyin + (state.lang === 'ko' && item.hangul ? ' · ' + item.hangul : '');
+      html += '<div class="feedback ' + (ok ? 'ok' : 'bad') + '" id="quizFeedback">' +
+        '<div class="fb-title">' + esc(ok ? t('quiz.correct') : t('quiz.wrong')) + '</div>' +
+        '<div class="fb-answer">' +
+          '<span class="fb-hz hz' + (cur.kind === 'char' ? ' single' : '') + '">' + esc(item.hanzi) + '</span>' +
+          '<span class="fb-pinyin">' + esc(pinyinLine) + '</span>' +
         '</div>' +
-        '<div class="py">' + esc(it.pinyin) + '</div>' +
-        '<div class="hg">' + esc(it.hangul) + '</div>' +
-        '<div class="fb-ko">' + esc(it.ko) + '</div>' +
-        (it.tip ? '<div class="note">💡 ' + esc(it.tip) + '</div>' : '') +
-        '<button type="button" class="nextbtn" data-next="1">다음 문제 →</button>' +
+        '<div class="fb-meaning">' + esc(loc(item)) + '</div>' +
+        (cur.kind === 'menu'
+          ? '<div class="fb-break-title">' + esc(t('quiz.breakdownTitle')) + '</div>' +
+            '<div class="fb-breakdown" id="quizBreakdown">' + breakdownHtml(item) + '</div>'
+          : '') +
+        '<button type="button" class="btn-primary" id="btnNextQuestion" data-action="quiz-next">' +
+          esc(t('quiz.nextQ')) + '</button>' +
       '</div>';
     }
-    $('quizBody').innerHTML =
-      '<div class="qcard">' +
-        '<div class="qhint">' + esc(hint) + '</div>' +
-        '<div class="qhanzi hz ' + qSizeClass(it.hanzi.length) + '">' + esc(it.hanzi) + '</div>' +
-        '<div class="qask">무슨 뜻일까요?</div>' +
+    view.innerHTML = html;
+  }
+
+  /* =========================================================
+     list (dictionary + search)
+     ========================================================= */
+  function charHay(c){
+    var parts = [c.hanzi, c.pinyin, c.hangul, c.ko, c.en, c.ja];
+    var exs = c.examples || [];
+    for (var i = 0; i < exs.length; i++){
+      parts.push(exs[i].hanzi, exs[i].ko, exs[i].en, exs[i].ja);
+    }
+    var joined = parts.join(' | ');
+    var hay = fold(joined);
+    var noSpace = hay.replace(/\s+/g, '');
+    return { hay: hay, noSpace: noSpace };
+  }
+  function menuHay(m){
+    var parts = [m.hanzi, m.pinyin, m.ko, m.en, m.ja];
+    var tks = m.tokens || [];
+    for (var i = 0; i < tks.length; i++){
+      parts.push(tks[i].h, tks[i].p, tks[i].ko, tks[i].en, tks[i].ja);
+    }
+    var joined = parts.join(' | ');
+    var hay = fold(joined);
+    var noSpace = hay.replace(/\s+/g, '');
+    return { hay: hay, noSpace: noSpace };
+  }
+  function matches(h, term){
+    if (h.hay.indexOf(term) !== -1) return true;
+    var squashed = term.replace(/\s+/g, '');
+    return squashed.length > 0 && h.noSpace.indexOf(squashed) !== -1;
+  }
+  function setListSub(sub){
+    if (sub !== 'chars' && sub !== 'menus') return;
+    state.list.sub = sub;
+    render();
+  }
+  function setListQuery(q){
+    state.list.query = String(q == null ? '' : q);
+    renderListResults();
+  }
+  function renderList(){
+    var view = el('view-list');
+    var p = pack();
+    view.innerHTML =
+      '<div class="seg" id="listSeg">' +
+        '<button type="button" class="seg-btn' + (state.list.sub === 'chars' ? ' active' : '') + '" data-action="list-sub" data-sub="chars">' +
+          esc(t('list.subChars')) + ' <span class="cnt">' + p.chars.length + '</span></button>' +
+        '<button type="button" class="seg-btn' + (state.list.sub === 'menus' ? ' active' : '') + '" data-action="list-sub" data-sub="menus">' +
+          esc(t('list.subMenus')) + ' <span class="cnt">' + p.menus.length + '</span></button>' +
       '</div>' +
-      '<div class="opts">' + optsHtml + '</div>' +
-      fb;
+      '<div class="search-wrap">' +
+        '<span class="search-ico" aria-hidden="true">🔎</span>' +
+        '<input id="listSearch" type="search" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(state.list.query) +
+          '" placeholder="' + esc(t('list.placeholder')) + '">' +
+      '</div>' +
+      '<div class="list-hint">' + esc(t('list.hint')) + '</div>' +
+      '<div id="listResults"></div>';
+    renderListResults();
   }
+  function renderListResults(){
+    var box = el('listResults');
+    if (!box) return;
+    var q = String(state.list.query || '').trim();
+    var terms = fold(q).split(/\s+/).filter(function(x){ return x.length > 0; });
+    var p = pack();
+    var html = '';
+    var count = 0;
 
-  function answerOption(idx) {
-    var q = currentQ;
-    if (!q || q.answered) return;
-    var picked = q.opts[idx];
-    if (!picked) return;
-    q.answered = true;
-    q.picked = picked.ko;
-    var ok = picked.ko === q.item.ko;
-    quizStats.total++;
-    if (ok) {
-      quizStats.correct++;
-      sessionStreak++;
-      if (sessionStreak > quizStats.bestStreak) quizStats.bestStreak = sessionStreak;
+    if (state.list.sub === 'chars') {
+      for (var i = 0; i < p.chars.length; i++){
+        var c = p.chars[i];
+        if (terms.length) {
+          var h = charHay(c);
+          var ok = true;
+          for (var ti = 0; ti < terms.length; ti++) if (!matches(h, terms[ti])) { ok = false; break; }
+          if (!ok) continue;
+        }
+        count++;
+        var mem = !!state.memorized[c.id];
+        html += '<div class="item" role="button" tabindex="0" data-action="list-char" data-id="' + esc(c.id) + '">' +
+          '<span class="item-hz hz">' + esc(c.hanzi) + '</span>' +
+          '<div class="item-main">' +
+            '<span class="item-title">' + esc(loc(c)) + '</span>' +
+            '<span class="item-sub">' + esc(c.pinyin) + (state.lang === 'ko' ? ' · ' + esc(c.hangul) : '') + ' · ' + esc(categoryLabel(c.cat)) + '</span>' +
+          '</div>' +
+          (mem ? '<span class="item-mem" aria-label="' + esc(t('learn.memorized')) + '">✓</span>' : '') +
+          '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(c.id) + '" aria-label="' + esc(t('learn.listenShort')) + '">🔊</button>' +
+        '</div>';
+      }
     } else {
-      sessionStreak = 0;
+      for (var j = 0; j < p.menus.length; j++){
+        var m = p.menus[j];
+        if (terms.length) {
+          var hm = menuHay(m);
+          var ok2 = true;
+          for (var tj = 0; tj < terms.length; tj++) if (!matches(hm, terms[tj])) { ok2 = false; break; }
+          if (!ok2) continue;
+        }
+        count++;
+        html += '<div class="item" role="button" tabindex="0" data-action="list-menu" data-id="' + esc(m.id) + '">' +
+          '<span class="item-hz hz menu">' + esc(m.hanzi) + '</span>' +
+          '<div class="item-main">' +
+            '<span class="item-title">' + esc(loc(m)) + '</span>' +
+            '<span class="item-sub">' + esc(m.pinyin) + ' · ' + esc(menuCatLabel(m.cat)) + '</span>' +
+            '<span class="item-break">' + breakdownHtml(m) + '</span>' +
+          '</div>' +
+          '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(m.id) + '" aria-label="' + esc(t('learn.listenShort')) + '">🔊</button>' +
+        '</div>';
+      }
     }
-    writeJSON('cma_quiz_v1', quizStats);
-    renderQuestion();
-    renderQuizStats();
+    if (!count) {
+      html = '<div class="empty" id="listEmpty"><span class="big">🔍</span>' + esc(t('list.noResults')) + '</div>';
+    }
+    box.innerHTML = html;
+  }
+  function jumpToChar(id){
+    var p = pack();
+    var idx = -1;
+    for (var i = 0; i < p.chars.length; i++) if (p.chars[i].id === id) { idx = i; break; }
+    if (idx === -1) return;
+    state.learn.cat = 'all';
+    state.learn.order = p.chars.map(function(c){ return c.id; });
+    state.learn.pos = idx;
+    state.tab = 'learn';
+    playAudio(id);
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
   }
 
-  function renderBook() {
-    var pool = POOL[state.scope] || POOL.all;
-    var html = pool.map(function (it) {
-      var tip = it.tip ? ('<span class="wrow-tip">' + (it.kind === 'char' ? '예: ' : '💡 ') + esc(it.tip) + '</span>') : '';
-      return '<button type="button" class="wrow" data-audio="' + esc(it.id) + '">' +
-        '<span class="wrow-hz hz">' + esc(it.hanzi) + '</span>' +
-        '<span class="wrow-mid">' +
-          '<span><span class="py">' + esc(it.pinyin) + '</span> <span class="hg">' + esc(it.hangul) + '</span></span>' +
-          '<span class="wrow-ko">' + esc(it.ko) + '</span>' +
-          tip +
-        '</span>' +
-        '<span class="wrow-ico">🔊</span>' +
-      '</button>';
-    }).join('');
-    $('bookBody').innerHTML = html || '<div class="empty">단어가 없어요.</div>';
+  /* =========================================================
+     render + events
+     ========================================================= */
+  function render(){
+    var lang = state.lang;
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    var titleEl = el('appTitle');
+    if (titleEl) titleEl.textContent = t('title');
+
+    var tabLearn = el('tabLearn'), tabQuiz = el('tabQuiz'), tabList = el('tabList');
+    if (tabLearn) tabLearn.textContent = t('tab.learn');
+    if (tabQuiz) tabQuiz.textContent = t('tab.quiz');
+    if (tabList) tabList.textContent = t('tab.list');
+
+    var langBtns = document.querySelectorAll('[data-action="lang"]');
+    for (var i = 0; i < langBtns.length; i++){
+      var lb = langBtns[i];
+      if (lb.getAttribute('data-lang') === lang) lb.classList.add('active');
+      else lb.classList.remove('active');
+    }
+    var tabBtns = document.querySelectorAll('[data-action="tab"]');
+    for (var j = 0; j < tabBtns.length; j++){
+      var tb = tabBtns[j];
+      if (tb.getAttribute('data-tab') === state.tab) tb.classList.add('active');
+      else tb.classList.remove('active');
+    }
+
+    var views = { learn: el('view-learn'), quiz: el('view-quiz'), list: el('view-list') };
+    for (var name in views){
+      if (!views[name]) continue;
+      if (name === state.tab) views[name].classList.remove('hidden');
+      else views[name].classList.add('hidden');
+    }
+    if (state.tab === 'learn') renderLearn();
+    else if (state.tab === 'quiz') renderQuiz();
+    else if (state.tab === 'list') renderList();
+    updateAudioButtons();
   }
 
-  function switchQuizMode(mode) {
-    state.quizMode = mode;
-    var btns = document.querySelectorAll('#quizSeg button');
-    for (var i = 0; i < btns.length; i++) {
-      btns[i].classList.toggle('active', btns[i].getAttribute('data-mode') === mode);
-    }
-    $('quizBody').classList.toggle('hidden', mode !== 'quiz');
-    $('bookBody').classList.toggle('hidden', mode !== 'book');
-    $('quizStats').classList.toggle('hidden', mode !== 'quiz');
-    if (mode === 'quiz') { if (!currentQ) newQuestion(); }
-    else renderBook();
-  }
-
-  function changeScope(scope) {
-    state.scope = scope;
-    currentQ = null;
-    renderQuizChips();
-    if (state.quizMode === 'quiz') newQuestion();
-    else renderBook();
-  }
-
-  // ---------------- events ----------------
-  document.addEventListener('click', function (ev) {
-    var t = ev.target;
-    if (!t || !t.closest) return;
-    var el;
-    if ((el = t.closest('[data-tab]'))) { switchTab(el.getAttribute('data-tab')); return; }
-    if ((el = t.closest('[data-audio]'))) { playAudio(el.getAttribute('data-audio')); return; }
-    if ((el = t.closest('[data-big]'))) { openBigCard(el.getAttribute('data-big')); return; }
-    if ((el = t.closest('[data-add]'))) { addToCart(el.getAttribute('data-add')); return; }
-    if ((el = t.closest('[data-inc]'))) { changeQty(el.getAttribute('data-inc'), 1); return; }
-    if ((el = t.closest('[data-dec]'))) { changeQty(el.getAttribute('data-dec'), -1); return; }
-    if ((el = t.closest('[data-del]'))) { removeItem(el.getAttribute('data-del')); return; }
-    if ((el = t.closest('[data-chiptoggle]'))) { toggleChip(el.getAttribute('data-chiptoggle')); return; }
-    if ((el = t.closest('[data-pcat]'))) { state.phraseCat = el.getAttribute('data-pcat'); renderPhraseChips(); renderPhrases(); return; }
-    if ((el = t.closest('[data-mcat]'))) { state.menuCat = el.getAttribute('data-mcat'); renderMenuChips(); renderMenus(); return; }
-    if ((el = t.closest('[data-mode]'))) { switchQuizMode(el.getAttribute('data-mode')); return; }
-    if ((el = t.closest('[data-scope]'))) { changeScope(el.getAttribute('data-scope')); return; }
-    if ((el = t.closest('[data-opt]'))) { answerOption(parseInt(el.getAttribute('data-opt'), 10)); return; }
-    if ((el = t.closest('[data-next]'))) { newQuestion(); return; }
-    if ((el = t.closest('[data-close]'))) {
-      var which = el.getAttribute('data-close');
-      if (which === 'bigCard') closeBigCard();
-      else if (which === 'cartSheet') closeCartSheet();
-      else if (which === 'showOrder') closeShowOrder();
-      return;
-    }
-    if ((el = t.closest('[data-act]'))) {
-      var act = el.getAttribute('data-act');
-      if (act === 'queue') { playQueue(orderQueueIds()); }
-      else if (act === 'show') { closeCartSheet(); openShowOrder(); }
-      else if (act === 'clear') { clearCart(); }
-      return;
-    }
-    if (t.id === 'cartbar' || t.closest('#cartbar')) { openCartSheet(); return; }
-    if (t.id === 'cartSheet') { closeCartSheet(); return; }
+  document.addEventListener('click', function(ev){
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    var node = target.closest('[data-action]');
+    if (!node) return;
+    var action = node.getAttribute('data-action');
+    if (action === 'lang') setLang(node.getAttribute('data-lang'));
+    else if (action === 'tab') setTab(node.getAttribute('data-tab'));
+    else if (action === 'learn-cat') setLearnCat(node.getAttribute('data-cat'));
+    else if (action === 'prev') learnPrev();
+    else if (action === 'next') learnNext();
+    else if (action === 'shuffle') shuffleLearn();
+    else if (action === 'memorize') toggleMemorized();
+    else if (action === 'play') playAudio(node.getAttribute('data-audio-id'));
+    else if (action === 'quiz-type') setQuizType(node.getAttribute('data-qtype'));
+    else if (action === 'answer') answerQuiz(parseInt(node.getAttribute('data-index'), 10));
+    else if (action === 'quiz-next') nextQuestion();
+    else if (action === 'reset-stats') resetStats();
+    else if (action === 'list-sub') setListSub(node.getAttribute('data-sub'));
+    else if (action === 'list-char') jumpToChar(node.getAttribute('data-id'));
+    else if (action === 'list-menu') playAudio(node.getAttribute('data-id'));
   });
 
-  // live search
-  $('menuSearch').addEventListener('input', function () {
-    state.query = this.value || '';
-    renderMenus();
+  document.addEventListener('input', function(ev){
+    if (ev.target && ev.target.id === 'listSearch') setListQuery(ev.target.value);
   });
 
-  // Android hardware back button support
-  window.handleBack = function () {
-    if (!$('bigCard').classList.contains('hidden')) { closeBigCard(); return true; }
-    if (!$('showOrder').classList.contains('hidden')) { closeShowOrder(); return true; }
-    if (!$('cartSheet').classList.contains('hidden')) { closeCartSheet(); return true; }
-    if (state.tab !== 'order') { switchTab('order'); return true; }
+  window.handleBack = function(){
+    if (state.tab !== 'learn') {
+      setTab('learn');
+      return true;
+    }
+    stopAudio();
     return false;
   };
 
-  // pause audio if page hidden
-  document.addEventListener('visibilitychange', function () {
-    if (document.hidden) { stopAudio(); }
-  });
+  /* public hooks (used by automated tests / debugging) */
+  window.__cmh = {
+    state: state,
+    pack: pack,
+    t: t,
+    I18N: I18N,
+    setLang: setLang,
+    setTab: setTab,
+    setLearnCat: setLearnCat,
+    learnNext: learnNext,
+    learnPrev: learnPrev,
+    shuffleLearn: shuffleLearn,
+    toggleMemorized: toggleMemorized,
+    setQuizType: setQuizType,
+    newQuestion: newQuestion,
+    answerQuiz: answerQuiz,
+    nextQuestion: nextQuestion,
+    resetStats: resetStats,
+    setListSub: setListSub,
+    setListQuery: setListQuery,
+    jumpToChar: jumpToChar,
+    playAudio: playAudio,
+    render: render
+  };
 
-  // ---------------- init ----------------
-  renderPhraseChips();
-  renderPhrases();
-  renderMenuChips();
-  renderMenus();
-  renderQuizChips();
-  renderQuizStats();
-  renderCartbar();
-  renderBook();
+  render();
 })();
 </script>
 </body>
