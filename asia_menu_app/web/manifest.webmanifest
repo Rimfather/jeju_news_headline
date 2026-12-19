@@ -1,0 +1,37 @@
+{
+  "name": "아시아 메뉴 학습",
+  "short_name": "아시아메뉴",
+  "description": "아시아 6개국(중국·일본·대만·베트남·필리핀·인도네시아) 메뉴를 4개 국어로 익히는 오프라인 학습 앱",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3FAF8",
+  "theme_color": "#0E7A6E",
+  "categories": [
+    "education",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

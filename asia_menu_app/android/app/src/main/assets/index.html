@@ -1,0 +1,1222 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#0E7A6E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="아시아 메뉴 학습">
+<meta name="description" content="아시아 6개국 메뉴 학습 — 오프라인 플래시카드·퀴즈·사전 (한국어·English·日本語·中文)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>아시아 메뉴 학습</title>
+<style>
+:root{
+  --bg:#F3FAF8; --bg-soft:#E7F4F0; --card:#FFFFFF; --text:#102A27; --muted:#5E7B76;
+  --primary:#0E7A6E; --primary-d:#0A5C53; --primary-soft:#D6F0EB;
+  --accent:#E8742A; --accent-soft:#FDEBDD;
+  --border:#CDE6E0; --chip:#E3F2EE; --chip-active:#0E7A6E;
+  --ok:#15803D; --ok-bg:#E6F5EA; --bad:#B91C1C; --bad-bg:#FDE8E8;
+  --gold:#D99A00;
+  --shadow:0 4px 16px rgba(14,70,62,.10);
+  --tab-h:64px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0C1715; --bg-soft:#122220; --card:#152824; --text:#EAF5F2; --muted:#9CB8B2;
+    --primary:#3FB8A6; --primary-d:#6BD5C4; --primary-soft:#123A34;
+    --accent:#FF9A55; --accent-soft:#3A2415;
+    --border:#24413C; --chip:#1A322E; --chip-active:#3FB8A6;
+    --ok:#4ADE80; --ok-bg:#143022; --bad:#F87171; --bad-bg:#3A1717;
+    --gold:#F2B84B;
+    --shadow:0 4px 16px rgba(0,0,0,.35);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+body{min-height:100vh;font-size:16px;line-height:1.45;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.hz{font-family:"Noto Sans CJK SC","Noto Sans SC","Noto Sans CJK JP","Noto Sans JP","Noto Sans CJK TC","PingFang TC","Microsoft YaHei","Noto Sans KR",sans-serif;}
+.hidden{display:none !important}
+
+/* ---------- top bar ---------- */
+.headwrap{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb, var(--bg) 90%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + var(--safe-t)) 12px 8px;}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+.brand-mark{font-size:20px;line-height:1}
+.app-title{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--border);flex:none}
+.lang-switch button{border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;border-radius:999px;line-height:1}
+.lang-switch button.active{background:var(--primary);color:#fff}
+.country-bar{display:flex;gap:6px;overflow-x:auto;padding:0 12px 9px;scrollbar-width:none;-ms-overflow-style:none}
+.country-bar::-webkit-scrollbar{display:none}
+.cchip{flex:none;display:flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:13px;font-weight:800;padding:7px 12px;border-radius:999px;line-height:1.15;white-space:nowrap}
+.cchip .flag{font-size:15px;line-height:1}
+.cchip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ---------- layout ---------- */
+.main{max-width:560px;margin:0 auto;padding:12px 12px calc(var(--tab-h) + 24px + var(--safe-b));}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+.chip{border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;line-height:1.2}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ---------- progress ---------- */
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 4px 6px}
+.progress{height:8px;border-radius:999px;background:var(--chip);overflow:hidden;margin-bottom:12px}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .25s ease}
+
+/* ---------- flashcard ---------- */
+.flashcard{background:var(--card);border:1px solid var(--border);border-radius:26px;padding:16px 14px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.flashcard.memorized{border-color:var(--ok)}
+.flashcard.memorized::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ok-bg),transparent 30%);opacity:.55;pointer-events:none}
+.flashcard>*{position:relative}
+.flash-hz{font-size:clamp(72px,22vw,112px);line-height:1.12;font-weight:800;text-align:center;margin:2px 0 0;letter-spacing:.01em;word-break:keep-all;overflow-wrap:anywhere}
+.flash-hz.word{font-size:clamp(44px,13vw,72px);padding:6px 0}
+.flash-hz.long{font-size:clamp(32px,9vw,50px);line-height:1.2;padding:10px 0}
+.reading{text-align:center;font-size:21px;font-weight:800;color:var(--primary);letter-spacing:.01em;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.meaning{text-align:center;font-size:24px;font-weight:800;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.meaning.lang-ja{font-size:21px}
+.meaning.lang-en{font-size:22px}
+.meaning.lang-zh{font-size:23px}
+.hangul{text-align:center;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
+.mem-flag{position:absolute;top:12px;right:12px;background:var(--ok-bg);color:var(--ok);font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid var(--ok)}
+
+.btn-audio{
+  display:flex;align-items:center;justify-content:center;gap:8px;
+  margin:14px auto 0;padding:14px 20px;min-width:74%;max-width:100%;
+  border:none;border-radius:16px;background:var(--primary);color:#fff;
+  font-size:16.5px;font-weight:800;box-shadow:0 3px 10px rgba(14,122,110,.28);
+  transition:transform .08s ease;
+}
+.btn-audio:active{transform:scale(.97)}
+.btn-audio .audio-ico{font-size:19px;display:inline-block}
+.btn-audio.playing{animation:pulse .9s ease-in-out infinite;background:var(--primary-d)}
+.btn-audio.playing .audio-ico{animation:wiggle .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(14,122,110,.45)}50%{box-shadow:0 0 0 9px rgba(14,122,110,0)}}
+@keyframes wiggle{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.btn-audio-sm{margin:10px auto 0;padding:11px 16px;font-size:14.5px;min-width:0}
+
+.ex-title{font-size:12px;font-weight:800;color:var(--muted);margin:16px 4px 6px;letter-spacing:.02em}
+.ex-list{display:flex;flex-direction:column;gap:6px}
+.ex-row{display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:9px 10px 9px 12px}
+.ex-hz{font-size:19px;font-weight:800;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis}
+.ex-mean{flex:1;font-size:13.5px;font-weight:600;color:var(--text);min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.ex-play{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+.ex-play.playing{background:var(--primary);border-color:var(--primary);animation:pulse .9s ease-in-out infinite}
+.ex-none{flex:none;width:38px;text-align:center;color:var(--muted);opacity:.4}
+
+.controls{display:flex;gap:6px;margin-top:12px}
+.btn-nav{flex:1;padding:13px 4px;border-radius:14px;border:1px solid var(--border);background:var(--chip);font-size:14.5px;font-weight:800;white-space:nowrap}
+.btn-nav.btn-next{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-mem{flex:1.25;padding:13px 4px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:14.5px;font-weight:800;white-space:nowrap;color:var(--muted)}
+.btn-mem.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn-shuffle{margin-top:8px;width:100%;padding:11px;border-radius:14px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:13.5px;font-weight:700}
+
+/* ---------- quiz ---------- */
+.quiz-toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.quiz-toprow .chips{flex:1;margin-bottom:10px}
+.btn-reset{flex:none;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.btn-reset.armed{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 2px 6px;text-align:center}
+.stat b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px 14px 16px;box-shadow:var(--shadow);text-align:center}
+.q-prompt{font-size:13px;font-weight:800;color:var(--muted)}
+.q-hz{margin:6px auto 0;font-weight:800;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.q-hz.word{font-size:clamp(64px,20vw,96px)}
+.q-hz.word.multi{font-size:clamp(34px,10vw,52px)}
+.q-hz.menu{font-size:clamp(30px,9vw,44px);letter-spacing:.01em}
+.q-reading{margin-top:4px;font-size:16px;font-weight:800;color:var(--primary)}
+.options{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border-radius:15px;border:1.5px solid var(--border);background:var(--card);font-size:15.5px;font-weight:700;box-shadow:0 2px 6px rgba(14,70,62,.06);transition:transform .06s ease}
+.opt:active{transform:scale(.985)}
+.opt-key{flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--muted);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt-text{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.correct .opt-key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt.wrong .opt-key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.feedback{margin-top:12px;padding:13px 14px;border-radius:18px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)}
+.feedback.ok{border-color:var(--ok);background:var(--ok-bg)}
+.feedback.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb-title{font-size:16px;font-weight:800}
+.feedback.ok .fb-title{color:var(--ok)}
+.feedback.bad .fb-title{color:var(--bad)}
+.fb-answer{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.fb-hz{font-size:26px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.fb-hz.single{font-size:40px}
+.fb-pinyin{font-size:15px;font-weight:800;color:var(--primary)}
+.fb-meaning{font-size:15.5px;font-weight:700;margin-top:2px}
+.fb-break-title{font-size:12px;font-weight:800;color:var(--muted);margin-top:10px}
+.fb-breakdown{margin-top:4px;font-size:14px;font-weight:600;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.tk{display:inline-block;white-space:nowrap;margin-right:2px}
+.tk .tk-hz{font-weight:800}
+.tk-m{color:var(--text);opacity:.85}
+.tk-sep{color:var(--muted);margin:0 4px}
+.btn-primary{width:100%;margin-top:12px;padding:14px;border:none;border-radius:15px;background:var(--primary);color:#fff;font-size:16px;font-weight:800;box-shadow:0 3px 10px rgba(14,122,110,.25)}
+
+/* ---------- list ---------- */
+.seg{display:flex;gap:4px;padding:3px;background:var(--chip);border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+.seg-btn{flex:1;border:none;background:transparent;border-radius:11px;padding:10px 6px;font-size:14px;font-weight:800;color:var(--muted)}
+.seg-btn.active{background:var(--card);color:var(--primary);box-shadow:0 1px 4px rgba(14,70,62,.12)}
+.seg-btn .cnt{font-size:11px;font-weight:700;opacity:.7}
+.search-wrap{position:relative;margin-bottom:6px}
+.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7;pointer-events:none}
+#listSearch{width:100%;padding:12px 14px 12px 38px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-weight:600;outline:none}
+#listSearch:focus{border-color:var(--primary)}
+.list-hint{font-size:11.5px;color:var(--muted);margin:0 4px 8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 10px 10px 12px;margin-bottom:6px;cursor:pointer}
+.item:active{background:var(--bg-soft)}
+.item-hz{flex:none;min-width:44px;text-align:center;font-size:30px;font-weight:800;line-height:1.1}
+.item-hz.word{font-size:24px}
+.item-hz.menu{min-width:0;font-size:19px;text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:42%}
+.item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.item-title{font-size:15px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.item-sub{font-size:12px;font-weight:600;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.item-break{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.item-mem{flex:none;color:var(--ok);font-weight:800;font-size:15px}
+.mini-audio{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--chip);font-size:15px;display:flex;align-items:center;justify-content:center;line-height:1}
+.mini-audio.playing{background:var(--primary);border-color:var(--primary);animation:pulse .9s ease-in-out infinite}
+.empty{text-align:center;color:var(--muted);font-weight:700;font-size:14px;padding:34px 10px}
+.empty .big{display:block;font-size:34px;margin-bottom:8px}
+
+/* ---------- install (PWA) ---------- */
+.install-box{margin-top:18px;padding:12px;border:1px dashed var(--border);border-radius:16px;background:var(--card)}
+.install-btn{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--chip);color:var(--primary);font-size:13.5px;font-weight:800}
+.install-note{margin-top:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.6;color:var(--text)}
+.install-note b{display:block;font-size:13px;margin-bottom:2px}
+.install-note p{margin:4px 0 0}
+.install-close{margin-top:8px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+
+/* ---------- tab bar ---------- */
+.tabbar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--tab-h) + var(--safe-b));
+  padding-bottom:var(--safe-b);
+  display:flex;align-items:stretch;
+  background:var(--card);
+  background:color-mix(in srgb, var(--card) 94%, transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-top:1px solid var(--border);
+}
+.tab{flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11.5px;font-weight:800;padding:6px 2px}
+.tab .tab-ico{font-size:21px;line-height:1.1;filter:grayscale(.4);opacity:.8}
+.tab.active{color:var(--primary)}
+.tab.active .tab-ico{filter:none;opacity:1}
+.tab-txt{white-space:nowrap}
+@media (max-width:360px){
+  .app-title{font-size:16px}
+  .lang-switch button{padding:5px 6px;font-size:11px}
+  .stat span{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="headwrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌏</span>
+      <h1 id="appTitle" class="app-title">아시아 메뉴 학습</h1>
+    </div>
+    <div id="langSwitch" class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-action="lang" data-lang="ko">한국어</button>
+      <button type="button" data-action="lang" data-lang="en">EN</button>
+      <button type="button" data-action="lang" data-lang="ja">日本語</button>
+      <button type="button" data-action="lang" data-lang="zh">中文</button>
+    </div>
+  </header>
+  <div id="countryBar" class="country-bar" role="tablist"></div>
+</div>
+
+<main id="main" class="main">
+  <section id="view-learn" class="view"></section>
+  <section id="view-quiz" class="view hidden"></section>
+  <section id="view-list" class="view hidden"></section>
+</main>
+
+<nav id="tabbar" class="tabbar" role="tablist">
+  <button type="button" class="tab" data-action="tab" data-tab="learn"><span class="tab-ico" aria-hidden="true">📖</span><span id="tabLearn" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="quiz"><span class="tab-ico" aria-hidden="true">🎯</span><span id="tabQuiz" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="list"><span class="tab-ico" aria-hidden="true">📚</span><span id="tabList" class="tab-txt"></span></button>
+</nav>
+
+<script id="app-data" type="application/json">{"CN":{"code":"CN","name":{"ko":"중국","en":"China","ja":"中国","zh":"中国"},"lang":"zh-CN","flag":"🇨🇳","categories":[{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹饪方式"}},{"id":"taste","icon":"🌶️","label":{"ko":"맛·향","en":"Taste & Aroma","ja":"味・香り","zh":"味道·香气"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・海鮮","zh":"肉·海鲜"}},{"id":"veg","icon":"🥬","label":{"ko":"채소·재료","en":"Veggies & Pantry","ja":"野菜・食材","zh":"蔬菜·食材"}},{"id":"staple","icon":"🍚","label":{"ko":"주식·요리","en":"Staple & Dish","ja":"主食・料理","zh":"主食·料理"}}],"menuCats":[{"id":"classic","icon":"🥘","label":{"ko":"클래식 요리","en":"Classic Dishes","ja":"定番料理","zh":"经典菜"}},{"id":"dimsum","icon":"🥟","label":{"ko":"딤섬·만두","en":"Dim Sum & Buns","ja":"点心・包子","zh":"点心·包子"}},{"id":"grill","icon":"🍢","label":{"ko":"꼬치·구이","en":"Grill & Skewers","ja":"串焼き・焼き物","zh":"烧烤·串"}},{"id":"crayfish","icon":"🦞","label":{"ko":"가재(룽샤)","en":"Crawfish","ja":"ザリガニ","zh":"小龙虾"}},{"id":"fish","icon":"🐟","label":{"ko":"생선구이","en":"Grilled Fish","ja":"焼き魚","zh":"烤鱼"}},{"id":"hotpot","icon":"🍲","label":{"ko":"훠궈","en":"Hot Pot","ja":"火鍋","zh":"火锅"}},{"id":"duck","icon":"🦆","label":{"ko":"베이징덕","en":"Peking Duck","ja":"北京ダック","zh":"北京烤鸭"}},{"id":"drink","icon":"🥤","label":{"ko":"음료","en":"Drinks","ja":"飲み物","zh":"饮品"}}],"words":[{"id":"q_chao","cat":"cook","hanzi":"炒","pinyin":"chǎo","hangul":"차오","ko":"볶을 초","en":"stir-fry","ja":"炒める（いためる）","zh":"翻炒、炒","examples":[{"hanzi":"蛋炒饭","ko":"계란 볶음밥","en":"Egg fried rice","ja":"卵チャーハン","zh":"蛋炒饭","audio":"m_friedrice"},{"hanzi":"扬州炒饭","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯","zh":"扬州炒饭","audio":"m_yangzhouchaofan"}]},{"id":"q_kao","cat":"cook","hanzi":"烤","pinyin":"kǎo","hangul":"카오","ko":"구울 고","en":"roast / grill","ja":"焼く（やく）","zh":"烤、烧烤","examples":[{"hanzi":"北京烤鸭","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","zh":"北京烤鸭","audio":"m_peking_duck"},{"hanzi":"烤羊肉串","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","zh":"烤羊肉串","audio":"m_kaoyangrouchuan"}]},{"id":"q_zheng","cat":"cook","hanzi":"蒸","pinyin":"zhēng","hangul":"정","ko":"찔 증","en":"steam","ja":"蒸す（むす）","zh":"蒸","examples":[{"hanzi":"蒸饺","ko":"찐만두","en":"Steamed dumplings","ja":"蒸し餃子","zh":"蒸饺","audio":null},{"hanzi":"蒸鱼","ko":"찐 생선","en":"Steamed fish","ja":"蒸し魚","zh":"蒸鱼","audio":null}]},{"id":"q_zha","cat":"cook","hanzi":"炸","pinyin":"zhá","hangul":"자","ko":"튀길 작","en":"deep-fry","ja":"揚げる（あげる）","zh":"炸、油炸","examples":[{"hanzi":"炸鸡","ko":"튀긴 닭","en":"Fried chicken","ja":"フライドチキン","zh":"炸鸡","audio":null},{"hanzi":"炸春卷","ko":"튀김 춘권","en":"Fried spring rolls","ja":"揚げ春巻き","zh":"炸春卷","audio":null}]},{"id":"q_dun","cat":"cook","hanzi":"炖","pinyin":"dùn","hangul":"뚠","ko":"푹 삶을 돈","en":"stew / braise","ja":"煮込む（にこむ）","zh":"炖、焖","examples":[{"hanzi":"炖牛肉","ko":"소고기 뭉근 조림","en":"Beef stew","ja":"牛肉煮込み","zh":"炖牛肉","audio":null},{"hanzi":"炖汤","ko":"뭉근한 탕","en":"Slow-cooked soup","ja":"煮込みスープ","zh":"炖汤","audio":null}]},{"id":"q_zhu","cat":"cook","hanzi":"煮","pinyin":"zhǔ","hangul":"주","ko":"삶을 자","en":"boil / poach","ja":"茹でる（ゆでる）","zh":"煮、煮制","examples":[{"hanzi":"水煮鱼","ko":"매운 생선탕 (쓰촨식)","en":"Sichuan poached fish","ja":"四川風茹で魚","zh":"水煮鱼","audio":null},{"hanzi":"煮鸡蛋","ko":"삶은 달걀","en":"Boiled egg","ja":"ゆで卵","zh":"煮鸡蛋","audio":null}]},{"id":"q_jian","cat":"cook","hanzi":"煎","pinyin":"jiān","hangul":"지엔","ko":"지질 전","en":"pan-fry","ja":"焼く・揚げ焼き","zh":"煎","examples":[{"hanzi":"生煎包","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","zh":"生煎包","audio":"m_shengjianbao"},{"hanzi":"煎饼果子","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese crepe)","ja":"煎餅果子（中国式クレープ）","zh":"煎饼果子","audio":"m_jianbing"}]},{"id":"q_men","cat":"cook","hanzi":"焖","pinyin":"mèn","hangul":"먼","ko":"뜸 들일 민","en":"braise (covered)","ja":"蒸し煮にする","zh":"焖（盖盖慢煮）","examples":[{"hanzi":"黄焖鸡","ko":"황먼지 (간장 닭조림)","en":"Braised chicken","ja":"黄焖鶏","zh":"黄焖鸡","audio":null},{"hanzi":"焖饭","ko":"뜸 들인 밥","en":"Braised rice","ja":"炊き込みご飯","zh":"焖饭","audio":null}]},{"id":"q_ban","cat":"cook","hanzi":"拌","pinyin":"bàn","hangul":"반","ko":"섞을 반","en":"mix / toss","ja":"和える（あえる）","zh":"拌、搅拌","examples":[{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","zh":"葱油拌面","audio":"m_congyoubanmian"},{"hanzi":"凉拌黄瓜","ko":"오이무침","en":"Smashed cucumber salad","ja":"冷やしきゅうり","zh":"凉拌黄瓜","audio":null}]},{"id":"q_lu","cat":"cook","hanzi":"卤","pinyin":"lǔ","hangul":"루","ko":"절일 로","en":"braise in spiced soy","ja":"醤油煮（しょうゆに）","zh":"卤（五香酱油卤煮）","examples":[{"hanzi":"卤肉饭","ko":"루러우판 (돼지고기 덮밥)","en":"Braised pork rice","ja":"魯肉飯","zh":"卤肉饭","audio":null},{"hanzi":"卤蛋","ko":"간장 조림 달걀","en":"Braised egg","ja":"煮卵","zh":"卤蛋","audio":null}]},{"id":"q_tang4","cat":"cook","hanzi":"烫","pinyin":"tàng","hangul":"탕","ko":"데칠 탕","en":"blanch / scald","ja":"茹でる・火を通す","zh":"烫、焯","examples":[{"hanzi":"麻辣烫","ko":"마라탕","en":"Malatang (spicy hot pot)","ja":"麻辣湯（マーラータン）","zh":"麻辣烫","audio":null},{"hanzi":"烫青菜","ko":"데친 채소","en":"Blanched greens","ja":"青菜のお浸し","zh":"烫青菜","audio":null}]},{"id":"q_shao","cat":"cook","hanzi":"烧","pinyin":"shāo","hangul":"샤오","ko":"태울/조릴 소","en":"braise / roast","ja":"煮る・焼く","zh":"烧、红烧","examples":[{"hanzi":"红烧肉","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","zh":"红烧肉","audio":"m_hongshaorou"},{"hanzi":"叉烧包","ko":"차슈바오 (달콤한 돼지고기 찐빵)","en":"BBQ pork bun","ja":"叉焼包（チャーシューまん）","zh":"叉烧包","audio":"m_chashaobao"}]},{"id":"q_la","cat":"taste","hanzi":"辣","pinyin":"là","hangul":"라","ko":"매울 랄","en":"spicy","ja":"辛い（からい）","zh":"辣","examples":[{"hanzi":"麻辣小龙虾","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ","zh":"麻辣小龙虾","audio":"m_crayfish_mala"},{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤","audio":"m_suanlatang"}]},{"id":"q_tian","cat":"taste","hanzi":"甜","pinyin":"tián","hangul":"티엔","ko":"달 첨","en":"sweet","ja":"甘い（あまい）","zh":"甜","examples":[{"hanzi":"甜面酱","ko":"톈몐장 (달콤한 된장 소스)","en":"Sweet bean sauce","ja":"甘味噌だれ","zh":"甜面酱","audio":null},{"hanzi":"甜品","ko":"디저트","en":"Dessert","ja":"デザート","zh":"甜品","audio":null}]},{"id":"q_suan","cat":"taste","hanzi":"酸","pinyin":"suān","hangul":"쏸","ko":"실 산","en":"sour","ja":"酸っぱい（すっぱい）","zh":"酸","examples":[{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤","audio":"m_suanlatang"},{"hanzi":"酸梅汤","ko":"산매탕 (신매 음료)","en":"Sour plum drink","ja":"酸梅湯","zh":"酸梅汤","audio":null}]},{"id":"q_xian","cat":"taste","hanzi":"咸","pinyin":"xián","hangul":"시엔","ko":"짤 함","en":"salty","ja":"塩辛い（しおからい）","zh":"咸","examples":[{"hanzi":"咸豆浆","ko":"짠 두유","en":"Savory soy milk","ja":"塩味の豆乳","zh":"咸豆浆","audio":null},{"hanzi":"咸鸭蛋","ko":"짠 오리알","en":"Salted duck egg","ja":"塩漬けアヒル卵","zh":"咸鸭蛋","audio":null}]},{"id":"q_ma","cat":"taste","hanzi":"麻","pinyin":"má","hangul":"마","ko":"얼얼할 마","en":"numbing (Sichuan pepper)","ja":"痺れる（しびれる）","zh":"麻（花椒的麻）","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐","audio":"m_mapo"},{"hanzi":"麻辣锅","ko":"마라 육수 훠궈","en":"Spicy mala hot pot","ja":"麻辣火鍋（マーラー火鍋）","zh":"麻辣锅","audio":"m_hotpot_mala"}]},{"id":"q_xian1","cat":"taste","hanzi":"鲜","pinyin":"xiān","hangul":"시엔","ko":"고울/감칠 선","en":"fresh / umami","ja":"新鮮・旨み（あまみ）","zh":"鲜、鲜美","examples":[{"hanzi":"鲜肉小笼包","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings","ja":"鮮肉小籠包（豚肉の小籠包）","zh":"鲜肉小笼包","audio":"m_xlb_pork"},{"hanzi":"海鲜","ko":"해산물","en":"Seafood","ja":"海鮮","zh":"海鲜","audio":null}]},{"id":"q_xiang","cat":"taste","hanzi":"香","pinyin":"xiāng","hangul":"시앙","ko":"향기 향","en":"fragrant","ja":"香りがよい","zh":"香、香味","examples":[{"hanzi":"鱼香肉丝","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲","zh":"鱼香肉丝","audio":"m_yuxiangrousi"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼","audio":"m_fish_garlic"}]},{"id":"q_cui","cat":"taste","hanzi":"脆","pinyin":"cuì","hangul":"추이","ko":"연할/바삭할 취","en":"crispy","ja":"サクサク・パリッ","zh":"脆、酥脆","examples":[{"hanzi":"脆皮烤鸭","ko":"바삭한 껍질 구운 오리","en":"Crispy-skin roast duck","ja":"パリパリ皮のローストダック","zh":"脆皮烤鸭","audio":null},{"hanzi":"脆黄瓜","ko":"아삭 오이","en":"Crisp cucumber","ja":"歯ごたえのあるきゅうり","zh":"脆黄瓜","audio":null}]},{"id":"q_nen","cat":"taste","hanzi":"嫩","pinyin":"nèn","hangul":"넌","ko":"어릴/부드러울 눈","en":"tender","ja":"柔らかい（やわらかい）","zh":"嫩、软嫩","examples":[{"hanzi":"嫩豆腐","ko":"연두부","en":"Silken tofu","ja":"絹ごし豆腐","zh":"嫩豆腐","audio":null},{"hanzi":"嫩牛肉","ko":"연한 소고기","en":"Tender beef","ja":"柔らか牛肉","zh":"嫩牛肉","audio":null}]},{"id":"q_bing","cat":"taste","hanzi":"冰","pinyin":"bīng","hangul":"빙","ko":"얼음 빙","en":"ice / iced","ja":"氷・冷たい","zh":"冰、冰凉","examples":[{"hanzi":"冰镇小龙虾","ko":"아이스 롱샤 (얼음 냉각 가재)","en":"Chilled crawfish","ja":"冷やしザリガニ","zh":"冰镇小龙虾","audio":"m_crayfish_ice"},{"hanzi":"冰糖","ko":"얼음사탕","en":"Rock sugar","ja":"氷砂糖","zh":"冰糖","audio":null}]},{"id":"q_pig","cat":"meat","hanzi":"猪","pinyin":"zhū","hangul":"주","ko":"돼지 저","en":"pig / pork","ja":"豚（ぶた）","zh":"猪、猪肉","examples":[{"hanzi":"猪肉","ko":"돼지고기","en":"Pork","ja":"豚肉","zh":"猪肉","audio":null},{"hanzi":"烤猪肉","ko":"돼지고기 구이","en":"Grilled pork","ja":"豚焼き","zh":"烤猪肉","audio":null}]},{"id":"q_niu","cat":"meat","hanzi":"牛","pinyin":"niú","hangul":"니우","ko":"소 우","en":"cow / beef","ja":"牛（うし）","zh":"牛、牛肉","examples":[{"hanzi":"肥牛卷","ko":"소고기 롤 (마블링 소고기)","en":"Sliced fatty beef rolls","ja":"霜降り牛肉ロール","zh":"肥牛卷","audio":"m_beef_roll"},{"hanzi":"牛肉面","ko":"소고기 국수","en":"Beef noodle soup","ja":"牛肉麺","zh":"牛肉面","audio":null}]},{"id":"q_yang","cat":"meat","hanzi":"羊","pinyin":"yáng","hangul":"양","ko":"양 양","en":"sheep / lamb","ja":"羊（ひつじ）","zh":"羊、羊肉","examples":[{"hanzi":"烤羊肉串","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","zh":"烤羊肉串","audio":"m_kaoyangrouchuan"},{"hanzi":"羊肉卷","ko":"양고기 롤","en":"Sliced lamb rolls","ja":"羊肉の薄切りロール","zh":"羊肉卷","audio":"m_lamb_roll"}]},{"id":"q_ji","cat":"meat","hanzi":"鸡","pinyin":"jī","hangul":"지","ko":"닭 계","en":"chicken","ja":"鶏（にわとり）","zh":"鸡、鸡肉","examples":[{"hanzi":"宫保鸡丁","ko":"궁보계정 (땅콩 닭볶음)","en":"Kung Pao chicken","ja":"宮保鶏丁","zh":"宫保鸡丁","audio":"m_kungpao"},{"hanzi":"烤鸡翅","ko":"닭날개 구이","en":"Grilled chicken wings","ja":"手羽先焼き","zh":"烤鸡翅","audio":"m_chicken_wing"}]},{"id":"q_ya","cat":"meat","hanzi":"鸭","pinyin":"yā","hangul":"야","ko":"오리 압","en":"duck","ja":"アヒル・鴨","zh":"鸭、鸭肉","examples":[{"hanzi":"北京烤鸭","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","zh":"北京烤鸭","audio":"m_peking_duck"},{"hanzi":"鸭蛋","ko":"오리알","en":"Duck egg","ja":"アヒル卵","zh":"鸭蛋","audio":null}]},{"id":"q_yu","cat":"meat","hanzi":"鱼","pinyin":"yú","hangul":"위","ko":"고기 어","en":"fish","ja":"魚（さかな）","zh":"鱼","examples":[{"hanzi":"鱼香肉丝","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲","zh":"鱼香肉丝","audio":"m_yuxiangrousi"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼","audio":"m_fish_garlic"}]},{"id":"q_xia","cat":"meat","hanzi":"虾","pinyin":"xiā","hangul":"시아","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾","examples":[{"hanzi":"虾饺","ko":"하교 (새우 교자)","en":"Shrimp dumplings","ja":"海老餃子","zh":"虾饺","audio":"m_xiagjiao"},{"hanzi":"麻辣小龙虾","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ","zh":"麻辣小龙虾","audio":"m_crayfish_mala"}]},{"id":"q_xie","cat":"meat","hanzi":"蟹","pinyin":"xiè","hangul":"시에","ko":"게 해","en":"crab","ja":"カニ","zh":"蟹、螃蟹","examples":[{"hanzi":"蟹粉小笼包","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings","ja":"蟹粉小籠包（カニ入り小籠包）","zh":"蟹粉小笼包","audio":"m_xlb_crab"},{"hanzi":"螃蟹","ko":"게","en":"Crab","ja":"カニ","zh":"螃蟹","audio":null}]},{"id":"q_rou","cat":"meat","hanzi":"肉","pinyin":"ròu","hangul":"러우","ko":"고기 육","en":"meat","ja":"肉（にく）","zh":"肉","examples":[{"hanzi":"红烧肉","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","zh":"红烧肉","audio":"m_hongshaorou"},{"hanzi":"回锅肉","ko":"훼이궈러우 (두 번 볶은 삼겹살)","en":"Twice-cooked pork","ja":"回鍋肉（ホイコーロー）","zh":"回锅肉","audio":"m_huiguorou"}]},{"id":"q_dan","cat":"meat","hanzi":"蛋","pinyin":"dàn","hangul":"딴","ko":"알 단","en":"egg","ja":"卵（たまご）","zh":"蛋、鸡蛋","examples":[{"hanzi":"番茄炒蛋","ko":"토마토 계란 볶음","en":"Tomato and egg stir-fry","ja":"トマトと卵の炒め物","zh":"番茄炒蛋","audio":"m_fanqiechaodan"},{"hanzi":"蛋挞","ko":"에그타르트","en":"Egg tart","ja":"エッグタルト","zh":"蛋挞","audio":"m_eggtart"}]},{"id":"q_cai","cat":"veg","hanzi":"菜","pinyin":"cài","hangul":"차이","ko":"나물 채","en":"vegetable / dish","ja":"野菜・料理","zh":"菜、蔬菜","examples":[{"hanzi":"白菜","ko":"배추","en":"Napa cabbage","ja":"白菜","zh":"白菜","audio":null},{"hanzi":"青菜","ko":"청채소","en":"Green vegetables","ja":"青菜","zh":"青菜","audio":null}]},{"id":"q_dou","cat":"veg","hanzi":"豆","pinyin":"dòu","hangul":"더우","ko":"콩 두","en":"bean","ja":"豆（まめ）","zh":"豆、豆子","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐","audio":"m_mapo"},{"hanzi":"豆芽","ko":"콩나물","en":"Bean sprouts","ja":"もやし","zh":"豆芽","audio":null}]},{"id":"q_fu","cat":"veg","hanzi":"腐","pinyin":"fǔ","hangul":"푸","ko":"썩을/두부 부","en":"rotten (tofu)","ja":"腐る・豆腐","zh":"腐（豆腐）","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐","audio":"m_mapo"},{"hanzi":"豆腐","ko":"두부","en":"Tofu","ja":"豆腐","zh":"豆腐","audio":null}]},{"id":"q_gu","cat":"veg","hanzi":"菇","pinyin":"gū","hangul":"꾸","ko":"버섯 고","en":"mushroom","ja":"きのこ","zh":"菇、蘑菇","examples":[{"hanzi":"香菇","ko":"표고버섯","en":"Shiitake mushroom","ja":"椎茸","zh":"香菇","audio":null},{"hanzi":"金针菇","ko":"팽이버섯","en":"Enoki mushroom","ja":"えのき","zh":"金针菇","audio":null}]},{"id":"q_sun","cat":"veg","hanzi":"笋","pinyin":"sǔn","hangul":"쑨","ko":"죽순 순","en":"bamboo shoot","ja":"たけのこ","zh":"笋、竹笋","examples":[{"hanzi":"竹笋","ko":"죽순","en":"Bamboo shoots","ja":"竹の子","zh":"竹笋","audio":null},{"hanzi":"笋尖","ko":"죽순 끝","en":"Bamboo shoot tips","ja":"たけのこ先端","zh":"笋尖","audio":null}]},{"id":"q_garlic","cat":"veg","hanzi":"蒜","pinyin":"suàn","hangul":"쏸","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜、大蒜","examples":[{"hanzi":"蒜蓉小龙虾","ko":"마늘롱샤 (가재 마늘 볶음)","en":"Garlic crawfish","ja":"ガーリックザリガニ","zh":"蒜蓉小龙虾","audio":"m_crayfish_garlic"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼","audio":"m_fish_garlic"}]},{"id":"q_cong","cat":"veg","hanzi":"葱","pinyin":"cōng","hangul":"총","ko":"파 총","en":"green onion","ja":"ねぎ","zh":"葱","examples":[{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","zh":"葱油拌面","audio":"m_congyoubanmian"},{"hanzi":"葱花","ko":"송송 썬 파","en":"Chopped scallion","ja":"刻みねぎ","zh":"葱花","audio":null}]},{"id":"q_jiang1","cat":"veg","hanzi":"姜","pinyin":"jiāng","hangul":"지앙","ko":"생강 강","en":"ginger","ja":"しょうが","zh":"姜","examples":[{"hanzi":"姜茶","ko":"생강차","en":"Ginger tea","ja":"しょうが茶","zh":"姜茶","audio":null},{"hanzi":"姜丝","ko":"생강채","en":"Shredded ginger","ja":"せん切りしょうが","zh":"姜丝","audio":null}]},{"id":"q_jiao","cat":"veg","hanzi":"椒","pinyin":"jiāo","hangul":"지아오","ko":"산초/고추 초","en":"pepper (chili / Sichuan)","ja":"唐辛子・山椒","zh":"椒（辣椒/花椒）","examples":[{"hanzi":"花椒","ko":"화자오 (산초)","en":"Sichuan pepper","ja":"花椒","zh":"花椒","audio":null},{"hanzi":"青椒","ko":"피망","en":"Green pepper","ja":"ピーマン","zh":"青椒","audio":null}]},{"id":"q_jiang4","cat":"veg","hanzi":"酱","pinyin":"jiàng","hangul":"지앙","ko":"장 장","en":"sauce / paste","ja":"ソース・味噌","zh":"酱、酱料","examples":[{"hanzi":"京酱肉丝","ko":"경장육사 (달콤한 된장소스 돼지고기채)","en":"Shredded pork in sweet bean sauce","ja":"京醤肉絲","zh":"京酱肉丝","audio":"m_jingjiang"},{"hanzi":"酱油","ko":"간장","en":"Soy sauce","ja":"醤油","zh":"酱油","audio":null}]},{"id":"q_cu","cat":"veg","hanzi":"醋","pinyin":"cù","hangul":"추","ko":"초 초","en":"vinegar","ja":"酢（す）","zh":"醋","examples":[{"hanzi":"糖醋里脊","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊","zh":"糖醋里脊","audio":"m_tangculiji"},{"hanzi":"陈醋","ko":"묵은 식초","en":"Aged vinegar","ja":"黒酢","zh":"陈醋","audio":null}]},{"id":"q_tang2","cat":"veg","hanzi":"糖","pinyin":"táng","hangul":"탕","ko":"엿/설탕 당","en":"sugar","ja":"砂糖（さとう）","zh":"糖、砂糖","examples":[{"hanzi":"糖醋里脊","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊","zh":"糖醋里脊","audio":"m_tangculiji"},{"hanzi":"白糖","ko":"흰 설탕","en":"White sugar","ja":"砂糖","zh":"白糖","audio":null}]},{"id":"q_tang","cat":"staple","hanzi":"汤","pinyin":"tāng","hangul":"탕","ko":"끓일/국 탕","en":"soup","ja":"スープ・汁","zh":"汤","examples":[{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤","audio":"m_suanlatang"},{"hanzi":"清汤锅","ko":"맑은 육수 훠궈","en":"Clear broth hot pot","ja":"あっさり火鍋","zh":"清汤锅","audio":"m_hotpot_clear"}]},{"id":"q_zhou","cat":"staple","hanzi":"粥","pinyin":"zhōu","hangul":"저우","ko":"죽 죽","en":"porridge / congee","ja":"お粥（おかゆ）","zh":"粥、稀饭","examples":[{"hanzi":"艇仔粥","ko":"팅짜이저우 (광둥식 해물 죽)","en":"Sampan congee","ja":"艇仔粥（広東風海鮮お粥）","zh":"艇仔粥","audio":"m_tingzaizhou"},{"hanzi":"白粥","ko":"흰죽","en":"Plain rice porridge","ja":"白粥","zh":"白粥","audio":null}]},{"id":"q_fan","cat":"staple","hanzi":"饭","pinyin":"fàn","hangul":"판","ko":"밥 반","en":"rice / meal","ja":"ご飯（ごはん）","zh":"饭、米饭","examples":[{"hanzi":"扬州炒饭","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯","zh":"扬州炒饭","audio":"m_yangzhouchaofan"},{"hanzi":"米饭","ko":"쌀밥","en":"Steamed rice","ja":"白ご飯","zh":"米饭","audio":null}]},{"id":"q_mian","cat":"staple","hanzi":"面","pinyin":"miàn","hangul":"미엔","ko":"국수 면","en":"noodles","ja":"麺（めん）","zh":"面、面条","examples":[{"hanzi":"担担面","ko":"단단몐 (땅콩·고추 소스 비빔국수)","en":"Dan dan noodles","ja":"担々麺（タンタンメン）","zh":"担担面","audio":"m_dandanmian"},{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","zh":"葱油拌面","audio":"m_congyoubanmian"}]},{"id":"q_fen","cat":"staple","hanzi":"粉","pinyin":"fěn","hangul":"펀","ko":"가루 분","en":"rice noodle / powder","ja":"粉・春雨","zh":"粉、米粉","examples":[{"hanzi":"蟹粉小笼包","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings","ja":"蟹粉小籠包（カニ入り小籠包）","zh":"蟹粉小笼包","audio":"m_xlb_crab"},{"hanzi":"蒜蓉粉丝扇贝","ko":"마늘 가리비 구이 (당면 곁들임)","en":"Garlic scallops with glass noodles","ja":"ガーリック帆立の春雨蒸し","zh":"蒜蓉粉丝扇贝","audio":"m_scallop"}]},{"id":"q_jiao3","cat":"staple","hanzi":"饺","pinyin":"jiǎo","hangul":"지아오","ko":"교자 교","en":"dumpling","ja":"餃子（ぎょうざ）","zh":"饺、饺子","examples":[{"hanzi":"虾饺","ko":"하교 (새우 교자)","en":"Shrimp dumplings","ja":"海老餃子","zh":"虾饺","audio":"m_xiagjiao"},{"hanzi":"饺子","ko":"만두","en":"Dumplings","ja":"餃子","zh":"饺子","audio":null}]},{"id":"q_bao","cat":"staple","hanzi":"包","pinyin":"bāo","hangul":"바오","ko":"쌀/만두 포","en":"bun / wrap","ja":"包子・包む","zh":"包、包子","examples":[{"hanzi":"鲜肉小笼包","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings","ja":"鮮肉小籠包","zh":"鲜肉小笼包","audio":"m_xlb_pork"},{"hanzi":"生煎包","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","zh":"生煎包","audio":"m_shengjianbao"}]},{"id":"q_bing3","cat":"staple","hanzi":"饼","pinyin":"bǐng","hangul":"빙","ko":"떡/전 병","en":"flatbread / pancake","ja":"餅・パンケーキ","zh":"饼、煎饼","examples":[{"hanzi":"煎饼果子","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese crepe)","ja":"煎餅果子（中国式クレープ）","zh":"煎饼果子","audio":"m_jianbing"},{"hanzi":"葱油饼","ko":"파기름 전병","en":"Scallion pancake","ja":"葱油餅","zh":"葱油饼","audio":null}]},{"id":"q_mi","cat":"staple","hanzi":"米","pinyin":"mǐ","hangul":"미","ko":"쌀 미","en":"rice / grain","ja":"米（こめ）","zh":"米、大米","examples":[{"hanzi":"红米肠","ko":"홍미창 (빨간 쌀가루 바삭 롤)","en":"Red rice noodle roll","ja":"紅米腸","zh":"红米肠","audio":"m_hongmichang"},{"hanzi":"烤玉米","ko":"옥수수 구이","en":"Grilled corn","ja":"焼きとうもろこし","zh":"烤玉米","audio":"m_corn"}]},{"id":"q_nai","cat":"staple","hanzi":"奶","pinyin":"nǎi","hangul":"나이","ko":"젖/우유 내","en":"milk","ja":"乳・ミルク","zh":"奶、牛奶","examples":[{"hanzi":"奶茶","ko":"밀크티","en":"Milk tea","ja":"ミルクティー","zh":"奶茶","audio":"m_milktea"},{"hanzi":"酸奶","ko":"요구르트","en":"Yogurt","ja":"ヨーグルト","zh":"酸奶","audio":null}]}],"menus":[{"id":"m_kungpao","cat":"classic","hanzi":"宫保鸡丁","pinyin":"gōng bǎo jī dīng","hangul":"궁보계정","ko":"궁보계정 (땅콩 닭볶음)","en":"Kung Pao chicken","ja":"宮保鶏丁（鶏肉とピーナッツの炒め物）","zh":"宫保鸡丁（花生炒鸡丁）","tokens":[{"h":"宫","p":"gōng","ko":"궁궐 궁","en":"palace","ja":"宮","zh":"宫殿"},{"h":"保","p":"bǎo","ko":"지킬 보","en":"protect","ja":"保つ","zh":"保护"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏","zh":"鸡"},{"h":"丁","p":"dīng","ko":"깍둑썰기 정","en":"diced cubes","ja":"角切り","zh":"切成小方块的肉或菜"}]},{"id":"m_mapo","cat":"classic","hanzi":"麻婆豆腐","pinyin":"má pó dòu fu","hangul":"마파두부","ko":"마파두부","en":"Mapo tofu (spicy braised tofu)","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐（麻辣烧豆腐）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ","zh":"麻（花椒）"},{"h":"婆","p":"pó","ko":"할머니 파","en":"old woman","ja":"おばあさん","zh":"老婆婆"},{"h":"豆","p":"dòu","ko":"콩 두","en":"bean","ja":"豆","zh":"豆（豆子）"},{"h":"腐","p":"fǔ","ko":"두부 부","en":"tofu","ja":"豆腐","zh":"豆腐的腐"}]},{"id":"m_yuxiangrousi","cat":"classic","hanzi":"鱼香肉丝","pinyin":"yú xiāng ròu sī","hangul":"어향육사","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲（豚肉の細切り炒め）","zh":"鱼香肉丝（酸甜辣肉丝）","tokens":[{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚","zh":"鱼"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り","zh":"细丝"}]},{"id":"m_huiguorou","cat":"classic","hanzi":"回锅肉","pinyin":"huí guō ròu","hangul":"훼이궈러우","ko":"훼이궈러우 (두 번 볶은 삼겹살)","en":"Twice-cooked pork","ja":"回鍋肉（ホイコーロー）","zh":"回锅肉（二次煸炒五花肉）","tokens":[{"h":"回","p":"huí","ko":"돌아올 회","en":"return","ja":"戻る","zh":"回（再次）"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"}]},{"id":"m_hongshaorou","cat":"classic","hanzi":"红烧肉","pinyin":"hóng shāo ròu","hangul":"홍소육","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","zh":"红烧肉（酱油炖五花肉）","tokens":[{"h":"红","p":"hóng","ko":"붉을 홍","en":"red","ja":"赤","zh":"红"},{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る","zh":"烧（炖、烤）"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"}]},{"id":"m_tangculiji","cat":"classic","hanzi":"糖醋里脊","pinyin":"táng cù lǐ jǐ","hangul":"탕추리지","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊（豚ヒレ肉の甘酢あんかけ）","zh":"糖醋里脊（糖醋猪里脊）","tokens":[{"h":"糖","p":"táng","ko":"엿 당","en":"sugar","ja":"砂糖","zh":"糖"},{"h":"醋","p":"cù","ko":"식초 초","en":"vinegar","ja":"酢","zh":"醋"},{"h":"里","p":"lǐ","ko":"안 리","en":"inside","ja":"中","zh":"里面"},{"h":"脊","p":"jǐ","ko":"등골 척","en":"loin","ja":"背","zh":"里脊肉"}]},{"id":"m_fanqiechaodan","cat":"classic","hanzi":"番茄炒蛋","pinyin":"fān qié chǎo dàn","hangul":"판치에차오단","ko":"토마토 계란 볶음","en":"Tomato and egg stir-fry","ja":"トマトと卵の炒め物","zh":"番茄炒蛋（西红柿炒鸡蛋）","tokens":[{"h":"番","p":"fān","ko":"번갈아 번","en":"foreign","ja":"番","zh":"番（番茄）"},{"h":"茄","p":"qié","ko":"가지 가","en":"eggplant","ja":"なす","zh":"茄（番茄、茄子）"},{"h":"炒","p":"chǎo","ko":"볶을 초","en":"stir-fry","ja":"炒める","zh":"炒"},{"h":"蛋","p":"dàn","ko":"알 단","en":"egg","ja":"卵","zh":"蛋"}]},{"id":"m_yangzhouchaofan","cat":"classic","hanzi":"扬州炒饭","pinyin":"yáng zhōu chǎo fàn","hangul":"양저우차오판","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯（ヤンジョウチャーハン）","zh":"扬州炒饭（扬州式蛋炒饭）","tokens":[{"h":"扬","p":"yáng","ko":"오를 양","en":"raise","ja":"揚げる","zh":"扬（扬州）"},{"h":"州","p":"zhōu","ko":"고을 주","en":"prefecture","ja":"州","zh":"州（扬州）"},{"h":"炒","p":"chǎo","ko":"볶을 초","en":"stir-fry","ja":"炒める","zh":"炒"},{"h":"饭","p":"fàn","ko":"밥 반","en":"rice","ja":"ご飯","zh":"饭"}]},{"id":"m_suanlatang","cat":"classic","hanzi":"酸辣汤","pinyin":"suān là tāng","hangul":"쏸라탕","ko":"산라탕 (새콤매운 중국식 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤（酸辣浓汤）","tokens":[{"h":"酸","p":"suān","ko":"실 산","en":"sour","ja":"酸っぱい","zh":"酸"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ","zh":"汤"}]},{"id":"m_dandanmian","cat":"classic","hanzi":"担担面","pinyin":"dàn dàn miàn","hangul":"단단몐","ko":"단단몐 (땅콩·고추 소스 비빔국수)","en":"Dan dan noodles","ja":"担々麺（タンタンメン）","zh":"担担面（芝麻辣酱拌面）","tokens":[{"h":"担","p":"dàn","ko":"짊어질 담","en":"carry","ja":"担ぐ","zh":"担（挑担）"},{"h":"担","p":"dàn","ko":"짊어질 담","en":"carry","ja":"担ぐ","zh":"担（挑担）"},{"h":"面","p":"miàn","ko":"국수 면","en":"noodles","ja":"麺","zh":"面（面条）"}]},{"id":"m_jingjiang","cat":"classic","hanzi":"京酱肉丝","pinyin":"jīng jiàng ròu sī","hangul":"징장러우쓰","ko":"경장육사 (달콤한 된장소스 돼지고기채 볶음)","en":"Shredded pork in sweet bean sauce","ja":"京醤肉絲（豚肉の甘味噌炒め）","zh":"京酱肉丝（甜面酱炒肉丝）","tokens":[{"h":"京","p":"jīng","ko":"서울 경","en":"capital","ja":"京","zh":"京（北京）"},{"h":"酱","p":"jiàng","ko":"장 장","en":"sauce","ja":"ソース","zh":"酱"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り","zh":"细丝"}]},{"id":"m_xlb_pork","cat":"dimsum","hanzi":"鲜肉小笼包","pinyin":"xiān ròu xiǎo lóng bāo","hangul":"시엔러우샤오롱바오","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings (xiaolongbao)","ja":"鮮肉小籠包（豚肉の小籠包）","zh":"鲜肉小笼包（猪肉汤包）","tokens":[{"h":"鲜","p":"xiān","ko":"신선할 선","en":"fresh","ja":"新鮮","zh":"鲜"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"笼","p":"lóng","ko":"대롱 롱","en":"steamer basket","ja":"籠","zh":"蒸笼"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_xlb_crab","cat":"dimsum","hanzi":"蟹粉小笼包","pinyin":"xiè fěn xiǎo lóng bāo","hangul":"시에펀샤오롱바오","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings (xiaolongbao)","ja":"蟹粉小籠包（カニ入り小籠包）","zh":"蟹粉小笼包（蟹黄汤包）","tokens":[{"h":"蟹","p":"xiè","ko":"게 해","en":"crab","ja":"カニ","zh":"蟹"},{"h":"粉","p":"fěn","ko":"가루 분","en":"rice noodle","ja":"粉","zh":"粉（粉丝、粉末）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"笼","p":"lóng","ko":"대롱 롱","en":"steamer basket","ja":"籠","zh":"蒸笼"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_shengjianbao","cat":"dimsum","hanzi":"生煎包","pinyin":"shēng jiān bāo","hangul":"성지엔바오","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","zh":"生煎包（香煎猪肉包）","tokens":[{"h":"生","p":"shēng","ko":"날 생","en":"raw","ja":"生","zh":"生"},{"h":"煎","p":"jiān","ko":"지질 전","en":"pan-fry","ja":"焼く","zh":"煎"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_congyoubanmian","cat":"dimsum","hanzi":"葱油拌面","pinyin":"cōng yóu bàn miàn","hangul":"충요우반몐","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺（ねぎ油の和え麺）","zh":"葱油拌面（葱油拌面）","tokens":[{"h":"葱","p":"cōng","ko":"파 총","en":"scallion","ja":"ねぎ","zh":"葱"},{"h":"油","p":"yóu","ko":"기름 유","en":"oil","ja":"油","zh":"油"},{"h":"拌","p":"bàn","ko":"섞을 반","en":"mix","ja":"和える","zh":"拌"},{"h":"面","p":"miàn","ko":"국수 면","en":"noodles","ja":"麺","zh":"面（面条）"}]},{"id":"m_xiagjiao","cat":"dimsum","hanzi":"虾饺","pinyin":"xiā jiǎo","hangul":"시아지아오","ko":"하교 (새우 교자)","en":"Shrimp dumplings (har gow)","ja":"海老餃子（ハーガウ）","zh":"虾饺（虾仁蒸饺）","tokens":[{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"},{"h":"饺","p":"jiǎo","ko":"만두 교","en":"dumpling","ja":"餃子","zh":"饺（饺子）"}]},{"id":"m_shaomai","cat":"dimsum","hanzi":"烧卖","pinyin":"shāo mài","hangul":"샤오마이","ko":"샤오마이 (찜만두)","en":"Siu mai (steamed pork dumplings)","ja":"焼売（シューマイ）","zh":"烧卖（猪肉烧卖）","tokens":[{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る","zh":"烧（炖、烤）"},{"h":"卖","p":"mài","ko":"팔 매","en":"sell","ja":"売る","zh":"卖（烧卖的卖）"}]},{"id":"m_hongmichang","cat":"dimsum","hanzi":"红米肠","pinyin":"hóng mǐ cháng","hangul":"홍미창","ko":"홍미창 (빨간 쌀가루 바삭 롤)","en":"Red rice noodle roll","ja":"紅米腸（赤米のライスクレープ巻き）","zh":"红米肠（红米肠粉卷）","tokens":[{"h":"红","p":"hóng","ko":"붉을 홍","en":"red","ja":"赤","zh":"红"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米","zh":"米"},{"h":"肠","p":"cháng","ko":"창자 장","en":"intestine","ja":"腸","zh":"肠（肠粉）"}]},{"id":"m_eggtart","cat":"dimsum","hanzi":"蛋挞","pinyin":"dàn tà","hangul":"에그타르트","ko":"에그타르트","en":"Egg tart","ja":"エッグタルト","zh":"蛋挞（蛋挞）","tokens":[{"h":"蛋","p":"dàn","ko":"알 단","en":"egg","ja":"卵","zh":"蛋"},{"h":"挞","p":"tà","ko":"타르트 탑","en":"tart","ja":"タルト","zh":"挞（蛋挞）"}]},{"id":"m_jianbing","cat":"dimsum","hanzi":"煎饼果子","pinyin":"jiān bǐng guǒ zi","hangul":"지엔빙궈쯔","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese savory crepe)","ja":"煎餅果子（中国式クレープ）","zh":"煎饼果子（中式煎饼果子）","tokens":[{"h":"煎","p":"jiān","ko":"지질 전","en":"pan-fry","ja":"焼く","zh":"煎"},{"h":"饼","p":"bǐng","ko":"떡 병","en":"pancake","ja":"餅","zh":"饼"},{"h":"果","p":"guǒ","ko":"열매 과","en":"fruit","ja":"果物","zh":"果（果子）"},{"h":"子","p":"zǐ","ko":"씨 자","en":"seed","ja":"種","zh":"子（后缀）"}]},{"id":"m_chashaobao","cat":"dimsum","hanzi":"叉烧包","pinyin":"chā shāo bāo","hangul":"차샤오바오","ko":"차슈바오 (달콤한 돼지고기 찐빵)","en":"BBQ pork bun (char siu bao)","ja":"叉焼包（チャーシューまん）","zh":"叉烧包（叉烧蒸包）","tokens":[{"h":"叉","p":"chā","ko":"갈래 차","en":"fork","ja":"叉","zh":"叉（叉烧）"},{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る","zh":"烧（炖、烤）"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_liushabao","cat":"dimsum","hanzi":"流沙包","pinyin":"liú shā bāo","hangul":"리우사바오","ko":"류사바오 (소금노른자 크림 찐빵)","en":"Salted egg yolk lava buns","ja":"流沙包（とろける黄身あんの蒸しパン）","zh":"流沙包（咸蛋黄流沙包）","tokens":[{"h":"流","p":"liú","ko":"흐를 류","en":"flow","ja":"流れる","zh":"流（流心）"},{"h":"沙","p":"shā","ko":"모래 사","en":"sand","ja":"砂","zh":"沙（沙状）"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_nuomiji","cat":"dimsum","hanzi":"糯米鸡","pinyin":"nuò mǐ jī","hangul":"누오미지","ko":"누오미지 (연잎 찹쌀 닭고기밥)","en":"Sticky rice chicken (lo mai gai)","ja":"糯米鶏（もち米と鶏肉の葉包み蒸し）","zh":"糯米鸡（荷叶糯米鸡）","tokens":[{"h":"糯","p":"nuò","ko":"찹쌀 나","en":"glutinous","ja":"もち米","zh":"糯（糯米）"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米","zh":"米"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏","zh":"鸡"}]},{"id":"m_tingzaizhou","cat":"dimsum","hanzi":"艇仔粥","pinyin":"tǐng zǎi zhōu","hangul":"팅짜이저우","ko":"팅짜이저우 (광둥식 해물 죽)","en":"Sampan congee (Cantonese seafood porridge)","ja":"艇仔粥（広東風海鮮お粥）","zh":"艇仔粥（广式海鲜粥）","tokens":[{"h":"艇","p":"tǐng","ko":"배 정","en":"boat","ja":"艇","zh":"小艇"},{"h":"仔","p":"zǐ","ko":"아들 자","en":"small","ja":"仔","zh":"仔（小）"},{"h":"粥","p":"zhōu","ko":"죽 죽","en":"porridge","ja":"お粥","zh":"粥"}]},{"id":"m_kaoyangrouchuan","cat":"grill","hanzi":"烤羊肉串","pinyin":"kǎo yáng ròu chuàn","hangul":"카오양러우촨","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","zh":"烤羊肉串（羊肉串）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"羊","p":"yáng","ko":"양 양","en":"lamb","ja":"羊","zh":"羊"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"串","p":"chuàn","ko":"꼬치 관","en":"skewer","ja":"串","zh":"串"}]},{"id":"m_chicken_wing","cat":"grill","hanzi":"烤鸡翅","pinyin":"kǎo jī chì","hangul":"카오지츠","ko":"닭날개 구이","en":"Grilled chicken wings","ja":"手羽先焼き","zh":"烤鸡翅（烤鸡翅）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏","zh":"鸡"},{"h":"翅","p":"chì","ko":"날개 시","en":"wing","ja":"手羽","zh":"翅膀"}]},{"id":"m_eggplant","cat":"grill","hanzi":"烤茄子","pinyin":"kǎo qié zi","hangul":"카오치에쯔","ko":"가지 구이","en":"Grilled eggplant","ja":"焼きなす","zh":"烤茄子（烤茄子）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"茄","p":"qié","ko":"가지 가","en":"eggplant","ja":"なす","zh":"茄（番茄、茄子）"},{"h":"子","p":"zǐ","ko":"씨 자","en":"seed","ja":"種","zh":"子（后缀）"}]},{"id":"m_corn","cat":"grill","hanzi":"烤玉米","pinyin":"kǎo yù mǐ","hangul":"카오위미","ko":"옥수수 구이","en":"Grilled corn","ja":"焼きとうもろこし","zh":"烤玉米（烤玉米）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"玉","p":"yù","ko":"옥 옥","en":"jade","ja":"玉","zh":"玉（玉米）"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米","zh":"米"}]},{"id":"m_cucumber","cat":"grill","hanzi":"拍黄瓜","pinyin":"pāi huáng guā","hangul":"파이황궈","ko":"오이 무침 (두드려 만든)","en":"Smashed cucumber salad","ja":"叩ききゅうりの和え物","zh":"拍黄瓜（凉拌拍黄瓜）","tokens":[{"h":"拍","p":"pāi","ko":"칠 박","en":"slap","ja":"叩く","zh":"拍（拍碎）"},{"h":"黄","p":"huáng","ko":"누를 황","en":"yellow","ja":"黄","zh":"黄"},{"h":"瓜","p":"guā","ko":"오이 과","en":"melon","ja":"瓜","zh":"瓜（黄瓜）"}]},{"id":"m_scallop","cat":"grill","hanzi":"蒜蓉粉丝扇贝","pinyin":"suàn róng fěn sī shàn bèi","hangul":"쏸롱펀쓰산베이","ko":"마늘 가리비 구이 (당면 곁들임)","en":"Garlic scallops with glass noodles","ja":"ガーリック帆立の春雨蒸し","zh":"蒜蓉粉丝扇贝（蒜蓉粉丝扇贝）","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜"},{"h":"蓉","p":"róng","ko":"고운 살 영","en":"minced","ja":"蓉","zh":"蓉（蒜蓉）"},{"h":"粉","p":"fěn","ko":"가루 분","en":"rice noodle","ja":"粉","zh":"粉（粉丝、粉末）"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り","zh":"细丝"},{"h":"扇","p":"shàn","ko":"부채 선","en":"fan","ja":"扇","zh":"扇（扇贝）"},{"h":"贝","p":"bèi","ko":"조개 패","en":"shell","ja":"貝","zh":"贝（贝壳）"}]},{"id":"m_crayfish_mala","cat":"crayfish","hanzi":"麻辣小龙虾","pinyin":"má là xiǎo lóng xiā","hangul":"마라샤오롱샤","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ（マーラー小龙虾）","zh":"麻辣小龙虾（麻辣小龙虾）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ","zh":"麻（花椒）"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_crayfish_garlic","cat":"crayfish","hanzi":"蒜蓉小龙虾","pinyin":"suàn róng xiǎo lóng xiā","hangul":"쏸롱샤오롱샤","ko":"마늘롱샤 (가재 마늘 볶음)","en":"Garlic crawfish","ja":"ガーリックザリガニ","zh":"蒜蓉小龙虾（蒜蓉小龙虾）","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜"},{"h":"蓉","p":"róng","ko":"고운 살 영","en":"minced","ja":"蓉","zh":"蓉（蒜蓉）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_crayfish_ice","cat":"crayfish","hanzi":"冰镇小龙虾","pinyin":"bīng zhèn xiǎo lóng xiā","hangul":"빙전샤오롱샤","ko":"아이스 롱샤 (얼음 냉각 가재)","en":"Chilled crawfish","ja":"冷やしザリガニ","zh":"冰镇小龙虾（冰镇小龙虾）","tokens":[{"h":"冰","p":"bīng","ko":"얼음 빙","en":"ice","ja":"氷","zh":"冰"},{"h":"镇","p":"zhèn","ko":"진압할 진","en":"chill","ja":"冷やす","zh":"镇（冰镇）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_crayfish_13","cat":"crayfish","hanzi":"十三香小龙虾","pinyin":"shí sān xiāng xiǎo lóng xiā","hangul":"스싼샹샤오롱샤","ko":"13가지 향신료 롱샤","en":"Thirteen-spice crawfish","ja":"十三香ザリガニ","zh":"十三香小龙虾（十三香小龙虾）","tokens":[{"h":"十","p":"shí","ko":"열 십","en":"ten","ja":"十","zh":"十"},{"h":"三","p":"sān","ko":"석 삼","en":"three","ja":"三","zh":"三"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_fish_garlic","cat":"fish","hanzi":"蒜香烤鱼","pinyin":"suàn xiāng kǎo yú","hangul":"쏸샹카오위","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼（蒜香烤鱼）","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚","zh":"鱼"}]},{"id":"m_fish_spicy","cat":"fish","hanzi":"香辣烤鱼","pinyin":"xiāng là kǎo yú","hangul":"샹라카오위","ko":"향신 매운 구운 생선","en":"Spicy roasted fish","ja":"辛い焼き魚","zh":"香辣烤鱼（香辣烤鱼）","tokens":[{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚","zh":"鱼"}]},{"id":"m_hotpot_half","cat":"hotpot","hanzi":"鸳鸯锅","pinyin":"yuān yāng guō","hangul":"위안양궈","ko":"원앙궈 (반반 육수)","en":"Yuan-yang split hot pot (half spicy, half clear)","ja":"鴛鴦鍋（二色スープの火鍋）","zh":"鸳鸯锅（一半辣一半清汤火锅）","tokens":[{"h":"鸳","p":"yuān","ko":"원앙 원","en":"mandarin duck","ja":"おしどり","zh":"鸳（鸳鸯）"},{"h":"鸯","p":"yāng","ko":"원앙 앙","en":"mandarin duck","ja":"おしどり","zh":"鸯（鸳鸯）"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"}]},{"id":"m_hotpot_mala","cat":"hotpot","hanzi":"麻辣锅","pinyin":"má là guō","hangul":"마라궈","ko":"마라 육수 훠궈","en":"Spicy mala hot pot","ja":"麻辣火鍋（マーラー火鍋）","zh":"麻辣锅（麻辣火锅）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ","zh":"麻（花椒）"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"}]},{"id":"m_hotpot_clear","cat":"hotpot","hanzi":"清汤锅","pinyin":"qīng tāng guō","hangul":"칭탕궈","ko":"맑은 육수 훠궈","en":"Clear broth hot pot","ja":"あっさり火鍋","zh":"清汤锅（清汤火锅）","tokens":[{"h":"清","p":"qīng","ko":"맑을 청","en":"clear","ja":"澄んだ","zh":"清"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ","zh":"汤"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"}]},{"id":"m_lamb_roll","cat":"hotpot","hanzi":"羊肉卷","pinyin":"yáng ròu juǎn","hangul":"양러우쥐안","ko":"양고기 롤","en":"Sliced lamb rolls","ja":"羊肉の薄切りロール","zh":"羊肉卷（涮羊肉片）","tokens":[{"h":"羊","p":"yáng","ko":"양 양","en":"lamb","ja":"羊","zh":"羊"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"卷","p":"juǎn","ko":"말 권","en":"roll","ja":"巻く","zh":"卷（肉卷）"}]},{"id":"m_beef_roll","cat":"hotpot","hanzi":"肥牛卷","pinyin":"féi niú juǎn","hangul":"페이니우쥐안","ko":"소고기 롤 (마블링 소고기)","en":"Sliced fatty beef rolls","ja":"霜降り牛肉ロール","zh":"肥牛卷（肥牛肉片）","tokens":[{"h":"肥","p":"féi","ko":"살찔 비","en":"fatty","ja":"脂の多い","zh":"肥"},{"h":"牛","p":"niú","ko":"소 우","en":"beef","ja":"牛","zh":"牛"},{"h":"卷","p":"juǎn","ko":"말 권","en":"roll","ja":"巻く","zh":"卷（肉卷）"}]},{"id":"m_shrimp_paste","cat":"hotpot","hanzi":"虾滑","pinyin":"xiā huá","hangul":"샤화","ko":"새우 완자 (새우살 반죽)","en":"Shrimp paste balls","ja":"海老すり身団子","zh":"虾滑（虾滑）","tokens":[{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"},{"h":"滑","p":"huá","ko":"미끄러울 활","en":"slippery","ja":"すべすべ","zh":"滑（虾滑）"}]},{"id":"m_peking_duck","cat":"duck","hanzi":"北京烤鸭","pinyin":"běi jīng kǎo yā","hangul":"베이징카오야","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","zh":"北京烤鸭（北京烤鸭）","tokens":[{"h":"北","p":"běi","ko":"북녘 북","en":"north","ja":"北","zh":"北"},{"h":"京","p":"jīng","ko":"서울 경","en":"capital","ja":"京","zh":"京（北京）"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鸭","p":"yā","ko":"오리 압","en":"duck","ja":"アヒル","zh":"鸭"}]},{"id":"m_milktea","cat":"drink","hanzi":"奶茶","pinyin":"nǎi chá","hangul":"나이차","ko":"밀크티","en":"Milk tea","ja":"ミルクティー","zh":"奶茶（奶茶）","tokens":[{"h":"奶","p":"nǎi","ko":"우유 내","en":"milk","ja":"ミルク","zh":"奶"},{"h":"茶","p":"chá","ko":"차 차","en":"tea","ja":"茶","zh":"茶"}]},{"id":"m_plum_juice","cat":"drink","hanzi":"酸梅汤","pinyin":"suān méi tāng","hangul":"쏸메이탕","ko":"산매탕 (신매 음료)","en":"Sour plum drink","ja":"酸梅湯（甘酸っぱい梅ジュース）","zh":"酸梅汤（酸甜乌梅饮料）","tokens":[{"h":"酸","p":"suān","ko":"실 산","en":"sour","ja":"酸っぱい","zh":"酸"},{"h":"梅","p":"méi","ko":"매화 매","en":"plum","ja":"梅","zh":"梅（乌梅）"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ","zh":"汤"}]}]},"JP":{"code":"JP","name":{"ko":"일본","en":"Japan","ja":"日本","zh":"日本"},"lang":"ja-JP","flag":"🇯🇵","categories":[{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹饪方式"}},{"id":"staple","icon":"🍚","label":{"ko":"주식·형태","en":"Staples & Forms","ja":"主食・形","zh":"主食·形态"}},{"id":"taste","icon":"🌶️","label":{"ko":"맛·양념","en":"Taste & Seasoning","ja":"味・調味料","zh":"味道·调味"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・魚介","zh":"肉·海鲜"}},{"id":"veg","icon":"🥬","label":{"ko":"채소·기타","en":"Veggies & Pantry","ja":"野菜・その他","zh":"蔬菜·其他"}}],"menuCats":[{"id":"noodle","icon":"🍜","label":{"ko":"면류","en":"Noodles","ja":"麺類","zh":"面类"}},{"id":"rice","icon":"🍚","label":{"ko":"밥류·덮밥","en":"Rice Dishes","ja":"ご飯もの","zh":"米饭类"}},{"id":"fried","icon":"🍤","label":{"ko":"튀김·철판","en":"Fried & Griddle","ja":"揚げ物・鉄板焼き","zh":"油炸·铁板"}},{"id":"hotpot","icon":"🍲","label":{"ko":"전골·국물","en":"Hot Pot & Soup","ja":"鍋物・汁物","zh":"火锅·汤品"}},{"id":"raw","icon":"🍣","label":{"ko":"생선초밥","en":"Sushi & Sashimi","ja":"寿司・刺身","zh":"寿司·刺身"}},{"id":"sweets","icon":"🍡","label":{"ko":"디저트·간식","en":"Sweets & Snacks","ja":"甘味・軽食","zh":"甜点·小吃"}},{"id":"side","icon":"🥢","label":{"ko":"곁들임","en":"Side","ja":"一品・つまみ","zh":"小菜"}}],"words":[{"id":"jp_yaki","cat":"cook","hanzi":"焼","pinyin":"やき","hangul":"야키","ko":"구울 야키 (굽다)","en":"grill / roast / pan-fry","ja":"焼く（やき）","zh":"烤、煎","examples":[{"hanzi":"焼き鳥","ko":"야키토리 (닭꼬치구이)","en":"Yakitori (grilled chicken skewers)","ja":"焼き鳥","zh":"烤鸡肉串","audio":"jp_yakitori"},{"hanzi":"たこ焼き","ko":"타코야키 (문어 공 모양 풀빵)","en":"Takoyaki (octopus balls)","ja":"たこ焼き","zh":"章鱼烧","audio":"jp_takoyaki"}]},{"id":"jp_ni","cat":"cook","hanzi":"煮","pinyin":"に","hangul":"니","ko":"삶을 니 (삶다·끓이다)","en":"boil / simmer","ja":"煮る（に）","zh":"煮、炖","examples":[{"hanzi":"味噌汁","ko":"미소시루 (된장국)","en":"Miso soup","ja":"味噌汁","zh":"味噌汤","audio":"jp_misoshiru"},{"hanzi":"すき焼き","ko":"스키야키 (얇은 고기 간장 전골)","en":"Sukiyaki (sweet soy hot pot)","ja":"すき焼き","zh":"寿喜烧","audio":"jp_sukiyaki"}]},{"id":"jp_age","cat":"cook","hanzi":"揚","pinyin":"あげ","hangul":"아게","ko":"튀길 아게 (튀기다)","en":"deep-fry","ja":"揚げる（あげ）","zh":"炸","examples":[{"hanzi":"天ぷら","ko":"덴푸라 (튀김)","en":"Tempura (battered & deep-fried)","ja":"天ぷら","zh":"天妇罗","audio":"jp_tenpura"},{"hanzi":"唐揚げ","ko":"가라아게 (일본식 닭튀김)","en":"Karaage (Japanese fried chicken)","ja":"唐揚げ","zh":"日式炸鸡块","audio":"jp_karaage"}]},{"id":"jp_mu","cat":"cook","hanzi":"蒸","pinyin":"む","hangul":"무","ko":"찔 무 (찌다)","en":"steam","ja":"蒸す（む）","zh":"蒸","examples":[{"hanzi":"茶碗蒸し","ko":"차완무시 (일본식 계란찜)","en":"Chawanmushi (savory egg custard)","ja":"茶碗蒸し","zh":"日式蒸蛋羹","audio":null},{"hanzi":"蒸し鶏","ko":"무시도리 (찐 닭고기)","en":"Steamed chicken","ja":"蒸し鶏","zh":"蒸鸡","audio":null}]},{"id":"jp_itame","cat":"cook","hanzi":"炒","pinyin":"いため","hangul":"이타메","ko":"볶을 이타메 (볶다)","en":"stir-fry","ja":"炒める（いためる）","zh":"炒","examples":[{"hanzi":"チャーハン","ko":"차한 (볶음밥)","en":"Fried rice (chahan)","ja":"チャーハン","zh":"炒饭","audio":null},{"hanzi":"野菜炒め","ko":"야사이이타메 (야채 볶음)","en":"Stir-fried vegetables","ja":"野菜炒め","zh":"炒蔬菜","audio":null}]},{"id":"jp_nama","cat":"staple","hanzi":"生","pinyin":"なま","hangul":"나마","ko":"생 나마 (날것·생것)","en":"raw / fresh (draft)","ja":"生（なま）","zh":"生、鲜","examples":[{"hanzi":"刺身","ko":"사시미 (생선회)","en":"Sashimi (raw fish slices)","ja":"刺身","zh":"刺身（生鱼片）","audio":"jp_sashimi"},{"hanzi":"生ビール","ko":"나마비루 (생맥주)","en":"Draft beer","ja":"生ビール","zh":"生啤酒","audio":null}]},{"id":"jp_shiru","cat":"staple","hanzi":"汁","pinyin":"しる","hangul":"시루","ko":"국물 시루 (국·스프)","en":"soup / broth","ja":"汁（しる）","zh":"汤汁","examples":[{"hanzi":"味噌汁","ko":"미소시루 (된장국)","en":"Miso soup","ja":"味噌汁","zh":"味噌汤","audio":"jp_misoshiru"},{"hanzi":"豚汁","ko":"톤지루 (돼지고기 된장국)","en":"Pork miso soup (tonjiru)","ja":"豚汁","zh":"猪肉味噌汤","audio":null}]},{"id":"jp_men","cat":"staple","hanzi":"麺","pinyin":"めん","hangul":"멘","ko":"국수 면","en":"noodles","ja":"麺（めん）","zh":"面","examples":[{"hanzi":"ラーメン","ko":"라멘 (일본식 국물 국수)","en":"Ramen (noodle soup)","ja":"ラーメン","zh":"拉面","audio":"jp_ramen"},{"hanzi":"うどん","ko":"우동 (굵은 밀가루 국수)","en":"Udon (thick wheat noodles)","ja":"うどん","zh":"乌冬面","audio":"jp_udon"}]},{"id":"jp_don","cat":"staple","hanzi":"丼","pinyin":"どん","hangul":"돈","ko":"덮밥 돈 (돈부리)","en":"rice bowl","ja":"丼（どんぶり）","zh":"盖饭、丼","examples":[{"hanzi":"牛丼","ko":"규동 (소고기 덮밥)","en":"Gyudon (beef rice bowl)","ja":"牛丼","zh":"牛肉饭","audio":"jp_gyudon"},{"hanzi":"親子丼","ko":"오야코동 (닭고기 계란 덮밥)","en":"Oyakodon (chicken & egg rice bowl)","ja":"親子丼","zh":"亲子丼","audio":"jp_oyakodon"}]},{"id":"jp_tei","cat":"staple","hanzi":"定","pinyin":"てい","hangul":"테이","ko":"정할 정 테이 (정식)","en":"set meal","ja":"定（てい）","zh":"定食、套餐","examples":[{"hanzi":"定食","ko":"테이쇼쿠 (정식)","en":"Set meal (teishoku)","ja":"定食","zh":"定食套餐","audio":null},{"hanzi":"朝定食","ko":"아사테이쇼쿠 (아침 정식)","en":"Breakfast set meal","ja":"朝定食","zh":"早餐定食","audio":null}]},{"id":"jp_kara","cat":"taste","hanzi":"辛","pinyin":"から","hangul":"카라","ko":"매울 카라 (맵다)","en":"spicy","ja":"辛い（からい）","zh":"辣","examples":[{"hanzi":"辛口ラーメン","ko":"카라구치라멘 (매운 라멘)","en":"Spicy ramen","ja":"辛口ラーメン","zh":"辣味拉面","audio":null},{"hanzi":"キムチ","ko":"김치 (한국식 김치)","en":"Kimchi","ja":"キムチ","zh":"泡菜","audio":null}]},{"id":"jp_ama","cat":"taste","hanzi":"甘","pinyin":"あま","hangul":"아마","ko":"달 아마 (달다)","en":"sweet","ja":"甘い（あまい）","zh":"甜","examples":[{"hanzi":"抹茶パフェ","ko":"말차 파르페","en":"Matcha parfait","ja":"抹茶パフェ","zh":"抹茶芭菲","audio":"jp_matcha_parfait"},{"hanzi":"鯛焼き","ko":"다이야키 (붕어빵)","en":"Taiyaki (fish-shaped waffle)","ja":"鯛焼き","zh":"鲷鱼烧","audio":"jp_taiyaki"}]},{"id":"jp_buta","cat":"meat","hanzi":"豚","pinyin":"ぶた","hangul":"부타","ko":"돼지 돈 (돼지고기)","en":"pork / pig","ja":"豚（ぶた）","zh":"猪、猪肉","examples":[{"hanzi":"とんかつ","ko":"돈카츠 (돼지고기 튀김)","en":"Tonkatsu (breaded pork cutlet)","ja":"とんかつ","zh":"炸猪排","audio":"jp_tonkatsu"},{"hanzi":"カツ丼","ko":"가츠동 (돼지고기 튀김 덮밥)","en":"Katsudon (pork cutlet rice bowl)","ja":"カツ丼","zh":"猪排盖饭","audio":"jp_katsudon"}]},{"id":"jp_gyu","cat":"meat","hanzi":"牛","pinyin":"ぎゅう","hangul":"규우","ko":"소 우 (소고기)","en":"beef / cow","ja":"牛（ぎゅう）","zh":"牛、牛肉","examples":[{"hanzi":"牛丼","ko":"규동 (소고기 덮밥)","en":"Gyudon (beef rice bowl)","ja":"牛丼","zh":"牛肉饭","audio":"jp_gyudon"},{"hanzi":"すき焼き","ko":"스키야키 (얇은 고기 간장 전골)","en":"Sukiyaki (sweet soy hot pot)","ja":"すき焼き","zh":"寿喜烧","audio":"jp_sukiyaki"}]},{"id":"jp_tori","cat":"meat","hanzi":"鶏","pinyin":"とり","hangul":"토리","ko":"닭 계 (닭고기)","en":"chicken","ja":"鶏（とり）","zh":"鸡、鸡肉","examples":[{"hanzi":"焼き鳥","ko":"야키토리 (닭꼬치구이)","en":"Yakitori (grilled chicken skewers)","ja":"焼き鳥","zh":"烤鸡肉串","audio":"jp_yakitori"},{"hanzi":"親子丼","ko":"오야코동 (닭고기 계란 덮밥)","en":"Oyakodon (chicken & egg rice bowl)","ja":"親子丼","zh":"亲子丼","audio":"jp_oyakodon"}]},{"id":"jp_sakana","cat":"meat","hanzi":"魚","pinyin":"さかな","hangul":"사카나","ko":"물고기 어 (생선)","en":"fish","ja":"魚（さかな）","zh":"鱼","examples":[{"hanzi":"刺身","ko":"사시미 (생선회)","en":"Sashimi (raw fish slices)","ja":"刺身","zh":"刺身（生鱼片）","audio":"jp_sashimi"},{"hanzi":"寿司","ko":"스시 (초밥)","en":"Sushi (vinegared rice with toppings)","ja":"寿司","zh":"寿司","audio":"jp_sushi"}]},{"id":"jp_ebi","cat":"meat","hanzi":"海老","pinyin":"えび","hangul":"에비","ko":"새우 해 (새우)","en":"shrimp / prawn","ja":"海老（えび）","zh":"虾","examples":[{"hanzi":"天ぷら","ko":"덴푸라 (튀김)","en":"Tempura (battered & deep-fried)","ja":"天ぷら","zh":"天妇罗","audio":"jp_tenpura"},{"hanzi":"寿司","ko":"스시 (초밥)","en":"Sushi (vinegared rice with toppings)","ja":"寿司","zh":"寿司","audio":"jp_sushi"}]},{"id":"jp_tamago","cat":"meat","hanzi":"卵","pinyin":"たまご","hangul":"타마고","ko":"알 란 (달걀)","en":"egg","ja":"卵（たまご）","zh":"蛋","examples":[{"hanzi":"親子丼","ko":"오야코동 (닭고기 계란 덮밥)","en":"Oyakodon (chicken & egg rice bowl)","ja":"親子丼","zh":"亲子丼","audio":"jp_oyakodon"},{"hanzi":"カツ丼","ko":"가츠동 (돼지고기 튀김 덮밥)","en":"Katsudon (pork cutlet rice bowl)","ja":"カツ丼","zh":"猪排盖饭","audio":"jp_katsudon"}]},{"id":"jp_negi","cat":"veg","hanzi":"葱","pinyin":"ねぎ","hangul":"네기","ko":"파 총 (양파·대파)","en":"green onion / scallion","ja":"葱（ねぎ）","zh":"葱","examples":[{"hanzi":"焼き鳥","ko":"야키토리 (닭꼬치구이)","en":"Yakitori (grilled chicken skewers)","ja":"焼き鳥","zh":"烤鸡肉串","audio":"jp_yakitori"},{"hanzi":"味噌汁","ko":"미소시루 (된장국)","en":"Miso soup","ja":"味噌汁","zh":"味噌汤","audio":"jp_misoshiru"}]},{"id":"jp_shoga","cat":"veg","hanzi":"生姜","pinyin":"しょうが","hangul":"쇼가","ko":"생강 강 (생강)","en":"ginger","ja":"生姜（しょうが）","zh":"姜","examples":[{"hanzi":"餃子","ko":"교자 (일본식 만두)","en":"Gyoza (Japanese dumplings)","ja":"餃子","zh":"饺子","audio":"jp_gyoza"},{"hanzi":"寿司","ko":"스시 (초밥)","en":"Sushi (vinegared rice with toppings)","ja":"寿司","zh":"寿司","audio":"jp_sushi"}]},{"id":"jp_miso","cat":"veg","hanzi":"味噌","pinyin":"みそ","hangul":"미소","ko":"된장 미소 (미소)","en":"miso (soybean paste)","ja":"味噌（みそ）","zh":"味噌","examples":[{"hanzi":"味噌汁","ko":"미소시루 (된장국)","en":"Miso soup","ja":"味噌汁","zh":"味噌汤","audio":"jp_misoshiru"},{"hanzi":"味噌煮込みうどん","ko":"미소니코미 우동 (된장 우동)","en":"Miso nikomi udon","ja":"味噌煮込みうどん","zh":"味噌炖乌冬","audio":null}]},{"id":"jp_shoyu","cat":"veg","hanzi":"醤油","pinyin":"しょうゆ","hangul":"쇼유","ko":"간장 장 (간장)","en":"soy sauce","ja":"醤油（しょうゆ）","zh":"酱油","examples":[{"hanzi":"寿司","ko":"스시 (초밥)","en":"Sushi (vinegared rice with toppings)","ja":"寿司","zh":"寿司","audio":"jp_sushi"},{"hanzi":"すき焼き","ko":"스키야키 (얇은 고기 간장 전골)","en":"Sukiyaki (sweet soy hot pot)","ja":"すき焼き","zh":"寿喜烧","audio":"jp_sukiyaki"}]},{"id":"jp_shio","cat":"veg","hanzi":"塩","pinyin":"しお","hangul":"시오","ko":"소금 염 (소금)","en":"salt","ja":"塩（しお）","zh":"盐","examples":[{"hanzi":"焼き鳥","ko":"야키토리 (닭꼬치구이)","en":"Yakitori (grilled chicken skewers)","ja":"焼き鳥","zh":"烤鸡肉串","audio":"jp_yakitori"},{"hanzi":"おにぎり","ko":"오니기리 (주먹밥)","en":"Onigiri (rice ball)","ja":"おにぎり","zh":"饭团","audio":"jp_onigiri"}]},{"id":"jp_koori","cat":"veg","hanzi":"氷","pinyin":"こおり","hangul":"코오리","ko":"얼음 빙 (얼음)","en":"ice / iced","ja":"氷（こおり）","zh":"冰","examples":[{"hanzi":"かき氷","ko":"카키고오리 (빙수)","en":"Shaved ice (kakigori)","ja":"かき氷","zh":"刨冰","audio":null},{"hanzi":"抹茶パフェ","ko":"말차 파르페","en":"Matcha parfait","ja":"抹茶パフェ","zh":"抹茶芭菲","audio":"jp_matcha_parfait"}]}],"menus":[{"id":"jp_ramen","cat":"noodle","hanzi":"ラーメン","pinyin":"rāmen","hangul":"라멘","ko":"라멘 (일본식 국물 국수)","en":"Ramen (noodle soup)","ja":"ラーメン","zh":"拉面（日式汤面）","tokens":[{"h":"ラーメン","p":"rāmen","ko":"라멘 (밀가루 국수)","en":"ramen noodles","ja":"ラーメン","zh":"拉面"}]},{"id":"jp_sushi","cat":"raw","hanzi":"寿司","pinyin":"sushi","hangul":"스시","ko":"스시 (초밥)","en":"Sushi (vinegared rice with toppings)","ja":"寿司","zh":"寿司（醋饭配鱼等）","tokens":[{"h":"寿","p":"す","ko":"목숨 수 / 축하할 수","en":"longevity / celebration","ja":"寿（ことぶき）","zh":"寿（长寿）"},{"h":"司","p":"し","ko":"맡을 사","en":"to manage / serve","ja":"司る（つかさどる）","zh":"司（掌管）"}]},{"id":"jp_tenpura","cat":"fried","hanzi":"天ぷら","pinyin":"tenpura","hangul":"덴푸라","ko":"덴푸라 (튀김)","en":"Tempura (battered & deep-fried)","ja":"天ぷら","zh":"天妇罗（炸面衣料理）","tokens":[{"h":"天","p":"てん","ko":"하늘 천","en":"heaven","ja":"天（てん）","zh":"天"},{"h":"ぷら","p":"ぷら","ko":"튀긴 음식 (외래어)","en":"fritter / tempura (loanword)","ja":"ぷら（揚げ物）","zh":"炸（外来语）"}]},{"id":"jp_tonkatsu","cat":"fried","hanzi":"とんかつ","pinyin":"tonkatsu","hangul":"돈카츠","ko":"돈카츠 (돼지고기 튀김)","en":"Tonkatsu (breaded pork cutlet)","ja":"とんかつ","zh":"炸猪排","tokens":[{"h":"とん","p":"とん","ko":"돼지 (豚의 음)","en":"pork","ja":"とん（豚）","zh":"猪（音译）"},{"h":"かつ","p":"かつ","ko":"커틀릿","en":"cutlet","ja":"かつ（カツ）","zh":"排、肉排"}]},{"id":"jp_udon","cat":"noodle","hanzi":"うどん","pinyin":"udon","hangul":"우동","ko":"우동 (굵은 밀가루 국수)","en":"Udon (thick wheat noodles)","ja":"うどん","zh":"乌冬面","tokens":[{"h":"うどん","p":"udon","ko":"우동 (굵은 밀국수)","en":"udon (thick wheat noodles)","ja":"うどん","zh":"乌冬面"}]},{"id":"jp_soba","cat":"noodle","hanzi":"そば","pinyin":"soba","hangul":"소바","ko":"소바 (메밀 국수)","en":"Soba (buckwheat noodles)","ja":"そば","zh":"荞麦面","tokens":[{"h":"そば","p":"soba","ko":"메밀 국수","en":"buckwheat noodles","ja":"そば","zh":"荞麦面"}]},{"id":"jp_oyakodon","cat":"rice","hanzi":"親子丼","pinyin":"oyakodon","hangul":"오야코동","ko":"오야코동 (닭고기 계란 덮밥)","en":"Oyakodon (chicken & egg rice bowl)","ja":"親子丼","zh":"亲子丼（鸡肉鸡蛋盖饭）","tokens":[{"h":"親子","p":"おやこ","ko":"부모와 자식 (닭과 계란)","en":"parent & child (chicken & egg)","ja":"親子（おやこ）","zh":"亲子（鸡肉鸡蛋）"},{"h":"丼","p":"どん","ko":"덮밥 (돈부리)","en":"rice bowl","ja":"丼（どんぶり）","zh":"盖饭、丼"}]},{"id":"jp_gyudon","cat":"rice","hanzi":"牛丼","pinyin":"gyūdon","hangul":"규동","ko":"규동 (소고기 덮밥)","en":"Gyudon (beef rice bowl)","ja":"牛丼","zh":"牛肉饭（牛丼）","tokens":[{"h":"牛","p":"ぎゅう","ko":"소 우","en":"beef","ja":"牛（ぎゅう）","zh":"牛、牛肉"},{"h":"丼","p":"どん","ko":"덮밥 (돈부리)","en":"rice bowl","ja":"丼（どんぶり）","zh":"盖饭、丼"}]},{"id":"jp_katsudon","cat":"rice","hanzi":"カツ丼","pinyin":"katsudon","hangul":"가츠동","ko":"가츠동 (돼지고기 튀김 덮밥)","en":"Katsudon (pork cutlet rice bowl)","ja":"カツ丼","zh":"猪排盖饭","tokens":[{"h":"カツ","p":"かつ","ko":"커틀릿","en":"cutlet","ja":"カツ","zh":"炸肉排"},{"h":"丼","p":"どん","ko":"덮밥 (돈부리)","en":"rice bowl","ja":"丼（どんぶり）","zh":"盖饭、丼"}]},{"id":"jp_okonomiyaki","cat":"fried","hanzi":"お好み焼き","pinyin":"okonomiyaki","hangul":"오코노미야키","ko":"오코노미야키 (일본식 철판 부침)","en":"Okonomiyaki (savory pancake)","ja":"お好み焼き","zh":"御好烧（日式煎饼）","tokens":[{"h":"お好み","p":"おこのみ","ko":"취향·기호","en":"one's preference","ja":"お好み（おこのみ）","zh":"喜好、口味"},{"h":"焼き","p":"やき","ko":"구움","en":"grilled","ja":"焼き（やき）","zh":"烤、煎"}]},{"id":"jp_takoyaki","cat":"fried","hanzi":"たこ焼き","pinyin":"takoyaki","hangul":"타코야키","ko":"타코야키 (문어 공 모양 풀빵)","en":"Takoyaki (octopus balls)","ja":"たこ焼き","zh":"章鱼烧","tokens":[{"h":"たこ","p":"たこ","ko":"문어","en":"octopus","ja":"たこ","zh":"章鱼"},{"h":"焼き","p":"やき","ko":"구움","en":"grilled","ja":"焼き（やき）","zh":"烤、煎"}]},{"id":"jp_yakitori","cat":"fried","hanzi":"焼き鳥","pinyin":"yakitori","hangul":"야키토리","ko":"야키토리 (닭꼬치구이)","en":"Yakitori (grilled chicken skewers)","ja":"焼き鳥","zh":"烤鸡肉串","tokens":[{"h":"焼き","p":"やき","ko":"구움","en":"grilled","ja":"焼き（やき）","zh":"烤"},{"h":"鳥","p":"とり","ko":"새 (닭)","en":"bird / chicken","ja":"鳥（とり）","zh":"鸟、鸡"}]},{"id":"jp_gyoza","cat":"fried","hanzi":"餃子","pinyin":"gyōza","hangul":"교자","ko":"교자 (일본식 만두)","en":"Gyoza (Japanese dumplings)","ja":"餃子","zh":"饺子（日式煎饺）","tokens":[{"h":"餃","p":"ぎょう","ko":"교자 교","en":"dumpling","ja":"餃（ぎょう）","zh":"饺"},{"h":"子","p":"ざ","ko":"아들 자 (접미사)","en":"child (suffix)","ja":"子（こ）","zh":"子"}]},{"id":"jp_karaage","cat":"fried","hanzi":"唐揚げ","pinyin":"karaage","hangul":"가라아게","ko":"가라아게 (일본식 닭튀김)","en":"Karaage (Japanese fried chicken)","ja":"唐揚げ","zh":"日式炸鸡块","tokens":[{"h":"唐","p":"から","ko":"당나라 당 (음차)","en":"China; deep-fried (prefix)","ja":"唐（から）","zh":"唐（外来词头）"},{"h":"揚げ","p":"あげ","ko":"튀김","en":"fried","ja":"揚げ（あげ）","zh":"炸"}]},{"id":"jp_misoshiru","cat":"hotpot","hanzi":"味噌汁","pinyin":"misoshiru","hangul":"미소시루","ko":"미소시루 (된장국)","en":"Miso soup","ja":"味噌汁","zh":"味噌汤（日式大酱汤）","tokens":[{"h":"味噌","p":"みそ","ko":"된장","en":"miso (soybean paste)","ja":"味噌（みそ）","zh":"味噌"},{"h":"汁","p":"しる","ko":"국물","en":"soup","ja":"汁（しる）","zh":"汤汁"}]},{"id":"jp_sashimi","cat":"raw","hanzi":"刺身","pinyin":"sashimi","hangul":"사시미","ko":"사시미 (생선회)","en":"Sashimi (raw fish slices)","ja":"刺身","zh":"刺身（生鱼片）","tokens":[{"h":"刺","p":"さ","ko":"찌를 자","en":"to pierce","ja":"刺す（さす）","zh":"刺"},{"h":"身","p":"み","ko":"몸 신","en":"flesh / body","ja":"身（み）","zh":"身、肉"}]},{"id":"jp_unaju","cat":"rice","hanzi":"鰻重","pinyin":"unajū","hangul":"우나주","ko":"우나주 (장어 덮밥)","en":"Unaju (grilled eel over rice)","ja":"鰻重","zh":"鳗鱼饭（鳗重）","tokens":[{"h":"鰻","p":"うなぎ","ko":"뱀장어 만","en":"eel","ja":"鰻（うなぎ）","zh":"鳗鱼"},{"h":"重","p":"じゅう","ko":"겹칠 중 (2층 함)","en":"layered box","ja":"重（じゅう）","zh":"重（多层食盒）"}]},{"id":"jp_sukiyaki","cat":"hotpot","hanzi":"すき焼き","pinyin":"sukiyaki","hangul":"스키야키","ko":"스키야키 (얇은 고기 간장 전골)","en":"Sukiyaki (sweet soy hot pot)","ja":"すき焼き","zh":"寿喜烧（日式牛肉火锅）","tokens":[{"h":"すき","p":"すき","ko":"좋아함 (음차)","en":"liked / favorite","ja":"好き（すき）","zh":"喜欢"},{"h":"焼き","p":"やき","ko":"구움","en":"grilled","ja":"焼き（やき）","zh":"烤、煎"}]},{"id":"jp_shabushabu","cat":"hotpot","hanzi":"しゃぶしゃぶ","pinyin":"shabushabu","hangul":"샤부샤부","ko":"샤부샤부 (고기 국물 전골)","en":"Shabu-shabu (swished hot pot)","ja":"しゃぶしゃぶ","zh":"涮涮锅","tokens":[{"h":"しゃぶしゃぶ","p":"shabushabu","ko":"샤부샤부 (고기 전골)","en":"shabu-shabu (hot pot)","ja":"しゃぶしゃぶ","zh":"涮涮锅"}]},{"id":"jp_curry","cat":"rice","hanzi":"カレーライス","pinyin":"karē raisu","hangul":"카레라이스","ko":"카레라이스 (일본식 카레밥)","en":"Japanese curry rice","ja":"カレーライス","zh":"咖喱饭","tokens":[{"h":"カレー","p":"かれー","ko":"카레","en":"curry","ja":"カレー","zh":"咖喱"},{"h":"ライス","p":"らいす","ko":"밥","en":"rice","ja":"ライス","zh":"米饭"}]},{"id":"jp_matcha_parfait","cat":"sweets","hanzi":"抹茶パフェ","pinyin":"matcha pafe","hangul":"말차 파르페","ko":"말차 파르페","en":"Matcha parfait","ja":"抹茶パフェ","zh":"抹茶芭菲","tokens":[{"h":"抹茶","p":"まっちゃ","ko":"가루녹차","en":"matcha (green tea powder)","ja":"抹茶（まっちゃ）","zh":"抹茶"},{"h":"パフェ","p":"ぱふぇ","ko":"파르페","en":"parfait","ja":"パフェ","zh":"芭菲"}]},{"id":"jp_taiyaki","cat":"sweets","hanzi":"鯛焼き","pinyin":"taiyaki","hangul":"다이야키","ko":"다이야키 (붕어빵)","en":"Taiyaki (fish-shaped waffle)","ja":"鯛焼き","zh":"鲷鱼烧","tokens":[{"h":"鯛","p":"たい","ko":"도미","en":"sea bream","ja":"鯛（たい）","zh":"鲷鱼"},{"h":"焼き","p":"やき","ko":"구움","en":"grilled","ja":"焼き（やき）","zh":"烤、煎"}]},{"id":"jp_onigiri","cat":"rice","hanzi":"おにぎり","pinyin":"onigiri","hangul":"오니기리","ko":"오니기리 (주먹밥)","en":"Onigiri (rice ball)","ja":"おにぎり","zh":"饭团","tokens":[{"h":"おにぎり","p":"onigiri","ko":"주먹밥","en":"rice ball","ja":"おにぎり","zh":"饭团"}]},{"id":"jp_edamame","cat":"side","hanzi":"枝豆","pinyin":"edamame","hangul":"에다마메","ko":"에다마메 (풋콩)","en":"Edamame (steamed green soybeans)","ja":"枝豆","zh":"毛豆","tokens":[{"h":"枝","p":"えだ","ko":"가지 지","en":"branch","ja":"枝（えだ）","zh":"枝"},{"h":"豆","p":"まめ","ko":"콩 두","en":"bean","ja":"豆（まめ）","zh":"豆"}]}]},"TW":{"code":"TW","name":{"ko":"대만","en":"Taiwan","ja":"台湾","zh":"台灣"},"lang":"zh-Hant-TW","flag":"🇹🇼","categories":[{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹調方式"}},{"id":"staple","icon":"🍚","label":{"ko":"주식·형태","en":"Staples & Forms","ja":"主食・形","zh":"主食·形狀"}},{"id":"taste","icon":"🌶️","label":{"ko":"맛·향","en":"Taste & Aroma","ja":"味・香り","zh":"味道·香氣"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・海鮮","zh":"肉·海鮮"}},{"id":"veg","icon":"🥬","label":{"ko":"채소·기타","en":"Veggies & Others","ja":"野菜・その他","zh":"蔬菜·其他"}}],"menuCats":[{"id":"noodle","icon":"🍜","label":{"ko":"면류","en":"Noodles","ja":"麺類","zh":"麵類"}},{"id":"rice","icon":"🍚","label":{"ko":"밥·떡","en":"Rice & Rice Cakes","ja":"ご飯・餅","zh":"飯·粿類"}},{"id":"snack","icon":"🍢","label":{"ko":"길거리 간식","en":"Street Snacks","ja":"屋台軽食","zh":"街頭小吃"}},{"id":"dimsum","icon":"🥟","label":{"ko":"딤섬","en":"Dim Sum","ja":"点心","zh":"點心"}},{"id":"drink","icon":"🧋","label":{"ko":"음료","en":"Drinks","ja":"飲み物","zh":"飲品"}},{"id":"dessert","icon":"🍨","label":{"ko":"디저트","en":"Desserts","ja":"デザート","zh":"甜品"}}],"words":[{"id":"tw_lu","cat":"cook","hanzi":"滷","pinyin":"lǔ","hangul":"루","ko":"조릴 로 (간장에 조리다)","en":"braise in soy sauce","ja":"醤油煮込み","zh":"滷（醬油慢燉）","examples":[{"hanzi":"滷肉飯","ko":"루러우판 (돼지고기 루 덮밥)","en":"Braised pork rice (lu rou fan)","ja":"ルーローハン","zh":"滷肉飯","audio":"tw_luroufan"},{"hanzi":"滷味","ko":"루웨이 (간장 조림 반찬)","en":"Lu wei (braised snacks)","ja":"ルーウェイ（醤油煮込み）","zh":"滷味（滷煮小吃）","audio":null}]},{"id":"tw_zha","cat":"cook","hanzi":"炸","pinyin":"zhà","hangul":"자","ko":"튀길 작","en":"deep-fry","ja":"揚げる","zh":"炸","examples":[{"hanzi":"雞排","ko":"지파이 (대만식 닭가슴살 튀김)","en":"Taiwanese fried chicken cutlet","ja":"ジーパイ（鶏むね肉の揚げ物）","zh":"雞排（炸雞排）","audio":"tw_jipai"},{"hanzi":"鹽酥雞","ko":"옌쑤지 (바삭 소금 튀김 닭)","en":"Taiwanese salt & pepper fried chicken","ja":"塩酥鶏","zh":"鹽酥雞（鹹酥雞）","audio":"tw_yansuji"}]},{"id":"tw_jian","cat":"cook","hanzi":"煎","pinyin":"jiān","hangul":"지엔","ko":"지질 전","en":"pan-fry","ja":"焼く・揚げ焼き","zh":"煎","examples":[{"hanzi":"蚵仔煎","ko":"커자이젠 (굴 달걀 부침)","en":"Oyster omelet","ja":"牡蠣オムレツ","zh":"蚵仔煎（牡蠣煎蛋）","audio":"tw_kezaijian"},{"hanzi":"蛋餅","ko":"단빙 (대만식 계란 부침)","en":"Taiwanese egg pancake roll","ja":"蛋餅（卵クレープ）","zh":"蛋餅（蛋餅）","audio":"tw_danbing"}]},{"id":"tw_zheng","cat":"cook","hanzi":"蒸","pinyin":"zhēng","hangul":"정","ko":"찔 증","en":"steam","ja":"蒸す","zh":"蒸","examples":[{"hanzi":"小籠包","ko":"샤오롱바오 (육즙 만두)","en":"Soup dumplings (xiaolongbao)","ja":"小籠包","zh":"小籠包（湯包）","audio":"tw_xiaolongbao"},{"hanzi":"肉圓","ko":"러우위안 (돼지고기 쌀떡 경단)","en":"Taiwanese meatball (rice dumpling)","ja":"肉圓（台湾風肉団子）","zh":"肉圓","audio":"tw_rouyuan"}]},{"id":"tw_chao","cat":"cook","hanzi":"炒","pinyin":"chǎo","hangul":"차오","ko":"볶을 초","en":"stir-fry","ja":"炒める","zh":"炒","examples":[{"hanzi":"炒飯","ko":"차오판 (볶음밥)","en":"Fried rice","ja":"チャーハン","zh":"炒飯","audio":null},{"hanzi":"炒麵","ko":"차오몐 (볶음면)","en":"Stir-fried noodles","ja":"焼きそば","zh":"炒麵","audio":null}]},{"id":"tw_tang","cat":"staple","hanzi":"湯","pinyin":"tāng","hangul":"탕","ko":"국물 탕","en":"soup / broth","ja":"スープ・汁","zh":"湯","examples":[{"hanzi":"大腸麵線","ko":"다창몐셴 (대창 국수)","en":"Pig intestine vermicelli soup","ja":"大腸麺線","zh":"大腸麵線","audio":"tw_dachangmianxian"},{"hanzi":"貢丸湯","ko":"꿍완탕 (완자 탕)","en":"Pork ball soup","ja":"貢丸湯","zh":"貢丸湯","audio":null}]},{"id":"tw_mian","cat":"staple","hanzi":"麵","pinyin":"miàn","hangul":"미엔","ko":"국수 면","en":"noodles","ja":"麺","zh":"麵","examples":[{"hanzi":"牛肉麵","ko":"뉴러우몐 (대만식 소고기 국수)","en":"Taiwanese beef noodle soup","ja":"牛肉麺","zh":"牛肉麵","audio":"tw_beefnoodle"},{"hanzi":"大腸麵線","ko":"다창몐셴 (대창 국수)","en":"Pig intestine vermicelli soup","ja":"大腸麺線","zh":"大腸麵線","audio":"tw_dachangmianxian"}]},{"id":"tw_fan","cat":"staple","hanzi":"飯","pinyin":"fàn","hangul":"판","ko":"밥 반","en":"rice / meal","ja":"ご飯","zh":"飯","examples":[{"hanzi":"滷肉飯","ko":"루러우판 (돼지고기 루 덮밥)","en":"Braised pork rice (lu rou fan)","ja":"ルーローハン","zh":"滷肉飯","audio":"tw_luroufan"},{"hanzi":"飯糰","ko":"판투안 (주먹밥)","en":"Rice ball (fan tuan)","ja":"飯団（おにぎり）","zh":"飯糰","audio":"tw_fantuan"}]},{"id":"tw_guo","cat":"staple","hanzi":"粿","pinyin":"guǒ","hangul":"궈","ko":"떡 과 (쌀떡)","en":"steamed rice cake / rice dough","ja":"台湾のもち米の餅「粿」","zh":"粿（米製糕點）","examples":[{"hanzi":"碗粿","ko":"완궈 (사발 쌀떡)","en":"Savory rice cake in a bowl","ja":"碗粿（茶碗蒸し風の米餅）","zh":"碗粿","audio":null},{"hanzi":"草仔粿","ko":"차오쯔궈 (쑥 쌀떡)","en":"Mugwort rice cake","ja":"草仔粿（よもぎ餅）","zh":"草仔粿（艾草粿）","audio":null}]},{"id":"tw_yuan","cat":"staple","hanzi":"圓","pinyin":"yuán","hangul":"위안","ko":"둥글 원 (떡)","en":"ball / round (rice ball)","ja":"丸い（団子）","zh":"圓（圓子、芋圓）","examples":[{"hanzi":"芋圓","ko":"위위안 (토란 떡)","en":"Taro balls (chewy taro dumplings)","ja":"芋圓（タロイモ団子）","zh":"芋圓（芋圓）","audio":"tw_yuyuan"},{"hanzi":"肉圓","ko":"러우위안 (돼지고기 쌀떡 경단)","en":"Taiwanese meatball (rice dumpling)","ja":"肉圓（台湾風肉団子）","zh":"肉圓","audio":"tw_rouyuan"}]},{"id":"tw_bing","cat":"taste","hanzi":"冰","pinyin":"bīng","hangul":"빙","ko":"얼음 빙","en":"ice / shaved ice","ja":"氷・かき氷","zh":"冰","examples":[{"hanzi":"芒果冰","ko":"망궈빙 (망고 빙수)","en":"Mango shaved ice","ja":"マンゴーかき氷","zh":"芒果冰","audio":"tw_mangobing"},{"hanzi":"刨冰","ko":"바오빙 (빙수)","en":"Shaved ice","ja":"かき氷","zh":"刨冰","audio":null}]},{"id":"tw_cha","cat":"taste","hanzi":"茶","pinyin":"chá","hangul":"차","ko":"차 다","en":"tea","ja":"お茶","zh":"茶","examples":[{"hanzi":"珍珠奶茶","ko":"전주나이차 (버블 밀크티)","en":"Bubble milk tea (pearl milk tea)","ja":"タピオカミルクティー","zh":"珍珠奶茶","audio":"tw_boba"},{"hanzi":"泡沫紅茶","ko":"포모홍차 (거품 홍차)","en":"Bubble black tea","ja":"泡沫紅茶","zh":"泡沫红茶","audio":null}]},{"id":"tw_dan","cat":"veg","hanzi":"蛋","pinyin":"dàn","hangul":"딴","ko":"알 란 (달걀)","en":"egg","ja":"卵","zh":"蛋","examples":[{"hanzi":"蚵仔煎","ko":"커자이젠 (굴 달걀 부침)","en":"Oyster omelet","ja":"牡蠣オムレツ","zh":"蚵仔煎（牡蠣煎蛋）","audio":"tw_kezaijian"},{"hanzi":"蛋餅","ko":"단빙 (대만식 계란 부침)","en":"Taiwanese egg pancake roll","ja":"蛋餅（卵クレープ）","zh":"蛋餅（蛋餅）","audio":"tw_danbing"}]},{"id":"tw_ke","cat":"meat","hanzi":"蚵","pinyin":"kē","hangul":"커","ko":"굴 가 (牡蠣)","en":"oyster","ja":"カキ（牡蠣）","zh":"蚵（牡蠣）","examples":[{"hanzi":"蚵仔煎","ko":"커자이젠 (굴 달걀 부침)","en":"Oyster omelet","ja":"牡蠣オムレツ","zh":"蚵仔煎（牡蠣煎蛋）","audio":"tw_kezaijian"},{"hanzi":"蚵仔麵線","ko":"커자이몐셴 (굴 국수)","en":"Oyster vermicelli","ja":"牡蠣麺線","zh":"牡蠣麵線","audio":null}]},{"id":"tw_zhu","cat":"meat","hanzi":"豬","pinyin":"zhū","hangul":"주","ko":"돼지 저","en":"pig / pork","ja":"豚","zh":"豬","examples":[{"hanzi":"滷肉飯","ko":"루러우판 (돼지고기 루 덮밥)","en":"Braised pork rice (lu rou fan)","ja":"ルーローハン","zh":"滷肉飯","audio":"tw_luroufan"},{"hanzi":"刈包","ko":"구아바오 (돼지고기 찐빵 샌드)","en":"Taiwanese pork belly bun (gua bao)","ja":"刈包（豚角煮の蒸しパンサンド）","zh":"刈包（割包）","audio":"tw_guabao"}]},{"id":"tw_niu","cat":"meat","hanzi":"牛","pinyin":"niú","hangul":"니우","ko":"소 우","en":"cow / beef","ja":"牛","zh":"牛","examples":[{"hanzi":"牛肉麵","ko":"뉴러우몐 (대만식 소고기 국수)","en":"Taiwanese beef noodle soup","ja":"牛肉麺","zh":"牛肉麵","audio":"tw_beefnoodle"},{"hanzi":"牛肉湯","ko":"뉴러우탕 (소고기 탕)","en":"Beef soup","ja":"牛肉スープ","zh":"牛肉汤","audio":null}]},{"id":"tw_ji","cat":"meat","hanzi":"雞","pinyin":"jī","hangul":"지","ko":"닭 계","en":"chicken","ja":"鶏","zh":"雞","examples":[{"hanzi":"雞排","ko":"지파이 (대만식 닭가슴살 튀김)","en":"Taiwanese fried chicken cutlet","ja":"ジーパイ（鶏むね肉の揚げ物）","zh":"雞排（炸雞排）","audio":"tw_jipai"},{"hanzi":"鹽酥雞","ko":"옌쑤지 (바삭 소금 튀김 닭)","en":"Taiwanese salt & pepper fried chicken","ja":"塩酥鶏","zh":"鹽酥雞（鹹酥雞）","audio":"tw_yansuji"}]},{"id":"tw_chou","cat":"taste","hanzi":"臭","pinyin":"chòu","hangul":"처우","ko":"냄새날 취","en":"stinky / smelly","ja":"臭い（におい）","zh":"臭","examples":[{"hanzi":"臭豆腐","ko":"처우더우푸 (취두부)","en":"Stinky tofu","ja":"臭豆腐（シュートウフ）","zh":"臭豆腐","audio":"tw_stinkytofu"},{"hanzi":"臭臭鍋","ko":"처우처우궈 (취두부 전골)","en":"Stinky tofu hot pot","ja":"臭臭鍋（臭豆腐鍋）","zh":"臭臭锅","audio":null}]},{"id":"tw_cong","cat":"veg","hanzi":"蔥","pinyin":"cōng","hangul":"총","ko":"파 총","en":"green onion / scallion","ja":"ねぎ","zh":"蔥","examples":[{"hanzi":"蔥抓餅","ko":"충좌빙 (파 손잡이전)","en":"Scallion pancake (flaky)","ja":"葱抓餅（ネギの手延べ焼きパン）","zh":"蔥抓餅（蔥抓餅）","audio":"tw_congzhuaibing"},{"hanzi":"蔥油餅","ko":"충유빙 (파 기름전)","en":"Scallion oil pancake","ja":"葱油餅（ネギ焼きパン）","zh":"葱油饼","audio":null}]},{"id":"tw_la","cat":"taste","hanzi":"辣","pinyin":"là","hangul":"라","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣","examples":[{"hanzi":"麻辣臭豆腐","ko":"마라 처우더우푸 (매운 취두부)","en":"Spicy stinky tofu","ja":"麻辣臭豆腐（辛い臭豆腐）","zh":"麻辣臭豆腐","audio":null},{"hanzi":"辣味雞排","ko":"라웨이 지파이 (매운 닭튀김)","en":"Spicy fried chicken cutlet","ja":"辛口ジーパイ","zh":"辣味雞排","audio":null}]}],"menus":[{"id":"tw_beefnoodle","cat":"noodle","hanzi":"牛肉麵","pinyin":"niúròu miàn","hangul":"뉴러우몐","ko":"뉴러우몐 (대만식 소고기 국수)","en":"Taiwanese beef noodle soup","ja":"牛肉麺（台湾風ビーフヌードル）","zh":"牛肉麵（紅燒牛肉麵）","tokens":[{"h":"牛","p":"niú","ko":"소","en":"beef","ja":"牛","zh":"牛"},{"h":"肉","p":"ròu","ko":"고기","en":"meat","ja":"肉","zh":"肉"},{"h":"麵","p":"miàn","ko":"국수","en":"noodles","ja":"麺","zh":"麵"}]},{"id":"tw_luroufan","cat":"rice","hanzi":"滷肉飯","pinyin":"lǔròu fàn","hangul":"루러우판","ko":"루러우판 (돼지고기 루 덮밥)","en":"Braised pork rice (lu rou fan)","ja":"ルーローハン（豚肉煮込みかけご飯）","zh":"滷肉飯（滷肉飯）","tokens":[{"h":"滷","p":"lǔ","ko":"간장 조림","en":"soy-braised","ja":"醤油煮","zh":"滷"},{"h":"肉","p":"ròu","ko":"고기","en":"pork","ja":"肉","zh":"肉"},{"h":"飯","p":"fàn","ko":"밥","en":"rice","ja":"ご飯","zh":"飯"}]},{"id":"tw_xiaolongbao","cat":"dimsum","hanzi":"小籠包","pinyin":"xiǎolóngbāo","hangul":"샤오롱바오","ko":"샤오롱바오 (육즙 만두)","en":"Soup dumplings (xiaolongbao)","ja":"小籠包（ショウロンポウ）","zh":"小籠包（湯包）","tokens":[{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小（しょう）","zh":"小"},{"h":"籠","p":"lóng","ko":"대바구니 롱","en":"bamboo steamer basket","ja":"籠（かご）","zh":"籠"},{"h":"包","p":"bāo","ko":"만두·찐빵","en":"bun / wrap","ja":"包（パオ）","zh":"包（包子）"}]},{"id":"tw_kezaijian","cat":"snack","hanzi":"蚵仔煎","pinyin":"kézǎijiān","hangul":"커자이젠","ko":"커자이젠 (굴 달걀 부침)","en":"Oyster omelet","ja":"牡蠣オムレツ（カキの卵焼き）","zh":"蚵仔煎（牡蠣煎蛋）","tokens":[{"h":"蚵","p":"kē","ko":"굴","en":"oyster","ja":"牡蠣","zh":"蚵（牡蠣）"},{"h":"仔","p":"zǎi","ko":"~아이 (접미사)","en":"little (suffix)","ja":"仔（小さいもの）","zh":"仔（小稱）"},{"h":"煎","p":"jiān","ko":"지짐","en":"pan-fry","ja":"焼く","zh":"煎"}]},{"id":"tw_stinkytofu","cat":"snack","hanzi":"臭豆腐","pinyin":"chòu dòufu","hangul":"처우더우푸","ko":"처우더우푸 (취두부)","en":"Stinky tofu","ja":"臭豆腐（シュートウフ）","zh":"臭豆腐","tokens":[{"h":"臭","p":"chòu","ko":"냄새날","en":"stinky","ja":"臭い","zh":"臭"},{"h":"豆腐","p":"dòufu","ko":"두부","en":"tofu","ja":"豆腐","zh":"豆腐"}]},{"id":"tw_dachangmianxian","cat":"noodle","hanzi":"大腸麵線","pinyin":"dàcháng miànxiàn","hangul":"다창몐셴","ko":"다창몐셴 (대창 국수)","en":"Pig intestine vermicelli soup","ja":"大腸麺線（豚モツのそうめん風スープ）","zh":"大腸麵線（大腸麵線）","tokens":[{"h":"大腸","p":"dàcháng","ko":"대창 (돼지 큰창자)","en":"pork intestine","ja":"大腸（豚モツ）","zh":"大腸"},{"h":"麵線","p":"miànxiàn","ko":"가늘은 국수","en":"thin vermicelli noodles","ja":"麺線（そうめん風麺）","zh":"麵線"}]},{"id":"tw_jipai","cat":"snack","hanzi":"雞排","pinyin":"jīpái","hangul":"지파이","ko":"지파이 (대만식 닭가슴살 튀김)","en":"Taiwanese fried chicken cutlet","ja":"ジーパイ（鶏むね肉の揚げ物）","zh":"雞排（炸雞排）","tokens":[{"h":"雞","p":"jī","ko":"닭","en":"chicken","ja":"鶏","zh":"雞"},{"h":"排","p":"pái","ko":"고기 덩어리·커틀릿","en":"cutlet / fillet","ja":"排（カツ）","zh":"排（肉排）"}]},{"id":"tw_yansuji","cat":"snack","hanzi":"鹽酥雞","pinyin":"yánsūjī","hangul":"옌쑤지","ko":"옌쑤지 (바삭 소금 튀김 닭)","en":"Taiwanese salt & pepper fried chicken","ja":"塩酥鶏（台湾風塩コショウ揚げ鶏）","zh":"鹽酥雞（鹹酥雞）","tokens":[{"h":"鹽","p":"yán","ko":"소금","en":"salt","ja":"塩","zh":"鹽"},{"h":"酥","p":"sū","ko":"바삭함","en":"crispy","ja":"サクサク","zh":"酥"},{"h":"雞","p":"jī","ko":"닭","en":"chicken","ja":"鶏","zh":"雞"}]},{"id":"tw_boba","cat":"drink","hanzi":"珍珠奶茶","pinyin":"zhēnzhū nǎichá","hangul":"전주나이차","ko":"전주나이차 (버블 밀크티)","en":"Bubble milk tea (pearl milk tea)","ja":"タピオカミルクティー","zh":"珍珠奶茶","tokens":[{"h":"珍珠","p":"zhēnzhū","ko":"진주 (타피오카 펄)","en":"pearls (tapioca)","ja":"タピオカ（真珠）","zh":"珍珠（粉圓）"},{"h":"奶茶","p":"nǎichá","ko":"밀크티","en":"milk tea","ja":"ミルクティー","zh":"奶茶"}]},{"id":"tw_mangobing","cat":"dessert","hanzi":"芒果冰","pinyin":"mángguǒ bīng","hangul":"망궈빙","ko":"망궈빙 (망고 빙수)","en":"Mango shaved ice","ja":"マンゴーかき氷","zh":"芒果冰","tokens":[{"h":"芒果","p":"mángguǒ","ko":"망고","en":"mango","ja":"マンゴー","zh":"芒果"},{"h":"冰","p":"bīng","ko":"얼음·빙수","en":"ice / shaved ice","ja":"氷","zh":"冰"}]},{"id":"tw_yuyuan","cat":"dessert","hanzi":"芋圓","pinyin":"yùyuán","hangul":"위위안","ko":"위위안 (토란 떡)","en":"Taro balls (chewy taro dumplings)","ja":"芋圓（タロイモ団子）","zh":"芋圓（芋圓）","tokens":[{"h":"芋","p":"yù","ko":"토란","en":"taro","ja":"タロイモ","zh":"芋"},{"h":"圓","p":"yuán","ko":"둥근 떡·구슬","en":"round ball","ja":"丸い団子","zh":"圓（圓子）"}]},{"id":"tw_douhua","cat":"dessert","hanzi":"豆花","pinyin":"dòuhuā","hangul":"더우화","ko":"더우화 (연두부 푸딩)","en":"Tofu pudding (sweet douhua)","ja":"豆花（とろりとした豆腐のデザート）","zh":"豆花","tokens":[{"h":"豆","p":"dòu","ko":"콩","en":"bean / soy","ja":"豆","zh":"豆"},{"h":"花","p":"huā","ko":"꽃","en":"flower","ja":"花","zh":"花"}]},{"id":"tw_hujiaobing","cat":"snack","hanzi":"胡椒餅","pinyin":"hújiāo bǐng","hangul":"후자오빙","ko":"후자오빙 (후추 돼지고기 화덕빵)","en":"Black pepper pork bun","ja":"胡椒餅（コショウ味の焼きまんじゅう）","zh":"胡椒餅（胡椒肉餅）","tokens":[{"h":"胡椒","p":"hújiāo","ko":"후추","en":"black pepper","ja":"コショウ","zh":"胡椒"},{"h":"餅","p":"bǐng","ko":"전·빵","en":"flatbread / bun","ja":"餅（焼きパン）","zh":"餅"}]},{"id":"tw_congzhuaibing","cat":"snack","hanzi":"蔥抓餅","pinyin":"cōngzhuā bǐng","hangul":"총좌아빙","ko":"충좌빙 (파 손잡이전)","en":"Scallion pancake (flaky)","ja":"葱抓餅（ネギの手延べ焼きパン）","zh":"蔥抓餅（蔥抓餅）","tokens":[{"h":"蔥","p":"cōng","ko":"파","en":"scallion","ja":"ねぎ","zh":"蔥"},{"h":"抓","p":"zhuā","ko":"잡을 (층을 잡아 늘린)","en":"grab / flaky","ja":"つかむ（層を伸ばす）","zh":"抓（抓鬆）"},{"h":"餅","p":"bǐng","ko":"전","en":"pancake","ja":"餅","zh":"餅"}]},{"id":"tw_rouyuan","cat":"rice","hanzi":"肉圓","pinyin":"ròuyuán","hangul":"러우위안","ko":"러우위안 (돼지고기 쌀떡 경단)","en":"Taiwanese meatball (steamed/fried rice dumpling)","ja":"肉圓（台湾風肉団子）","zh":"肉圓（肉圓）","tokens":[{"h":"肉","p":"ròu","ko":"고기","en":"pork","ja":"肉","zh":"肉"},{"h":"圓","p":"yuán","ko":"둥근 떡","en":"round dumpling","ja":"丸い餅","zh":"圓（圓子）"}]},{"id":"tw_guabao","cat":"snack","hanzi":"刈包","pinyin":"guàbāo","hangul":"구아바오","ko":"구아바오 (돼지고기 찐빵 샌드)","en":"Taiwanese pork belly bun (gua bao)","ja":"刈包（豚角煮の蒸しパンサンド）","zh":"刈包（割包）","tokens":[{"h":"刈","p":"guà","ko":"벨 (자르다)","en":"cut / slice","ja":"切る","zh":"刈（割開）"},{"h":"包","p":"bāo","ko":"찐빵","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"tw_runbing","cat":"snack","hanzi":"潤餅","pinyin":"rùnbǐng","hangul":"룬빙","ko":"룬빙 (대만식 봄 롤)","en":"Taiwanese spring roll (runbing)","ja":"潤餅（台湾風生春巻き）","zh":"潤餅（潤餅）","tokens":[{"h":"潤","p":"rùn","ko":"윤기·촉촉","en":"moist / smooth","ja":"しっとり","zh":"潤"},{"h":"餅","p":"bǐng","ko":"전·롤","en":"wrap / roll","ja":"餅（ロール）","zh":"餅"}]},{"id":"tw_fantuan","cat":"rice","hanzi":"飯糰","pinyin":"fàntuán","hangul":"판투안","ko":"판투안 (주먹밥)","en":"Rice ball (fan tuan)","ja":"飯団（台湾風おにぎり）","zh":"飯糰（飯糰）","tokens":[{"h":"飯","p":"fàn","ko":"밥","en":"rice","ja":"ご飯","zh":"飯"},{"h":"糰","p":"tuán","ko":"뭉친 밥","en":"lump / ball","ja":"団子状","zh":"糰（團）"}]},{"id":"tw_guotie","cat":"snack","hanzi":"鍋貼","pinyin":"guōtiē","hangul":"궈톄","ko":"궈톄 (군만두)","en":"Pan-fried dumplings (potstickers)","ja":"鍋貼（焼き餃子）","zh":"鍋貼（鍋貼）","tokens":[{"h":"鍋","p":"guō","ko":"냄비·솥","en":"pot / pan","ja":"鍋","zh":"鍋"},{"h":"貼","p":"tiē","ko":"붙이다","en":"stick / paste","ja":"貼り付ける","zh":"貼"}]},{"id":"tw_danbing","cat":"snack","hanzi":"蛋餅","pinyin":"dànbǐng","hangul":"단빙","ko":"단빙 (대만식 계란 부침)","en":"Taiwanese egg pancake roll","ja":"蛋餅（台湾風卵クレープ）","zh":"蛋餅（蛋餅）","tokens":[{"h":"蛋","p":"dàn","ko":"달걀","en":"egg","ja":"卵","zh":"蛋"},{"h":"餅","p":"bǐng","ko":"전","en":"pancake","ja":"餅","zh":"餅"}]}]},"VN":{"code":"VN","name":{"ko":"베트남","en":"Vietnam","ja":"ベトナム","zh":"越南"},"lang":"vi-VN","flag":"🇻🇳","categories":[{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹饪方式"}},{"id":"staple","icon":"🍚","label":{"ko":"주식","en":"Staples","ja":"主食","zh":"主食"}},{"id":"dish","icon":"🥢","label":{"ko":"요리·반찬","en":"Dishes & Cured","ja":"料理・加工品","zh":"菜肴·加工"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・魚介","zh":"肉·海鲜"}},{"id":"taste","icon":"🌶️","label":{"ko":"맛·온도","en":"Taste & Temp","ja":"味・温度","zh":"味道·温度"}}],"menuCats":[{"id":"noodle","icon":"🍜","label":{"ko":"국수·면","en":"Noodles","ja":"麺料理","zh":"粉面"}},{"id":"rice","icon":"🍚","label":{"ko":"밥·죽","en":"Rice & Porridge","ja":"ご飯・お粥","zh":"饭·粥"}},{"id":"bread","icon":"🥖","label":{"ko":"바인(빵·부침)","en":"Bread & Pancakes","ja":"バイン（パン・焼き物）","zh":"饼·卷类"}},{"id":"roll","icon":"🌯","label":{"ko":"롤·쌈","en":"Rolls","ja":"春巻き・ロール","zh":"卷类"}},{"id":"stew","icon":"🍲","label":{"ko":"조림·스튜","en":"Stews","ja":"煮込み","zh":"炖菜"}},{"id":"drink","icon":"🥤","label":{"ko":"음료","en":"Drinks","ja":"飲み物","zh":"饮料"}},{"id":"dessert","icon":"🍮","label":{"ko":"디저트","en":"Desserts","ja":"デザート","zh":"甜品"}}],"words":[{"id":"vn_pho","cat":"staple","hanzi":"Phở","pinyin":"phở","hangul":"퍼","ko":"퍼 (베트남 쌀국수)","en":"pho (Vietnamese rice noodle soup)","ja":"フォー（ベトナムの米麺スープ）","zh":"河粉（越南米粉汤）","examples":[{"hanzi":"Phở Bò","ko":"퍼 보 (소고기 쌀국수)","en":"Beef pho (rice noodle soup)","ja":"フォー・ボー（牛肉のフォー）","zh":"牛肉河粉","audio":"vn_phobo"},{"hanzi":"Phở Gà","ko":"퍼 가 (닭고기 쌀국수)","en":"Chicken pho","ja":"フォー・ガー（鶏肉のフォー）","zh":"鸡肉河粉","audio":"vn_phoga"}]},{"id":"vn_bun","cat":"staple","hanzi":"Bún","pinyin":"bún","hangul":"분","ko":"분 (쌀국수, 베트남식 가는 쌀면)","en":"rice vermicelli noodles","ja":"ブン（細い米麺）","zh":"米线（越式米粉）","examples":[{"hanzi":"Bún Chả","ko":"분 짜 (숯불 돼지고기 국수)","en":"Grilled pork with rice noodles (bun cha)","ja":"ブン・チャー（焼き豚肉の細麺）","zh":"烤肉米线（河内风味）","audio":"vn_buncha"},{"hanzi":"Bún Bò Huế","ko":"분 보 후에 (후에식 매운 소고기 국수)","en":"Hue-style spicy beef noodle soup","ja":"ブン・ボー・フエ（フエ風辛口牛肉麺）","zh":"顺化牛肉米线","audio":"vn_bunbohue"}]},{"id":"vn_mi","cat":"staple","hanzi":"Mì","pinyin":"mì","hangul":"미","ko":"미 (밀가루 국수·라면)","en":"egg / wheat noodles","ja":"ミー（小麦麺）","zh":"面（鸡蛋面）","examples":[{"hanzi":"Mì Quảng","ko":"미 꽝 (꽝남식 터메릭 국수)","en":"Mi Quang (turmeric noodles from Quang Nam)","ja":"ミー・クアン（クアンナム名物の麺）","zh":"广南面（会安风味黄面）","audio":"vn_miquang"},{"hanzi":"Hủ Tiếu","ko":"후 띠우 (남부식 돼지·해물 국수)","en":"Hu tieu (pork & seafood noodle soup)","ja":"フー・ティエウ（南部風スープ麺）","zh":"粿条（南部汤粉）","audio":"vn_hutieu"}]},{"id":"vn_com","cat":"staple","hanzi":"Cơm","pinyin":"cơm","hangul":"껌","ko":"껌 (밥)","en":"rice / rice dish","ja":"コム（ご飯）","zh":"米饭","examples":[{"hanzi":"Cơm Tấm","ko":"껌 떰 (깨진 쌀밥·돼지고기 구이)","en":"Broken rice with grilled pork","ja":"コム・タム（砕け米ご飯と豚肉焼き）","zh":"碎米饭（越式烤猪排饭）","audio":"vn_comtam"},{"hanzi":"Cơm chiên","ko":"껌 찌엔 (볶음밥)","en":"Vietnamese fried rice","ja":"コム・チエン（ベトナム風チャーハン）","zh":"越南炒饭","audio":null}]},{"id":"vn_banh","cat":"staple","hanzi":"Bánh","pinyin":"bánh","hangul":"바인","ko":"바인 (떡·빵·케이크)","en":"cake / bread / rice cake","ja":"バイン（餅・パン・ケーキ）","zh":"饼/糕/面包","examples":[{"hanzi":"Bánh Mì","ko":"바인 미 (베트남식 바게트 샌드위치)","en":"Vietnamese baguette sandwich","ja":"バインミー（ベトナム風サンドイッチ）","zh":"越南法棍三明治","audio":"vn_banhmi"},{"hanzi":"Bánh Xèo","ko":"바인 세오 (바삭한 베트남식 부침)","en":"Crispy Vietnamese pancake","ja":"バイン・セオ（ベトナム風クリスピー焼き）","zh":"越南煎饼","audio":"vn_banhxeo"}]},{"id":"vn_goi","cat":"dish","hanzi":"Gỏi","pinyin":"gỏi","hangul":"고이","ko":"고이 (베트남식 샐러드)","en":"Vietnamese salad","ja":"ゴイ（ベトナム風サラダ）","zh":"凉拌沙拉","examples":[{"hanzi":"Gỏi Cuốn","ko":"고이 꾸온 (베트남식 월남쌈 롤)","en":"Fresh spring rolls (summer rolls)","ja":"ゴイ・クオン（生春巻き）","zh":"越南鲜春卷","audio":"vn_goicuon"},{"hanzi":"Gỏi gà","ko":"고이 가 (닭고기 샐러드)","en":"Chicken salad","ja":"ゴイ・ガー（鶏肉サラダ）","zh":"鸡肉沙拉","audio":null}]},{"id":"vn_cha","cat":"dish","hanzi":"Chả","pinyin":"chả","hangul":"짜","ko":"짜 (베트남식 완자·소시지)","en":"Vietnamese sausage / patty","ja":"チャー（ベトナム風練り物）","zh":"肉饼/肉肠","examples":[{"hanzi":"Bún Chả","ko":"분 짜 (숯불 돼지고기 국수)","en":"Grilled pork with rice noodles (bun cha)","ja":"ブン・チャー（焼き豚肉の細麺）","zh":"烤肉米线（河内风味）","audio":"vn_buncha"},{"hanzi":"Chả Giò","ko":"짜 조 (튀긴 스프링롤)","en":"Deep-fried spring rolls","ja":"チャー・ジョー（揚げ春巻き）","zh":"炸春卷","audio":"vn_chagio"}]},{"id":"vn_nem","cat":"dish","hanzi":"Nem","pinyin":"nem","hangul":"넴","ko":"넴 (발효 돼지고기 소시지·스프링롤)","en":"fermented pork roll / spring roll","ja":"ネム（ベトナム風ソーセージ・春巻き）","zh":"越南肉卷/春卷","examples":[{"hanzi":"Nem Nướng","ko":"넴 느엉 (돼지고기 구이 꼬치·쌈롤)","en":"Grilled pork sausage (nem nuong)","ja":"ネム・ヌオン（焼き豚肉ソーセージ）","zh":"烤肉卷（越南烤猪肉肠）","audio":"vn_nemnuong"},{"hanzi":"Chả Giò","ko":"짜 조 (튀긴 스프링롤)","en":"Deep-fried spring rolls","ja":"チャー・ジョー（揚げ春巻き）","zh":"炸春卷","audio":"vn_chagio"}]},{"id":"vn_nuong","cat":"cook","hanzi":"Nướng","pinyin":"nướng","hangul":"느엉","ko":"느엉 (구운)","en":"grilled / roasted","ja":"ヌオン（焼き）","zh":"烤","examples":[{"hanzi":"Nem Nướng","ko":"넴 느엉 (돼지고기 구이 꼬치·쌈롤)","en":"Grilled pork sausage (nem nuong)","ja":"ネム・ヌオン（焼き豚肉ソーセージ）","zh":"烤肉卷（越南烤猪肉肠）","audio":"vn_nemnuong"},{"hanzi":"Bún Chả","ko":"분 짜 (숯불 돼지고기 국수)","en":"Grilled pork with rice noodles (bun cha)","ja":"ブン・チャー（焼き豚肉の細麺）","zh":"烤肉米线（河内风味）","audio":"vn_buncha"}]},{"id":"vn_xao","cat":"cook","hanzi":"Xào","pinyin":"xào","hangul":"싸오","ko":"싸오 (볶은)","en":"stir-fried","ja":"サオ（炒め）","zh":"炒","examples":[{"hanzi":"Mì xào","ko":"미 싸오 (볶음면)","en":"Stir-fried noodles","ja":"ミー・サオ（焼きそば）","zh":"炒面","audio":null},{"hanzi":"Rau xào","ko":"라우 싸오 (야채 볶음)","en":"Stir-fried vegetables","ja":"ラウ・サオ（野菜炒め）","zh":"炒青菜","audio":null}]},{"id":"vn_chien","cat":"cook","hanzi":"Chiên","pinyin":"chiên","hangul":"찌엔","ko":"찌엔 (튀긴)","en":"fried","ja":"チエン（揚げ）","zh":"炸","examples":[{"hanzi":"Chả Giò","ko":"짜 조 (튀긴 스프링롤)","en":"Deep-fried spring rolls","ja":"チャー・ジョー（揚げ春巻き）","zh":"炸春卷","audio":"vn_chagio"},{"hanzi":"Bánh Xèo","ko":"바인 세오 (바삭한 베트남식 부침)","en":"Crispy Vietnamese pancake","ja":"バイン・セオ（ベトナム風クリスピー焼き）","zh":"越南煎饼","audio":"vn_banhxeo"}]},{"id":"vn_hap","cat":"cook","hanzi":"Hấp","pinyin":"hấp","hangul":"헙","ko":"헙 (찐)","en":"steamed","ja":"ハップ（蒸し）","zh":"蒸","examples":[{"hanzi":"Bánh Cuốn","ko":"바인 꾸온 (돼지고기 쌀 크레페)","en":"Steamed rice rolls with pork","ja":"バイン・クオン（豚肉入り蒸し米粉クレープ）","zh":"越南粉卷（蒸米皮肉卷）","audio":"vn_banhcuon"},{"hanzi":"Bánh bao hấp","ko":"바인 바오 헙 (찐빵)","en":"Steamed bun","ja":"バイン・バオ（蒸しパン）","zh":"蒸包子","audio":null}]},{"id":"vn_luoc","cat":"cook","hanzi":"Luộc","pinyin":"luộc","hangul":"루옥","ko":"루옥 (삶은)","en":"boiled","ja":"ルオック（茹で）","zh":"煮/白灼","examples":[{"hanzi":"Gà luộc","ko":"가 루옥 (삶은 닭)","en":"Boiled chicken","ja":"ガー・ルオック（茹で鶏）","zh":"白切鸡","audio":null},{"hanzi":"Rau luộc","ko":"라우 루옥 (삶은 야채)","en":"Boiled vegetables","ja":"ラウ・ルオック（茹で野菜）","zh":"白灼青菜","audio":null}]},{"id":"vn_bo","cat":"meat","hanzi":"Bò","pinyin":"bò","hangul":"보","ko":"보 (소고기)","en":"beef","ja":"ボー（牛肉）","zh":"牛肉","examples":[{"hanzi":"Phở Bò","ko":"퍼 보 (소고기 쌀국수)","en":"Beef pho (rice noodle soup)","ja":"フォー・ボー（牛肉のフォー）","zh":"牛肉河粉","audio":"vn_phobo"},{"hanzi":"Bò Kho","ko":"보 코 (소고기 스튜)","en":"Vietnamese beef stew","ja":"ボー・コー（ベトナム風牛肉煮込み）","zh":"越南炖牛肉","audio":"vn_bokho"}]},{"id":"vn_ga","cat":"meat","hanzi":"Gà","pinyin":"gà","hangul":"가","ko":"가 (닭고기)","en":"chicken","ja":"ガー（鶏肉）","zh":"鸡肉","examples":[{"hanzi":"Phở Gà","ko":"퍼 가 (닭고기 쌀국수)","en":"Chicken pho","ja":"フォー・ガー（鶏肉のフォー）","zh":"鸡肉河粉","audio":"vn_phoga"},{"hanzi":"Cháo Gà","ko":"짜오 가 (닭죽)","en":"Chicken rice porridge","ja":"チャオ・ガー（鶏のお粥）","zh":"鸡肉粥","audio":"vn_chaoga"}]},{"id":"vn_heo","cat":"meat","hanzi":"Heo","pinyin":"heo","hangul":"헤오","ko":"헤오 (돼지고기, 남부식)","en":"pork (southern Vietnamese)","ja":"ヘオ（豚肉）","zh":"猪肉","examples":[{"hanzi":"Cơm Tấm","ko":"껌 떰 (깨진 쌀밥·돼지고기 구이)","en":"Broken rice with grilled pork","ja":"コム・タム（砕け米ご飯と豚肉焼き）","zh":"碎米饭（越式烤猪排饭）","audio":"vn_comtam"},{"hanzi":"Nem Nướng","ko":"넴 느엉 (돼지고기 구이 꼬치·쌈롤)","en":"Grilled pork sausage (nem nuong)","ja":"ネム・ヌオン（焼き豚肉ソーセージ）","zh":"烤肉卷（越南烤猪肉肠）","audio":"vn_nemnuong"}]},{"id":"vn_tom","cat":"meat","hanzi":"Tôm","pinyin":"tôm","hangul":"돔","ko":"돔 (새우)","en":"shrimp / prawn","ja":"トム（海老）","zh":"虾","examples":[{"hanzi":"Bánh Xèo","ko":"바인 세오 (바삭한 베트남식 부침)","en":"Crispy Vietnamese pancake","ja":"バイン・セオ（ベトナム風クリスピー焼き）","zh":"越南煎饼","audio":"vn_banhxeo"},{"hanzi":"Gỏi Cuốn","ko":"고이 꾸온 (베트남식 월남쌈 롤)","en":"Fresh spring rolls (summer rolls)","ja":"ゴイ・クオン（生春巻き）","zh":"越南鲜春卷","audio":"vn_goicuon"}]},{"id":"vn_ca","cat":"meat","hanzi":"Cá","pinyin":"cá","hangul":"까","ko":"까 (생선)","en":"fish","ja":"カ（魚）","zh":"鱼","examples":[{"hanzi":"Cá Kho Tộ","ko":"까 코 또 (가마솥 생선 조림)","en":"Caramelized fish in clay pot","ja":"カー・コー・トー（土鍋の魚の甘辛煮）","zh":"陶锅炖鱼（焦糖鱼露鱼）","audio":"vn_cakhoto"},{"hanzi":"Hủ Tiếu","ko":"후 띠우 (남부식 돼지·해물 국수)","en":"Hu tieu (pork & seafood noodle soup)","ja":"フー・ティエウ（南部風スープ麺）","zh":"粿条（南部汤粉）","audio":"vn_hutieu"}]},{"id":"vn_cay","cat":"taste","hanzi":"Cay","pinyin":"cay","hangul":"까이","ko":"까이 (매운)","en":"spicy","ja":"カイ（辛い）","zh":"辣","examples":[{"hanzi":"Bún Bò Huế","ko":"분 보 후에 (후에식 매운 소고기 국수)","en":"Hue-style spicy beef noodle soup","ja":"ブン・ボー・フエ（フエ風辛口牛肉麺）","zh":"顺化牛肉米线","audio":"vn_bunbohue"},{"hanzi":"Mì cay","ko":"미 까이 (매운 라면)","en":"Spicy noodles","ja":"ミー・カイ（辛口麺）","zh":"辣味面","audio":null}]},{"id":"vn_da","cat":"taste","hanzi":"Đá","pinyin":"đá","hangul":"다","ko":"다 (얼음)","en":"ice / iced","ja":"ダー（氷）","zh":"冰","examples":[{"hanzi":"Cà Phê Sữa Đá","ko":"카 페 스아 다 (연유 아이스 베트남 커피)","en":"Vietnamese iced coffee with condensed milk","ja":"カフェ・スア・ダー（練乳アイスコーヒー）","zh":"越南冰滴咖啡（加炼乳）","audio":"vn_caphesuada"},{"hanzi":"Sinh Tố","ko":"신 토 (과일 스무디)","en":"Fruit smoothie","ja":"シン・トー（フルーツスムージー）","zh":"水果奶昔/冰沙","audio":"vn_sinhto"}]}],"menus":[{"id":"vn_phobo","cat":"noodle","hanzi":"Phở Bò","pinyin":"phở bò","hangul":"퍼 보","ko":"퍼 보 (소고기 쌀국수)","en":"Beef pho (rice noodle soup)","ja":"フォー・ボー（牛肉のフォー）","zh":"牛肉河粉","tokens":[{"h":"Phở","p":"phở","ko":"쌀국수","en":"pho (rice noodles)","ja":"フォー","zh":"河粉"},{"h":"Bò","p":"bò","ko":"소고기","en":"beef","ja":"牛肉","zh":"牛肉"}]},{"id":"vn_phoga","cat":"noodle","hanzi":"Phở Gà","pinyin":"phở gà","hangul":"퍼 가","ko":"퍼 가 (닭고기 쌀국수)","en":"Chicken pho","ja":"フォー・ガー（鶏肉のフォー）","zh":"鸡肉河粉","tokens":[{"h":"Phở","p":"phở","ko":"쌀국수","en":"pho (rice noodles)","ja":"フォー","zh":"河粉"},{"h":"Gà","p":"gà","ko":"닭고기","en":"chicken","ja":"鶏肉","zh":"鸡肉"}]},{"id":"vn_buncha","cat":"noodle","hanzi":"Bún Chả","pinyin":"bún chả","hangul":"분 짜","ko":"분 짜 (숯불 돼지고기 국수)","en":"Grilled pork with rice noodles (bun cha)","ja":"ブン・チャー（焼き豚肉の細麺）","zh":"烤肉米线（河内风味）","tokens":[{"h":"Bún","p":"bún","ko":"쌀국수","en":"rice vermicelli","ja":"米麺","zh":"米线"},{"h":"Chả","p":"chả","ko":"돼지고기 완자·구이","en":"pork patty / grilled pork","ja":"豚肉のつみれ・焼き","zh":"猪肉饼·烤肉"}]},{"id":"vn_bunbohue","cat":"noodle","hanzi":"Bún Bò Huế","pinyin":"bún bò Huế","hangul":"분 보 후에","ko":"분 보 후에 (후에식 매운 소고기 국수)","en":"Hue-style spicy beef noodle soup","ja":"ブン・ボー・フエ（フエ風辛口牛肉麺）","zh":"顺化牛肉米线","tokens":[{"h":"Bún","p":"bún","ko":"쌀국수","en":"rice vermicelli","ja":"米麺","zh":"米线"},{"h":"Bò","p":"bò","ko":"소고기","en":"beef","ja":"牛肉","zh":"牛肉"},{"h":"Huế","p":"huế","ko":"후에 (베트남 도시)","en":"Hue (central city)","ja":"フエ（ベトナムの都市）","zh":"顺化（越南城市）"}]},{"id":"vn_banhmi","cat":"bread","hanzi":"Bánh Mì","pinyin":"bánh mì","hangul":"바인 미","ko":"바인 미 (베트남식 바게트 샌드위치)","en":"Vietnamese baguette sandwich","ja":"バインミー（ベトナム風サンドイッチ）","zh":"越南法棍三明治","tokens":[{"h":"Bánh","p":"bánh","ko":"빵·떡","en":"bread / cake","ja":"パン・餅","zh":"饼·面包"},{"h":"Mì","p":"mì","ko":"밀가루·면","en":"wheat / noodles","ja":"小麦・麺","zh":"小麦·面"}]},{"id":"vn_banhxeo","cat":"bread","hanzi":"Bánh Xèo","pinyin":"bánh xèo","hangul":"바인 세오","ko":"바인 세오 (바삭한 베트남식 부침)","en":"Crispy Vietnamese pancake","ja":"バイン・セオ（ベトナム風クリスピー焼き）","zh":"越南煎饼","tokens":[{"h":"Bánh","p":"bánh","ko":"빵·떡","en":"bread / cake","ja":"パン・餅","zh":"饼·糕"},{"h":"Xèo","p":"xèo","ko":"지글지글 (바삭 부침)","en":"sizzling","ja":"ジュージュー（焼き）","zh":"滋滋（脆煎）"}]},{"id":"vn_goicuon","cat":"roll","hanzi":"Gỏi Cuốn","pinyin":"gỏi cuốn","hangul":"고이 꾸온","ko":"고이 꾸온 (베트남식 월남쌈 롤)","en":"Fresh spring rolls (summer rolls)","ja":"ゴイ・クオン（生春巻き）","zh":"越南鲜春卷","tokens":[{"h":"Gỏi","p":"gỏi","ko":"샐러드","en":"salad","ja":"サラダ","zh":"沙拉"},{"h":"Cuốn","p":"cuốn","ko":"말이","en":"roll","ja":"巻き","zh":"卷"}]},{"id":"vn_chagio","cat":"roll","hanzi":"Chả Giò","pinyin":"chả giò","hangul":"짜 조","ko":"짜 조 (튀긴 스프링롤)","en":"Deep-fried spring rolls","ja":"チャー・ジョー（揚げ春巻き）","zh":"炸春卷","tokens":[{"h":"Chả","p":"chả","ko":"완자·소시지","en":"sausage / patty","ja":"練り物","zh":"肉饼·肉肠"},{"h":"Giò","p":"giò","ko":"돼지고기 소시지","en":"pork sausage","ja":"豚肉ソーセージ","zh":"猪肉肠"}]},{"id":"vn_comtam","cat":"rice","hanzi":"Cơm Tấm","pinyin":"cơm tấm","hangul":"껌 떰","ko":"껌 떰 (깨진 쌀밥·돼지고기 구이)","en":"Broken rice with grilled pork","ja":"コム・タム（砕け米ご飯と豚肉焼き）","zh":"碎米饭（越式烤猪排饭）","tokens":[{"h":"Cơm","p":"cơm","ko":"밥","en":"rice","ja":"ご飯","zh":"米饭"},{"h":"Tấm","p":"tấm","ko":"깨진 쌀","en":"broken rice","ja":"砕け米","zh":"碎米"}]},{"id":"vn_caolau","cat":"noodle","hanzi":"Cao Lầu","pinyin":"cao lầu","hangul":"까오 라우","ko":"까오 라우 (호이안식 국수)","en":"Cao lau (Hoi An noodles)","ja":"カオ・ラウ（ホイアン名物の麺）","zh":"会安高楼面","tokens":[{"h":"Cao","p":"cao","ko":"높은","en":"high","ja":"高い","zh":"高"},{"h":"Lầu","p":"lầu","ko":"층·누각","en":"floor / tower","ja":"階・楼閣","zh":"层·楼"}]},{"id":"vn_miquang","cat":"noodle","hanzi":"Mì Quảng","pinyin":"mì Quảng","hangul":"미 꽝","ko":"미 꽝 (꽝남식 터메릭 국수)","en":"Mi Quang (turmeric noodles from Quang Nam)","ja":"ミー・クアン（クアンナム名物の麺）","zh":"广南面（会安风味黄面）","tokens":[{"h":"Mì","p":"mì","ko":"밀가루 면","en":"wheat noodles","ja":"小麦麺","zh":"面"},{"h":"Quảng","p":"quảng","ko":"꽝 남 (지명)","en":"Quang Nam (province)","ja":"クアンナム（地名）","zh":"广南（地名）"}]},{"id":"vn_hutieu","cat":"noodle","hanzi":"Hủ Tiếu","pinyin":"hủ tiếu","hangul":"후 띠우","ko":"후 띠우 (남부식 돼지·해물 국수)","en":"Hu tieu (pork & seafood noodle soup)","ja":"フー・ティエウ（南部風スープ麺）","zh":"粿条（南部汤粉）","tokens":[{"h":"Hủ","p":"hủ","ko":"(음차) 쌀국수","en":"rice noodle","ja":"米麺","zh":"粿"},{"h":"Tiếu","p":"tiếu","ko":"(음차) 가늘은 면","en":"thin noodle","ja":"細麺","zh":"条"}]},{"id":"vn_bokho","cat":"stew","hanzi":"Bò Kho","pinyin":"bò kho","hangul":"보 코","ko":"보 코 (소고기 스튜)","en":"Vietnamese beef stew","ja":"ボー・コー（ベトナム風牛肉煮込み）","zh":"越南炖牛肉","tokens":[{"h":"Bò","p":"bò","ko":"소고기","en":"beef","ja":"牛肉","zh":"牛肉"},{"h":"Kho","p":"kho","ko":"조림·스튜","en":"braised / stew","ja":"煮込み","zh":"炖"}]},{"id":"vn_cakhoto","cat":"stew","hanzi":"Cá Kho Tộ","pinyin":"cá kho tộ","hangul":"까 코 또","ko":"까 코 또 (가마솥 생선 조림)","en":"Caramelized fish in clay pot","ja":"カー・コー・トー（土鍋の魚の甘辛煮）","zh":"陶锅炖鱼（焦糖鱼露鱼）","tokens":[{"h":"Cá","p":"cá","ko":"생선","en":"fish","ja":"魚","zh":"鱼"},{"h":"Kho","p":"kho","ko":"조림","en":"braised","ja":"煮込み","zh":"炖"},{"h":"Tộ","p":"tộ","ko":"큰 사발·옹기","en":"large bowl / clay pot","ja":"大鉢・土鍋","zh":"大碗·陶锅"}]},{"id":"vn_chaoga","cat":"rice","hanzi":"Cháo Gà","pinyin":"cháo gà","hangul":"짜오 가","ko":"짜오 가 (닭죽)","en":"Chicken rice porridge","ja":"チャオ・ガー（鶏のお粥）","zh":"鸡肉粥","tokens":[{"h":"Cháo","p":"cháo","ko":"죽","en":"porridge","ja":"お粥","zh":"粥"},{"h":"Gà","p":"gà","ko":"닭고기","en":"chicken","ja":"鶏肉","zh":"鸡肉"}]},{"id":"vn_caphesuada","cat":"drink","hanzi":"Cà Phê Sữa Đá","pinyin":"cà phê sữa đá","hangul":"카 페 스아 다","ko":"카 페 스아 다 (연유 아이스 베트남 커피)","en":"Vietnamese iced coffee with condensed milk","ja":"カフェ・スア・ダー（練乳アイスコーヒー）","zh":"越南冰滴咖啡（加炼乳）","tokens":[{"h":"Cà Phê","p":"cà phê","ko":"커피","en":"coffee","ja":"コーヒー","zh":"咖啡"},{"h":"Sữa","p":"sữa","ko":"우유·연유","en":"milk","ja":"牛乳・練乳","zh":"牛奶·炼乳"},{"h":"Đá","p":"đá","ko":"얼음","en":"ice","ja":"氷","zh":"冰"}]},{"id":"vn_sinhto","cat":"drink","hanzi":"Sinh Tố","pinyin":"sinh tố","hangul":"신 토","ko":"신 토 (과일 스무디)","en":"Fruit smoothie","ja":"シン・トー（フルーツスムージー）","zh":"水果奶昔/冰沙","tokens":[{"h":"Sinh Tố","p":"sinh tố","ko":"과일 스무디","en":"fruit smoothie","ja":"フルーツスムージー","zh":"水果冰沙"}]},{"id":"vn_che","cat":"dessert","hanzi":"Chè","pinyin":"chè","hangul":"체","ko":"체 (베트남식 단팥·과일 디저트 수프)","en":"Vietnamese sweet dessert soup","ja":"チェー（ベトナム風甘いデザートスープ）","zh":"越南甜汤（糖水）","tokens":[{"h":"Chè","p":"chè","ko":"달콤한 디저트 수프","en":"sweet dessert soup / pudding","ja":"甘いチェー","zh":"甜汤（糖水）"}]},{"id":"vn_nemnuong","cat":"roll","hanzi":"Nem Nướng","pinyin":"nem nướng","hangul":"넴 느엉","ko":"넴 느엉 (돼지고기 구이 꼬치·쌈롤)","en":"Grilled pork sausage (nem nuong)","ja":"ネム・ヌオン（焼き豚肉ソーセージ）","zh":"烤肉卷（越南烤猪肉肠）","tokens":[{"h":"Nem","p":"nem","ko":"발효 돼지고기 소시지","en":"fermented pork sausage","ja":"発酵豚肉ソーセージ","zh":"猪肉肠"},{"h":"Nướng","p":"nướng","ko":"구운","en":"grilled","ja":"焼き","zh":"烤"}]},{"id":"vn_banhcuon","cat":"bread","hanzi":"Bánh Cuốn","pinyin":"bánh cuốn","hangul":"바인 꾸온","ko":"바인 꾸온 (돼지고기 쌀 크레페)","en":"Steamed rice rolls with pork","ja":"バイン・クオン（豚肉入り蒸し米粉クレープ）","zh":"越南粉卷（蒸米皮肉卷）","tokens":[{"h":"Bánh","p":"bánh","ko":"떡·케이크","en":"rice cake / roll","ja":"餅・ケーキ","zh":"饼·糕"},{"h":"Cuốn","p":"cuốn","ko":"말이","en":"roll","ja":"巻き","zh":"卷"}]}]},"PH":{"code":"PH","name":{"ko":"필리핀","en":"Philippines","ja":"フィリピン","zh":"菲律宾"},"lang":"fil-PH","flag":"🇵🇭","categories":[{"id":"dish","icon":"🍽️","label":{"ko":"대표 요리·양념","en":"Dishes & Sauces","ja":"料理・味付け","zh":"菜肴·做法"}},{"id":"staple","icon":"🍚","label":{"ko":"밥·국물","en":"Rice & Soup","ja":"ご飯・スープ","zh":"饭·汤"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・魚介","zh":"肉·海鲜"}},{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹饪方式"}}],"menuCats":[{"id":"main","icon":"🍽️","label":{"ko":"대표 요리","en":"Main Dishes","ja":"メイン料理","zh":"主菜"}},{"id":"noodle","icon":"🍜","label":{"ko":"면 요리","en":"Noodles","ja":"麺料理","zh":"面食"}},{"id":"roll","icon":"🌯","label":{"ko":"스프링롤","en":"Spring Rolls","ja":"春巻き","zh":"春卷"}},{"id":"stew","icon":"🍲","label":{"ko":"국·스튜","en":"Soups & Stews","ja":"スープ・煮込み","zh":"汤·炖"}},{"id":"breakfast","icon":"🍳","label":{"ko":"아침 식사","en":"Breakfast","ja":"朝食","zh":"早餐"}},{"id":"grill","icon":"🔥","label":{"ko":"구이","en":"Grilled","ja":"焼き物","zh":"烧烤"}},{"id":"dessert","icon":"🍮","label":{"ko":"디저트","en":"Desserts","ja":"デザート","zh":"甜品"}}],"words":[{"id":"ph_adobo","cat":"dish","hanzi":"Adobo","pinyin":"adobo","hangul":"아도보","ko":"아도보 (간장·식초 조림)","en":"Adobo (braised in soy sauce & vinegar)","ja":"アドボ（醤油と酢の煮込み）","zh":"阿多波（醋酱油炖肉）","examples":[{"hanzi":"Chicken Adobo","ko":"치킨 아도보 (닭고기 간장·식초 조림)","en":"Chicken adobo (braised chicken in soy-vinegar)","ja":"チキン・アドボ（鶏肉の醤油酢煮込み）","zh":"鸡肉阿多波（醋酱油炖鸡）","audio":"ph_chicken_adobo"},{"hanzi":"Adobong Baboy","ko":"아도봉 바보이 (돼지고기 아도보)","en":"Pork adobo","ja":"アドボン・バボイ（豚肉のアドボ）","zh":"猪肉阿多波","audio":null}]},{"id":"ph_sinigang","cat":"dish","hanzi":"Sinigang","pinyin":"sinigang","hangul":"시니강","ko":"시니강 (신맛 나는 국물 요리)","en":"Sinigang (sour tamarind soup)","ja":"シニガン（酸っぱいスープ煮込み）","zh":"酸汤（罗望子酸味汤）","examples":[{"hanzi":"Sinigang na Baboy","ko":"시니강 나 바보이 (돼지고기 신맛 탕)","en":"Pork sinigang (sour tamarind pork soup)","ja":"シニガン・ナ・バボイ（豚肉の酸味スープ）","zh":"猪肉酸汤（罗望子汤）","audio":"ph_sinigang_baboy"},{"hanzi":"Sinigang na Hipon","ko":"시니강 나 히폰 (새우 신맛 탕)","en":"Shrimp sinigang (sour shrimp soup)","ja":"シニガン・ナ・ヒポン（海老の酸味スープ）","zh":"虾酸汤","audio":null}]},{"id":"ph_lechon","cat":"dish","hanzi":"Lechon","pinyin":"lechon","hangul":"레촌","ko":"레촌 (통돼지 구이)","en":"Lechon (whole roasted pig)","ja":"レチョン（丸焼き豚）","zh":"烤乳猪","examples":[{"hanzi":"Lechon Kawali","ko":"레촌 카왈리 (바삭 돼지 삼겹살 튀김)","en":"Crispy pan-fried pork belly","ja":"レチョン・カワリ（クリスピー豚バラ揚げ）","zh":"脆皮炸五花肉","audio":"ph_lechon_kawali"},{"hanzi":"Crispy Pata","ko":"크리스피 파타 (바삭 튀긴 돼지 족발)","en":"Crispy pata (deep-fried pork knuckle)","ja":"クリスピー・パタ（カリカリ豚足揚げ）","zh":"脆皮炸猪蹄","audio":"ph_crispy_pata"}]},{"id":"ph_pancit","cat":"dish","hanzi":"Pancit","pinyin":"pancit","hangul":"판시트","ko":"판시트 (필리핀식 볶음국수)","en":"Pancit (Filipino stir-fried noodles)","ja":"パンシット（フィリピン風焼きそば）","zh":"菲式炒面","examples":[{"hanzi":"Pancit Canton","ko":"판시트 칸톤 (중국식 볶음면)","en":"Canton-style stir-fried noodles","ja":"パンシット・カントン（広東風焼きそば）","zh":"广东炒面（菲式）","audio":"ph_pancit_canton"},{"hanzi":"Pancit Bihon","ko":"판시트 비혼 (쌀국수 볶음)","en":"Rice noodle pancit","ja":"パンシット・ビホン（米麺炒め）","zh":"米粉炒面","audio":null}]},{"id":"ph_sisig","cat":"dish","hanzi":"Sisig","pinyin":"sisig","hangul":"시식","ko":"시시그 (철판 다진 돼지고기)","en":"Sisig (sizzling chopped pork)","ja":"シシグ（豚肉の鉄板焼き）","zh":"铁板碎猪肉（西席格）","examples":[{"hanzi":"Pork Sisig","ko":"포크 시시그 (철판 다진 돼지고기)","en":"Pork sisig (sizzling chopped pork)","ja":"ポーク・シシグ（豚肉の鉄板焼き）","zh":"铁板碎猪肉","audio":"ph_pork_sisig"},{"hanzi":"Sisig na Bangus","ko":"시시그 나 방구스 (생선 철판구이)","en":"Sizzling milkfish sisig","ja":"シシグ・ナ・バンガス（魚の鉄板焼き）","zh":"铁板虱目鱼","audio":null}]},{"id":"ph_lumpia","cat":"dish","hanzi":"Lumpia","pinyin":"lumpia","hangul":"룸피아","ko":"룸피아 (필리핀식 스프링롤)","en":"Lumpia (Filipino spring rolls)","ja":"ルンピア（フィリピン風春巻き）","zh":"菲律宾春卷","examples":[{"hanzi":"Lumpia Shanghai","ko":"룸피아 상하이 (가늘게 튀긴 스프링롤)","en":"Shanghai spring rolls (thin fried lumpia)","ja":"ルンピア・シャンハイ（細巻き揚げ春巻き）","zh":"上海春卷（细炸春卷）","audio":"ph_lumpia_shanghai"},{"hanzi":"Lumpiang Gulay","ko":"룸피앙 굴라이 (야채 스프링롤)","en":"Vegetable spring rolls","ja":"ルンピアン・グラーイ（野菜春巻き）","zh":"蔬菜春卷","audio":null}]},{"id":"ph_kare","cat":"dish","hanzi":"Kare","pinyin":"kare","hangul":"카레","ko":"카레 (땅콩 소스 스튜)","en":"Kare-kare (peanut stew)","ja":"カレカレ（ピーナッツソースの煮込み）","zh":"花生酱炖菜（卡雷卡雷）","examples":[{"hanzi":"Kare-Kare","ko":"카레카레 (땅콩 소스 소꼬리 스튜)","en":"Kare-kare (peanut-based oxtail stew)","ja":"カレカレ（ピーナッツ風味の牛テール煮込み）","zh":"花生酱炖牛尾（卡雷卡雷）","audio":"ph_karekare"},{"hanzi":"Kare-Kareng Manok","ko":"카레카렝 마녹 (닭고기 땅콩 스튜)","en":"Chicken kare-kare","ja":"カレカレング・マノック（鶏肉のピーナッツ煮込み）","zh":"花生酱炖鸡","audio":null}]},{"id":"ph_silog","cat":"staple","hanzi":"Silog","pinyin":"silog","hangul":"실로그","ko":"실로그 (마늘밥 + 계란프라이)","en":"Silog (garlic rice with fried egg)","ja":"シログ（ガーリックライスと目玉焼き）","zh":"蒜香饭配煎蛋（西洛格）","examples":[{"hanzi":"Tapsilog","ko":"탑실로그 (타파·마늘밥·계란프라이)","en":"Tapsilog (beef tapa, garlic rice & egg)","ja":"タプシログ（牛肉のタパ・ガーリックライス・卵）","zh":"牛肉干蒜香饭套餐（塔普西洛格）","audio":"ph_tapsilog"},{"hanzi":"Longsilog","ko":"롱실로그 (필리핀 소시지·마늘밥·계란)","en":"Longsilog (sausage, garlic rice & egg)","ja":"ロンシログ（ソーセージ・ガーリックライス・卵）","zh":"香肠蒜香饭套餐","audio":null}]},{"id":"ph_baboy","cat":"meat","hanzi":"Baboy","pinyin":"baboy","hangul":"바보이","ko":"바보이 (돼지고기)","en":"pork / pig","ja":"バボイ（豚肉）","zh":"猪肉","examples":[{"hanzi":"Sinigang na Baboy","ko":"시니강 나 바보이 (돼지고기 신맛 탕)","en":"Pork sinigang (sour tamarind pork soup)","ja":"シニガン・ナ・バボイ（豚肉の酸味スープ）","zh":"猪肉酸汤（罗望子汤）","audio":"ph_sinigang_baboy"},{"hanzi":"Lechon Kawali","ko":"레촌 카왈리 (바삭 돼지 삼겹살 튀김)","en":"Crispy pan-fried pork belly","ja":"レチョン・カワリ（クリスピー豚バラ揚げ）","zh":"脆皮炸五花肉","audio":"ph_lechon_kawali"}]},{"id":"ph_manok","cat":"meat","hanzi":"Manok","pinyin":"manok","hangul":"마녹","ko":"마녹 (닭고기)","en":"chicken","ja":"マノック（鶏肉）","zh":"鸡肉","examples":[{"hanzi":"Chicken Adobo","ko":"치킨 아도보 (닭고기 간장·식초 조림)","en":"Chicken adobo (braised chicken in soy-vinegar)","ja":"チキン・アドボ（鶏肉の醤油酢煮込み）","zh":"鸡肉阿多波（醋酱油炖鸡）","audio":"ph_chicken_adobo"},{"hanzi":"Chicken Inasal","ko":"치킨 이나살 (바나나잎 숯불 닭구이)","en":"Chicken inasal (charcoal-grilled chicken)","ja":"チキン・イナサル（炭火焼きチキン）","zh":"炭烤鸡（伊纳萨尔）","audio":"ph_chicken_inasal"}]},{"id":"ph_baka","cat":"meat","hanzi":"Baka","pinyin":"baka","hangul":"바카","ko":"바카 (소고기)","en":"beef / cow","ja":"バカ（牛肉）","zh":"牛肉","examples":[{"hanzi":"Bulalo","ko":"불랄로 (소 사골·우족 탕)","en":"Bulalo (beef shank bone marrow soup)","ja":"ブラロ（牛すね肉の骨付きスープ）","zh":"牛骨汤（布拉洛）","audio":"ph_bulalo"},{"hanzi":"Beef Steak","ko":"비프 스테이크 (필리핀식 소고기 스테이크)","en":"Filipino-style beef steak","ja":"ビーフステーキ（フィリピン風）","zh":"菲式煎牛排","audio":null}]},{"id":"ph_isda","cat":"meat","hanzi":"Isda","pinyin":"isda","hangul":"이스다","ko":"이스다 (생선)","en":"fish","ja":"イスダ（魚）","zh":"鱼","examples":[{"hanzi":"Daing na Bangus","ko":"다잉 나 방구스 (소금 절인 밀크피시)","en":"Dried marinated milkfish (daing na bangus)","ja":"ダイイン・ナ・バンガス（牛乳魚の塩干し）","zh":"干腌虱目鱼","audio":null},{"hanzi":"Paksiw na Isda","ko":"팍시우 나 이스다 (생선 식초 조림)","en":"Fish cooked in vinegar","ja":"パクシウ・ナ・イスダ（魚の酢煮）","zh":"醋炖鱼","audio":null}]},{"id":"ph_hipon","cat":"meat","hanzi":"Hipon","pinyin":"hipon","hangul":"히폰","ko":"히폰 (새우)","en":"shrimp / prawn","ja":"ヒポン（海老）","zh":"虾","examples":[{"hanzi":"Halabos na Hipon","ko":"하라보스 나 히폰 (통새우 볶음)","en":"Shrimp sautéed in garlic soda","ja":"ハラボス・ナ・ヒポン（海老の蒸し焼き）","zh":"蒜香蒸虾","audio":null},{"hanzi":"Sinigang na Hipon","ko":"시니강 나 히폰 (새우 신맛 탕)","en":"Shrimp sinigang (sour shrimp soup)","ja":"シニガン・ナ・ヒポン（海老の酸味スープ）","zh":"虾酸汤","audio":null}]},{"id":"ph_sabaw","cat":"staple","hanzi":"Sabaw","pinyin":"sabaw","hangul":"사바우","ko":"사바우 (국물·스프)","en":"soup / broth","ja":"サバウ（スープ）","zh":"汤","examples":[{"hanzi":"Bulalo","ko":"불랄로 (소 사골·우족 탕)","en":"Bulalo (beef shank bone marrow soup)","ja":"ブラロ（牛すね肉の骨付きスープ）","zh":"牛骨汤（布拉洛）","audio":"ph_bulalo"},{"hanzi":"Arroz Caldo","ko":"아로스 칼도 (닭죽)","en":"Arroz caldo (Filipino chicken rice porridge)","ja":"アロス・カルド（フィリピン風鶏雑炊）","zh":"菲式鸡肉粥","audio":"ph_arroz_caldo"}]},{"id":"ph_pritong","cat":"cook","hanzi":"Pritong","pinyin":"pritong","hangul":"프리통","ko":"프리통 (튀긴)","en":"fried","ja":"プリトン（揚げた）","zh":"炸的","examples":[{"hanzi":"Lechon Kawali","ko":"레촌 카왈리 (바삭 돼지 삼겹살 튀김)","en":"Crispy pan-fried pork belly","ja":"レチョン・カワリ（クリスピー豚バラ揚げ）","zh":"脆皮炸五花肉","audio":"ph_lechon_kawali"},{"hanzi":"Crispy Pata","ko":"크리스피 파타 (바삭 튀긴 돼지 족발)","en":"Crispy pata (deep-fried pork knuckle)","ja":"クリスピー・パタ（カリカリ豚足揚げ）","zh":"脆皮炸猪蹄","audio":"ph_crispy_pata"}]},{"id":"ph_inihaw","cat":"cook","hanzi":"Inihaw","pinyin":"inihaw","hangul":"이니하우","ko":"이니하우 (숯불 구이)","en":"grilled / charbroiled","ja":"イニハウ（炭火焼き）","zh":"炭烤","examples":[{"hanzi":"Chicken Inasal","ko":"치킨 이나살 (바나나잎 숯불 닭구이)","en":"Chicken inasal (charcoal-grilled chicken)","ja":"チキン・イナサル（炭火焼きチキン）","zh":"炭烤鸡（伊纳萨尔）","audio":"ph_chicken_inasal"},{"hanzi":"Inihaw na Isda","ko":"이니하우 나 이스다 (숯불 생선구이)","en":"Grilled fish","ja":"イニハウ・ナ・イスダ（魚の炭火焼き）","zh":"炭烤鱼","audio":null}]}],"menus":[{"id":"ph_chicken_adobo","cat":"main","hanzi":"Chicken Adobo","pinyin":"chicken adobo","hangul":"치킨 아도보","ko":"치킨 아도보 (닭고기 간장·식초 조림)","en":"Chicken adobo (braised chicken in soy-vinegar)","ja":"チキン・アドボ（鶏肉の醤油酢煮込み）","zh":"鸡肉阿多波（醋酱油炖鸡）","tokens":[{"h":"Chicken","p":"chicken","ko":"닭고기","en":"chicken","ja":"チキン","zh":"鸡肉"},{"h":"Adobo","p":"adobo","ko":"간장·식초 조림","en":"soy-vinegar braise","ja":"醤油と酢の煮込み","zh":"醋酱油炖"}]},{"id":"ph_sinigang_baboy","cat":"stew","hanzi":"Sinigang na Baboy","pinyin":"sinigang na baboy","hangul":"시니강 나 바보이","ko":"시니강 나 바보이 (돼지고기 신맛 탕)","en":"Pork sinigang (sour tamarind pork soup)","ja":"シニガン・ナ・バボイ（豚肉の酸味スープ）","zh":"猪肉酸汤（罗望子汤）","tokens":[{"h":"Sinigang","p":"sinigang","ko":"신맛 나는 국물 요리","en":"sour tamarind soup","ja":"酸っぱいスープ煮込み","zh":"酸味汤"},{"h":"na","p":"na","ko":"~의 (연결사)","en":"of (linker)","ja":"〜の（接続詞）","zh":"的（连接词）"},{"h":"Baboy","p":"baboy","ko":"돼지고기","en":"pork","ja":"豚肉","zh":"猪肉"}]},{"id":"ph_lechon_kawali","cat":"main","hanzi":"Lechon Kawali","pinyin":"lechon kawali","hangul":"레촌 카왈리","ko":"레촌 카왈리 (바삭 돼지 삼겹살 튀김)","en":"Crispy pan-fried pork belly","ja":"レチョン・カワリ（クリスピー豚バラ揚げ）","zh":"脆皮炸五花肉","tokens":[{"h":"Lechon","p":"lechon","ko":"통돼지 구이","en":"roast pig","ja":"丸焼き豚","zh":"烤猪"},{"h":"Kawali","p":"kawali","ko":"프라이팬·냄비","en":"frying pan / wok","ja":"フライパン・鍋","zh":"锅（炒锅）"}]},{"id":"ph_pork_sisig","cat":"main","hanzi":"Pork Sisig","pinyin":"pork sisig","hangul":"포크 시시그","ko":"포크 시시그 (철판 다진 돼지고기)","en":"Pork sisig (sizzling chopped pork)","ja":"ポーク・シシグ（豚肉の鉄板焼き）","zh":"铁板碎猪肉","tokens":[{"h":"Pork","p":"pork","ko":"돼지고기","en":"pork","ja":"豚肉","zh":"猪肉"},{"h":"Sisig","p":"sisig","ko":"다진 철판 요리","en":"sizzling chopped dish","ja":"鉄板で焼く刻み料理","zh":"铁板碎炒"}]},{"id":"ph_pancit_canton","cat":"noodle","hanzi":"Pancit Canton","pinyin":"pancit canton","hangul":"판시트 칸톤","ko":"판시트 칸톤 (중국식 볶음면)","en":"Canton-style stir-fried noodles","ja":"パンシット・カントン（広東風焼きそば）","zh":"广东炒面（菲式）","tokens":[{"h":"Pancit","p":"pancit","ko":"볶음국수","en":"stir-fried noodles","ja":"焼きそば","zh":"炒面"},{"h":"Canton","p":"canton","ko":"광둥 (지명)","en":"Canton (Guangzhou)","ja":"カントン（広東）","zh":"广东"}]},{"id":"ph_lumpia_shanghai","cat":"roll","hanzi":"Lumpia Shanghai","pinyin":"lumpia shanghai","hangul":"룸피아 상하이","ko":"룸피아 상하이 (가늘게 튀긴 스프링롤)","en":"Shanghai spring rolls (thin fried lumpia)","ja":"ルンピア・シャンハイ（細巻き揚げ春巻き）","zh":"上海春卷（细炸春卷）","tokens":[{"h":"Lumpia","p":"lumpia","ko":"스프링롤","en":"spring roll","ja":"春巻き","zh":"春卷"},{"h":"Shanghai","p":"shanghai","ko":"상하이 (지명)","en":"Shanghai (city)","ja":"シャンハイ（上海）","zh":"上海"}]},{"id":"ph_karekare","cat":"stew","hanzi":"Kare-Kare","pinyin":"kare-kare","hangul":"카레카레","ko":"카레카레 (땅콩 소스 소꼬리 스튜)","en":"Kare-kare (peanut-based oxtail stew)","ja":"カレカレ（ピーナッツ風味の牛テール煮込み）","zh":"花生酱炖牛尾（卡雷卡雷）","tokens":[{"h":"Kare-Kare","p":"kare-kare","ko":"땅콩 소스 스튜","en":"peanut stew","ja":"ピーナッツ煮込み","zh":"花生酱炖菜"}]},{"id":"ph_tapsilog","cat":"breakfast","hanzi":"Tapsilog","pinyin":"tapsilog","hangul":"탑실로그","ko":"탑실로그 (타파·마늘밥·계란프라이)","en":"Tapsilog (beef tapa, garlic rice & egg)","ja":"タプシログ（牛肉のタパ・ガーリックライス・卵）","zh":"牛肉干蒜香饭套餐（塔普西洛格）","tokens":[{"h":"Tapsilog","p":"tapsilog","ko":"타파·마늘밥·계란프라이","en":"cured beef, garlic rice & fried egg","ja":"牛肉のタパ・ガーリックライス・卵","zh":"腌牛肉干·蒜香饭·煎蛋"}]},{"id":"ph_bulalo","cat":"stew","hanzi":"Bulalo","pinyin":"bulalo","hangul":"불랄로","ko":"불랄로 (소 사골·우족 탕)","en":"Bulalo (beef shank bone marrow soup)","ja":"ブラロ（牛すね肉の骨付きスープ）","zh":"牛骨汤（布拉洛）","tokens":[{"h":"Bulalo","p":"bulalo","ko":"소 사골·우족 탕","en":"beef bone marrow soup","ja":"牛すね肉の骨付きスープ","zh":"牛骨汤"}]},{"id":"ph_halohalo","cat":"dessert","hanzi":"Halo-Halo","pinyin":"halo-halo","hangul":"할로할로","ko":"할로할로 (얼음·우유·토핑 빙수)","en":"Halo-halo (mixed shaved ice dessert)","ja":"ハロハロ（混ぜて食べるかき氷デザート）","zh":"菲律宾刨冰（哈啰哈啰）","tokens":[{"h":"Halo-Halo","p":"halo-halo","ko":"섞어 먹는 빙수","en":"mixed shaved ice dessert","ja":"混ぜるかき氷","zh":"混合刨冰"}]},{"id":"ph_crispy_pata","cat":"main","hanzi":"Crispy Pata","pinyin":"crispy pata","hangul":"크리스피 파타","ko":"크리스피 파타 (바삭 튀긴 돼지 족발)","en":"Crispy pata (deep-fried pork knuckle)","ja":"クリスピー・パタ（カリカリ豚足揚げ）","zh":"脆皮炸猪蹄","tokens":[{"h":"Crispy","p":"crispy","ko":"바삭한","en":"crispy","ja":"カリカリ","zh":"酥脆"},{"h":"Pata","p":"pata","ko":"돼지 족발·무릎","en":"pork knuckle / trotter","ja":"豚足・すね","zh":"猪蹄"}]},{"id":"ph_bicol_express","cat":"main","hanzi":"Bicol Express","pinyin":"bicol express","hangul":"비콜 익스프레스","ko":"비콜 익스프레스 (코코넛 밀크 매운 돼지고기)","en":"Bicol Express (spicy pork in coconut milk)","ja":"ビコル・エクスプレス（ココナッツミルクの辛口豚肉）","zh":"比科尔辣炖肉（椰奶辣椒炖猪肉）","tokens":[{"h":"Bicol","p":"bicol","ko":"비콜 (필리핀 지방)","en":"Bicol (Philippine region)","ja":"ビコル（フィリピンの地方）","zh":"比科尔（菲律宾地区）"},{"h":"Express","p":"express","ko":"특급","en":"express","ja":"特急","zh":"快车"}]},{"id":"ph_chicken_inasal","cat":"grill","hanzi":"Chicken Inasal","pinyin":"chicken inasal","hangul":"치킨 이나살","ko":"치킨 이나살 (바나나잎 숯불 닭구이)","en":"Chicken inasal (charcoal-grilled chicken)","ja":"チキン・イナサル（炭火焼きチキン）","zh":"炭烤鸡（伊纳萨尔）","tokens":[{"h":"Chicken","p":"chicken","ko":"닭고기","en":"chicken","ja":"チキン","zh":"鸡肉"},{"h":"Inasal","p":"inasal","ko":"숯불 구이","en":"charcoal-grilled (marinated)","ja":"炭火焼き","zh":"炭烤"}]},{"id":"ph_arroz_caldo","cat":"stew","hanzi":"Arroz Caldo","pinyin":"arroz caldo","hangul":"아로스 칼도","ko":"아로스 칼도 (닭죽)","en":"Arroz caldo (Filipino chicken rice porridge)","ja":"アロス・カルド（フィリピン風鶏雑炊）","zh":"菲式鸡肉粥","tokens":[{"h":"Arroz","p":"arroz","ko":"쌀·밥 (스페인어)","en":"rice (Spanish)","ja":"米（スペイン語）","zh":"米（西班牙语）"},{"h":"Caldo","p":"caldo","ko":"국물·탕 (스페인어)","en":"broth (Spanish)","ja":"スープ（スペイン語）","zh":"汤（西班牙语）"}]},{"id":"ph_bibingka","cat":"dessert","hanzi":"Bibingka","pinyin":"bibingka","hangul":"비빙카","ko":"비빙카 (바나나잎 쌀케이크)","en":"Bibingka (baked rice cake)","ja":"ビビンカ（焼き米粉ケーキ）","zh":"烤米糕（比宾卡）","tokens":[{"h":"Bibingka","p":"bibingka","ko":"바나나잎 쌀케이크","en":"baked rice cake","ja":"焼き米粉ケーキ","zh":"烤米糕"}]},{"id":"ph_leche_flan","cat":"dessert","hanzi":"Leche Flan","pinyin":"leche flan","hangul":"레체 플란","ko":"레체 플란 (필리핀식 커스터드 푸딩)","en":"Filipino custard flan","ja":"レチェ・フラン（カスタードプリン）","zh":"焦糖布丁（莱切布丁）","tokens":[{"h":"Leche","p":"leche","ko":"우유 (스페인어)","en":"milk (Spanish)","ja":"牛乳（スペイン語）","zh":"奶（西班牙语）"},{"h":"Flan","p":"flan","ko":"푸딩·flan","en":"custard flan","ja":"フラン（プリン）","zh":"焦糖布丁"}]}]},"ID":{"code":"ID","name":{"ko":"인도네시아","en":"Indonesia","ja":"インドネシア","zh":"印度尼西亚"},"lang":"id-ID","flag":"🇮🇩","categories":[{"id":"staple","icon":"🍚","label":{"ko":"주식·면","en":"Staples & Noodles","ja":"主食・麺","zh":"主食·面"}},{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹饪方式"}},{"id":"taste","icon":"🌶️","label":{"ko":"맛·국물","en":"Taste & Broth","ja":"味・汁","zh":"味道·汤汁"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・魚介","zh":"肉·海鲜"}}],"menuCats":[{"id":"rice","icon":"🍚","label":{"ko":"밥·정식","en":"Rice & Sets","ja":"ご飯・定食","zh":"饭·套餐"}},{"id":"noodle","icon":"🍜","label":{"ko":"면·박소","en":"Noodles & Meatballs","ja":"麺・バクソ","zh":"面·肉丸"}},{"id":"grill","icon":"🔥","label":{"ko":"구이·튀김","en":"Grilled & Fried","ja":"焼き物・揚げ物","zh":"烧烤·炸"}},{"id":"soup","icon":"🍲","label":{"ko":"수프·조림","en":"Soups & Stews","ja":"スープ・煮込み","zh":"汤·炖"}},{"id":"salad","icon":"🥗","label":{"ko":"샐러드","en":"Salad","ja":"サラダ","zh":"沙拉"}},{"id":"martabak","icon":"🥞","label":{"ko":"마르타박","en":"Martabak (Pancakes)","ja":"マルタバック（焼き物）","zh":"曼煎糕（煎饼）"}},{"id":"drink","icon":"🥤","label":{"ko":"음료·디저트","en":"Drinks & Desserts","ja":"飲み物・デザート","zh":"饮料·甜品"}}],"words":[{"id":"id_nasi","cat":"staple","hanzi":"Nasi","pinyin":"nasi","hangul":"나시","ko":"나시 (밥)","en":"rice","ja":"ナシ（ご飯）","zh":"米饭","examples":[{"hanzi":"Nasi Goreng","ko":"나시 고렝 (인도네시아 볶음밥)","en":"Indonesian fried rice","ja":"ナシゴレン（インドネシア風チャーハン）","zh":"印尼炒饭","audio":"id_nasigoreng"},{"hanzi":"Nasi Padang","ko":"나시 빠당 (파당 지방식 밥상)","en":"Padang-style rice with side dishes","ja":"ナシ・パダン（パダン料理の定食）","zh":"巴东饭（配多道小菜）","audio":"id_nasipadang"}]},{"id":"id_mie","cat":"staple","hanzi":"Mie","pinyin":"mie","hangul":"미에","ko":"미에 (국수·면)","en":"noodles","ja":"ミー（麺）","zh":"面","examples":[{"hanzi":"Mie Goreng","ko":"미에 고렝 (인도네시아 볶음면)","en":"Indonesian fried noodles","ja":"ミーゴレン（インドネシア風焼きそば）","zh":"印尼炒面","audio":"id_miegoreng"},{"hanzi":"Bakso","ko":"박소 (고기완자 국수)","en":"Bakso (meatball noodle soup)","ja":"バクソ（肉団子スープ麺）","zh":"肉丸面（巴索）","audio":"id_bakso"}]},{"id":"id_bakso_w","cat":"staple","hanzi":"Bakso","pinyin":"bakso","hangul":"박소","ko":"박소 (고기완자 국수)","en":"meatball (usually served with noodles)","ja":"バクソ（肉団子の麺スープ）","zh":"肉丸（汤面）","examples":[{"hanzi":"Bakso","ko":"박소 (고기완자 국수)","en":"Bakso (meatball noodle soup)","ja":"バクソ（肉団子スープ麺）","zh":"肉丸面（巴索）","audio":"id_bakso"},{"hanzi":"Bakso Malang","ko":"박소 말랑 (말랑식 박소)","en":"Bakso Malang (meatball & tofu soup)","ja":"バクソ・マラン（肉団子と豆腐のスープ）","zh":"玛琅肉丸汤","audio":null}]},{"id":"id_sate","cat":"staple","hanzi":"Sate","pinyin":"sate","hangul":"사테","ko":"사테 (꼬치구이)","en":"satay (skewered meat)","ja":"サテ（串焼き）","zh":"沙爹串","examples":[{"hanzi":"Satay Ayam","ko":"사테 아얌 (닭고기 꼬치구이)","en":"Chicken satay (grilled skewers)","ja":"サテ・アヤム（鶏肉の串焼き）","zh":"鸡肉沙爹串","audio":"id_satay_ayam"},{"hanzi":"Sate Kambing","ko":"사테 캄빙 (양고기 꼬치구이)","en":"Lamb satay","ja":"サテ・カンビン（羊肉の串焼き）","zh":"羊肉沙爹串","audio":null}]},{"id":"id_soto","cat":"staple","hanzi":"Soto","pinyin":"soto","hangul":"소토","ko":"소토 (인도네시아식 국물 수프)","en":"soto (Indonesian soup)","ja":"ソト（インドネシア風スープ）","zh":"印尼汤（索托）","examples":[{"hanzi":"Soto Ayam","ko":"소토 아얌 (닭고기 국물 수프)","en":"Chicken soto (turmeric chicken soup)","ja":"ソト・アヤム（鶏肉のスープ）","zh":"鸡汤（索托）","audio":"id_soto_ayam"},{"hanzi":"Sop Buntut","ko":"솝 분툿 (소꼬리 수프)","en":"Oxtail soup","ja":"ソップ・ブントゥット（牛テールスープ）","zh":"牛尾汤","audio":"id_sop_buntut"}]},{"id":"id_goreng","cat":"cook","hanzi":"Goreng","pinyin":"goreng","hangul":"고렝","ko":"고렝 (볶은·튀긴)","en":"fried / stir-fried","ja":"ゴレン（炒めた・揚げた）","zh":"炒、炸","examples":[{"hanzi":"Nasi Goreng","ko":"나시 고렝 (인도네시아 볶음밥)","en":"Indonesian fried rice","ja":"ナシゴレン（インドネシア風チャーハン）","zh":"印尼炒饭","audio":"id_nasigoreng"},{"hanzi":"Mie Goreng","ko":"미에 고렝 (인도네시아 볶음면)","en":"Indonesian fried noodles","ja":"ミーゴレン（インドネシア風焼きそば）","zh":"印尼炒面","audio":"id_miegoreng"}]},{"id":"id_bakar","cat":"cook","hanzi":"Bakar","pinyin":"bakar","hangul":"바카르","ko":"바카르 (구운)","en":"grilled","ja":"バカル（焼いた）","zh":"烤","examples":[{"hanzi":"Ikan Bakar","ko":"이깐 바카르 (숯불 생선구이)","en":"Grilled fish (charcoal)","ja":"イカン・バカル（魚の炭火焼き）","zh":"烤鱼","audio":"id_ikan_bakar"},{"hanzi":"Satay Ayam","ko":"사테 아얌 (닭고기 꼬치구이)","en":"Chicken satay (grilled skewers)","ja":"サテ・アヤム（鶏肉の串焼き）","zh":"鸡肉沙爹串","audio":"id_satay_ayam"}]},{"id":"id_rebus","cat":"cook","hanzi":"Rebus","pinyin":"rebus","hangul":"르부스","ko":"르부스 (삶은)","en":"boiled","ja":"ルブス（茹でた）","zh":"煮","examples":[{"hanzi":"Bakso","ko":"박소 (고기완자 국수)","en":"Bakso (meatball noodle soup)","ja":"バクソ（肉団子スープ麺）","zh":"肉丸面（巴索）","audio":"id_bakso"},{"hanzi":"Mie Rebus","ko":"미에 르부스 (국물 면)","en":"Boiled noodle soup","ja":"ミー・ルブス（スープ麺）","zh":"汤面","audio":null}]},{"id":"id_kuah","cat":"taste","hanzi":"Kuah","pinyin":"kuah","hangul":"꾸아","ko":"꾸아 (국물)","en":"broth / soup","ja":"クア（汁・スープ）","zh":"汤汁","examples":[{"hanzi":"Soto Ayam","ko":"소토 아얌 (닭고기 국물 수프)","en":"Chicken soto (turmeric chicken soup)","ja":"ソト・アヤム（鶏肉のスープ）","zh":"鸡汤（索托）","audio":"id_soto_ayam"},{"hanzi":"Sop Buntut","ko":"솝 분툿 (소꼬리 수프)","en":"Oxtail soup","ja":"ソップ・ブントゥット（牛テールスープ）","zh":"牛尾汤","audio":"id_sop_buntut"}]},{"id":"id_pedas","cat":"taste","hanzi":"Pedas","pinyin":"pedas","hangul":"쁘다스","ko":"쁘다스 (매운)","en":"spicy","ja":"プダス（辛い）","zh":"辣","examples":[{"hanzi":"Rendang","ko":"른당 (코코넛 밀크 소고기 조림)","en":"Rendang (slow-cooked spicy beef)","ja":"ルンダン（ココナッツミルクの牛肉煮込み）","zh":"巴东炖牛肉（仁当）","audio":"id_rendang"},{"hanzi":"Nasi Padang","ko":"나시 빠당 (파당 지방식 밥상)","en":"Padang-style rice with side dishes","ja":"ナシ・パダン（パダン料理の定食）","zh":"巴东饭（配多道小菜）","audio":"id_nasipadang"}]},{"id":"id_manis","cat":"taste","hanzi":"Manis","pinyin":"manis","hangul":"마니스","ko":"마니스 (단)","en":"sweet","ja":"マニス（甘い）","zh":"甜","examples":[{"hanzi":"Martabak Manis","ko":"마르타박 마니스 (달콤한 팬케이크)","en":"Sweet thick pancake (martabak manis)","ja":"マルタバック・マニス（甘い厚焼きパンケーキ）","zh":"甜味曼煎糕（印尼甜煎饼）","audio":"id_martabak_manis"},{"hanzi":"Es Teh Manis","ko":"에스 테 마니스 (달콤한 아이스티)","en":"Sweet iced tea","ja":"エス・テ・マニス（甘いアイスティー）","zh":"甜冰茶","audio":"id_es_teh_manis"}]},{"id":"id_ayam","cat":"meat","hanzi":"Ayam","pinyin":"ayam","hangul":"아얌","ko":"아얌 (닭고기)","en":"chicken","ja":"アヤム（鶏肉）","zh":"鸡肉","examples":[{"hanzi":"Ayam Goreng","ko":"아얌 고렝 (인도네시아식 닭튀김)","en":"Indonesian fried chicken","ja":"アヤムゴレン（インドネシア風鶏揚げ）","zh":"印尼炸鸡","audio":"id_ayam_goreng"},{"hanzi":"Soto Ayam","ko":"소토 아얌 (닭고기 국물 수프)","en":"Chicken soto (turmeric chicken soup)","ja":"ソト・アヤム（鶏肉のスープ）","zh":"鸡汤（索托）","audio":"id_soto_ayam"}]},{"id":"id_sapi","cat":"meat","hanzi":"Sapi","pinyin":"sapi","hangul":"사피","ko":"사피 (소고기)","en":"beef / cow","ja":"サピ（牛肉）","zh":"牛肉","examples":[{"hanzi":"Rendang","ko":"른당 (코코넛 밀크 소고기 조림)","en":"Rendang (slow-cooked spicy beef)","ja":"ルンダン（ココナッツミルクの牛肉煮込み）","zh":"巴东炖牛肉（仁当）","audio":"id_rendang"},{"hanzi":"Sop Buntut","ko":"솝 분툿 (소꼬리 수프)","en":"Oxtail soup","ja":"ソップ・ブントゥット（牛テールスープ）","zh":"牛尾汤","audio":"id_sop_buntut"}]},{"id":"id_udang","cat":"meat","hanzi":"Udang","pinyin":"udang","hangul":"우당","ko":"우당 (새우)","en":"shrimp / prawn","ja":"ウダン（海老）","zh":"虾","examples":[{"hanzi":"Udang Goreng","ko":"우당 고렝 (새우 튀김)","en":"Fried shrimp","ja":"ウダン・ゴレン（海老揚げ）","zh":"炸虾","audio":null},{"hanzi":"Sambal Udang","ko":"삼발 우당 (새우 칠리 볶음)","en":"Shrimp in chili paste","ja":"サンバル・ウダン（海老のチリ炒め）","zh":"辣椒炒虾","audio":null}]},{"id":"id_ikan","cat":"meat","hanzi":"Ikan","pinyin":"ikan","hangul":"이깐","ko":"이깐 (생선)","en":"fish","ja":"イカン（魚）","zh":"鱼","examples":[{"hanzi":"Ikan Bakar","ko":"이깐 바카르 (숯불 생선구이)","en":"Grilled fish (charcoal)","ja":"イカン・バカル（魚の炭火焼き）","zh":"烤鱼","audio":"id_ikan_bakar"},{"hanzi":"Pepes Ikan","ko":"퍼페스 이깐 (생선 바나나잎 찜)","en":"Steamed fish in banana leaf","ja":"ペペス・イカン（魚のバナナ葉蒸し）","zh":"蕉叶蒸鱼","audio":null}]},{"id":"id_sambal","cat":"taste","hanzi":"Sambal","pinyin":"sambal","hangul":"삼발","ko":"삼발 (칠리 소스)","en":"chili paste / sambal","ja":"サンバル（チリペースト）","zh":"辣椒酱","examples":[{"hanzi":"Nasi Padang","ko":"나시 빠당 (파당 지방식 밥상)","en":"Padang-style rice with side dishes","ja":"ナシ・パダン（パダン料理の定食）","zh":"巴东饭（配多道小菜）","audio":"id_nasipadang"},{"hanzi":"Sambal Terasi","ko":"삼발 뜨라시 (새우젓 칠리 소스)","en":"Shrimp paste chili sauce","ja":"サンバル・トゥラシ（エビ味噌チリソース）","zh":"虾酱辣椒酱","audio":null}]}],"menus":[{"id":"id_nasigoreng","cat":"rice","hanzi":"Nasi Goreng","pinyin":"nasi goreng","hangul":"나시 고렝","ko":"나시 고렝 (인도네시아 볶음밥)","en":"Indonesian fried rice","ja":"ナシゴレン（インドネシア風チャーハン）","zh":"印尼炒饭","tokens":[{"h":"Nasi","p":"nasi","ko":"밥","en":"rice","ja":"ご飯","zh":"饭"},{"h":"Goreng","p":"goreng","ko":"볶은","en":"fried","ja":"炒めた","zh":"炒"}]},{"id":"id_miegoreng","cat":"noodle","hanzi":"Mie Goreng","pinyin":"mie goreng","hangul":"미에 고렝","ko":"미에 고렝 (인도네시아 볶음면)","en":"Indonesian fried noodles","ja":"ミーゴレン（インドネシア風焼きそば）","zh":"印尼炒面","tokens":[{"h":"Mie","p":"mie","ko":"면","en":"noodles","ja":"麺","zh":"面"},{"h":"Goreng","p":"goreng","ko":"볶은","en":"fried","ja":"炒めた","zh":"炒"}]},{"id":"id_satay_ayam","cat":"grill","hanzi":"Satay Ayam","pinyin":"satay ayam","hangul":"사테 아얌","ko":"사테 아얌 (닭고기 꼬치구이)","en":"Chicken satay (grilled skewers)","ja":"サテ・アヤム（鶏肉の串焼き）","zh":"鸡肉沙爹串","tokens":[{"h":"Satay","p":"satay","ko":"꼬치구이","en":"satay (skewer)","ja":"串焼き","zh":"沙爹串"},{"h":"Ayam","p":"ayam","ko":"닭고기","en":"chicken","ja":"鶏肉","zh":"鸡肉"}]},{"id":"id_rendang","cat":"soup","hanzi":"Rendang","pinyin":"rendang","hangul":"른당","ko":"른당 (코코넛 밀크 소고기 조림)","en":"Rendang (slow-cooked spicy beef)","ja":"ルンダン（ココナッツミルクの牛肉煮込み）","zh":"巴东炖牛肉（仁当）","tokens":[{"h":"Rendang","p":"rendang","ko":"코코넛 밀크 소고기 조림","en":"spicy slow-cooked beef","ja":"スパイス煮込み","zh":"仁当（慢炖牛肉）"}]},{"id":"id_bakso","cat":"noodle","hanzi":"Bakso","pinyin":"bakso","hangul":"박소","ko":"박소 (고기완자 국수)","en":"Bakso (meatball noodle soup)","ja":"バクソ（肉団子スープ麺）","zh":"肉丸面（巴索）","tokens":[{"h":"Bakso","p":"bakso","ko":"고기완자","en":"meatball","ja":"肉団子","zh":"肉丸"}]},{"id":"id_soto_ayam","cat":"soup","hanzi":"Soto Ayam","pinyin":"soto ayam","hangul":"소토 아얌","ko":"소토 아얌 (닭고기 국물 수프)","en":"Chicken soto (turmeric chicken soup)","ja":"ソト・アヤム（鶏肉のスープ）","zh":"鸡汤（索托）","tokens":[{"h":"Soto","p":"soto","ko":"인도네시아식 국물 수프","en":"Indonesian soup","ja":"インドネシア風スープ","zh":"印尼汤（索托）"},{"h":"Ayam","p":"ayam","ko":"닭고기","en":"chicken","ja":"鶏肉","zh":"鸡肉"}]},{"id":"id_gado_gado","cat":"salad","hanzi":"Gado-Gado","pinyin":"gado-gado","hangul":"가도가도","ko":"가도가도 (땅콩 소스 야채 샐러드)","en":"Gado-gado (vegetable salad with peanut sauce)","ja":"ガドガド（ピーナッツソースの野菜サラダ）","zh":"加多加多（花生酱蔬菜沙拉）","tokens":[{"h":"Gado-Gado","p":"gado-gado","ko":"땅콩 소스 야채 샐러드","en":"peanut vegetable salad","ja":"ピーナッツ野菜サラダ","zh":"花生酱蔬菜沙拉"}]},{"id":"id_nasipadang","cat":"rice","hanzi":"Nasi Padang","pinyin":"nasi Padang","hangul":"나시 빠당","ko":"나시 빠당 (파당 지방식 밥상)","en":"Padang-style rice with side dishes","ja":"ナシ・パダン（パダン料理の定食）","zh":"巴东饭（配多道小菜）","tokens":[{"h":"Nasi","p":"nasi","ko":"밥","en":"rice","ja":"ご飯","zh":"饭"},{"h":"Padang","p":"padang","ko":"파당 (수마트라 지방)","en":"Padang (Sumatra region)","ja":"パダン（スマトラの地名）","zh":"巴东（苏门答腊城市）"}]},{"id":"id_ayam_goreng","cat":"grill","hanzi":"Ayam Goreng","pinyin":"ayam goreng","hangul":"아얌 고렝","ko":"아얌 고렝 (인도네시아식 닭튀김)","en":"Indonesian fried chicken","ja":"アヤムゴレン（インドネシア風鶏揚げ）","zh":"印尼炸鸡","tokens":[{"h":"Ayam","p":"ayam","ko":"닭고기","en":"chicken","ja":"鶏肉","zh":"鸡肉"},{"h":"Goreng","p":"goreng","ko":"볶은·튀긴","en":"fried","ja":"揚げた・炒めた","zh":"炸·炒"}]},{"id":"id_ikan_bakar","cat":"grill","hanzi":"Ikan Bakar","pinyin":"ikan bakar","hangul":"이깐 바카르","ko":"이깐 바카르 (숯불 생선구이)","en":"Grilled fish (charcoal)","ja":"イカン・バカル（魚の炭火焼き）","zh":"烤鱼","tokens":[{"h":"Ikan","p":"ikan","ko":"생선","en":"fish","ja":"魚","zh":"鱼"},{"h":"Bakar","p":"bakar","ko":"구운","en":"grilled","ja":"焼いた","zh":"烤"}]},{"id":"id_martabak_manis","cat":"martabak","hanzi":"Martabak Manis","pinyin":"martabak manis","hangul":"마르타박 마니스","ko":"마르타박 마니스 (달콤한 팬케이크)","en":"Sweet thick pancake (martabak manis)","ja":"マルタバック・マニス（甘い厚焼きパンケーキ）","zh":"甜味曼煎糕（印尼甜煎饼）","tokens":[{"h":"Martabak","p":"martabak","ko":"두꺼운 부침·전","en":"stuffed thick pancake","ja":"厚焼きパンケーキ","zh":"厚煎饼"},{"h":"Manis","p":"manis","ko":"단","en":"sweet","ja":"甘い","zh":"甜"}]},{"id":"id_martabak_telur","cat":"martabak","hanzi":"Martabak Telur","pinyin":"martabak telur","hangul":"마르타박 털루르","ko":"마르타박 털루르 (고기·계란 부침)","en":"Savory egg & minced meat pancake (martabak telur)","ja":"マルタバック・テルール（卵と肉の具だくさん焼き）","zh":"咸味曼煎糕（鸡蛋肉馅煎饼）","tokens":[{"h":"Martabak","p":"martabak","ko":"두꺼운 부침·전","en":"stuffed thick pancake","ja":"厚焼きパンケーキ","zh":"厚煎饼"},{"h":"Telur","p":"telur","ko":"달걀","en":"egg","ja":"卵","zh":"蛋"}]},{"id":"id_sop_buntut","cat":"soup","hanzi":"Sop Buntut","pinyin":"sop buntut","hangul":"솝 분툿","ko":"솝 분툿 (소꼬리 수프)","en":"Oxtail soup","ja":"ソップ・ブントゥット（牛テールスープ）","zh":"牛尾汤","tokens":[{"h":"Sop","p":"sop","ko":"수프·탕","en":"soup","ja":"スープ","zh":"汤"},{"h":"Buntut","p":"buntut","ko":"꼬리","en":"tail","ja":"しっぽ","zh":"尾巴"}]},{"id":"id_rawon","cat":"soup","hanzi":"Rawon","pinyin":"rawon","hangul":"라원","ko":"라원 (흑연소스 소고기 수프)","en":"Rawon (black nut beef soup)","ja":"ラウォン（黒いナッツ入り牛肉スープ）","zh":"黑果牛肉汤（拉旺）","tokens":[{"h":"Rawon","p":"rawon","ko":"검은 소고기 수프","en":"black beef soup","ja":"黒色の牛肉スープ","zh":"黑汤牛肉"}]},{"id":"id_es_teh_manis","cat":"drink","hanzi":"Es Teh Manis","pinyin":"es teh manis","hangul":"에스 테 마니스","ko":"에스 테 마니스 (달콤한 아이스티)","en":"Sweet iced tea","ja":"エス・テ・マニス（甘いアイスティー）","zh":"甜冰茶","tokens":[{"h":"Es","p":"es","ko":"얼음","en":"ice","ja":"氷","zh":"冰"},{"h":"Teh","p":"teh","ko":"차","en":"tea","ja":"お茶","zh":"茶"},{"h":"Manis","p":"manis","ko":"단","en":"sweet","ja":"甘い","zh":"甜"}]},{"id":"id_es_cendol","cat":"drink","hanzi":"Es Cendol","pinyin":"es cendol","hangul":"에스 첸돌","ko":"에스 첸돌 (초록 젤리 아이스 디저트)","en":"Iced cendol (green jelly dessert)","ja":"エス・チェンドル（緑のゼリー入りアイスデザート）","zh":"印尼煎蕊冰（绿色果冻冰饮）","tokens":[{"h":"Es","p":"es","ko":"얼음","en":"ice","ja":"氷","zh":"冰"},{"h":"Cendol","p":"cendol","ko":"초록 녹두 젤리","en":"green pandan/rice jelly","ja":"緑色のゼリー（チェンドル）","zh":"煎蕊（绿色果冻条）"}]}]}}</script>
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     COUNTRY_PACK — 6 asia packs with one shared schema:
+       { code, name{ko,en,ja,zh}, lang, flag, categories[],
+         menuCats[], words[], menus[] }
+     Add a new region (e.g. Europe) by appending a pack with
+     the same schema.
+     ========================================================= */
+  var COUNTRY_PACK = JSON.parse(document.getElementById('app-data').textContent);
+  var CODES = Object.keys(COUNTRY_PACK);
+  var LS = { lang: 'amh_lang', country: 'amh_country', mem: 'amh_memorized', stats: 'amh_quiz_stats' };
+  var SAFE_ID = /^[a-z0-9_]{1,64}$/;
+  var LANGS = ['ko', 'en', 'ja', 'zh'];
+
+  /* =========================================================
+     I18N — every visible string, 4 languages (ko/en/ja/zh)
+     ========================================================= */
+  var I18N = {
+    ko: {
+      title: '아시아 메뉴 학습',
+      tab: { learn: '학습', quiz: '퀴즈', list: '목록·사전' },
+      cat: { all: '전체' },
+      learn: {
+        listen: '발음 듣기', listenShort: '듣기',
+        examples: '이 단어가 들어간 대표 메뉴', exPlay: '메뉴 발음 듣기',
+        prev: '← 이전', next: '다음 →', memorize: '암기 완료', memorized: '✓ 암기됨',
+        shuffle: '🔀 순서 섞기', pronPrefix: '발음',
+        memorizedCount: '암기 {a} / {n}', empty: '표시할 단어가 없습니다'
+      },
+      quiz: {
+        typeMenu: '메뉴 맞히기', typeWord: '단어·글자', typeMix: '섞어서',
+        promptMenu: '이 메뉴는 어떤 음식일까요?', promptWord: '이 단어의 뜻은 무엇일까요?',
+        correct: '정답입니다! 🎉', wrong: '아쉬워요! 정답은', nextQ: '다음 문제 →',
+        breakdownTitle: '단어별 뜻 풀이',
+        statCorrect: '정답', statStreak: '연속 정답', statBest: '최고 연속', statAcc: '정답률',
+        reset: '기록 초기화', resetConfirm: '한 번 더 누르면 초기화',
+        empty: '문제를 만들 수 없습니다'
+      },
+      list: {
+        subWords: '단어·글자', subMenus: '메뉴',
+        placeholder: '검색 — 원어·발음·한국어·영어·일본어·중국어',
+        hint: '탭하면 발음을 재생합니다 · 단어는 학습 카드로 이동합니다',
+        noResults: '검색 결과가 없습니다'
+      },
+      pwa: {
+        installBtn: '📲 홈 화면에 설치', installTitle: '홈 화면에 추가',
+        installDesc: '홈 화면에 추가하면 인터넷 없이 앱처럼 사용할 수 있습니다.',
+        ios: '아이폰(iPhone): 공유 버튼 → "홈 화면에 추가"',
+        android: '안드로이드(Chrome): 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"',
+        close: '닫기'
+      }
+    },
+    en: {
+      title: 'Asia Menu Study',
+      tab: { learn: 'Learn', quiz: 'Quiz', list: 'List' },
+      cat: { all: 'All' },
+      learn: {
+        listen: 'Play pronunciation', listenShort: 'Play',
+        examples: 'Popular dishes with this word', exPlay: 'Play dish name',
+        prev: '← Prev', next: 'Next →', memorize: 'Mark learned', memorized: '✓ Learned',
+        shuffle: '🔀 Shuffle', pronPrefix: 'Pronunciation',
+        memorizedCount: 'Learned {a} / {n}', empty: 'No words to show'
+      },
+      quiz: {
+        typeMenu: 'Guess the dish', typeWord: 'Word / character', typeMix: 'Mixed',
+        promptMenu: 'What is this dish?', promptWord: 'What does this word mean?',
+        correct: 'Correct! 🎉', wrong: 'Not quite — the answer is', nextQ: 'Next question →',
+        breakdownTitle: 'Word-by-word breakdown',
+        statCorrect: 'Correct', statStreak: 'Streak', statBest: 'Best', statAcc: 'Accuracy',
+        reset: 'Reset stats', resetConfirm: 'Tap again to reset',
+        empty: 'No questions available'
+      },
+      list: {
+        subWords: 'Words', subMenus: 'Dishes',
+        placeholder: 'Search — native, reading, Korean, English, Japanese, Chinese',
+        hint: 'Tap to play audio · Words jump to the flashcard',
+        noResults: 'No results found'
+      },
+      pwa: {
+        installBtn: '📲 Install on home screen', installTitle: 'Add to home screen',
+        installDesc: 'Add it to your home screen to use it offline like an app.',
+        ios: 'iPhone: tap Share → "Add to Home Screen"',
+        android: 'Android Chrome: tap menu (⋮) → "Install app" or "Add to Home screen"',
+        close: 'Close'
+      }
+    },
+    ja: {
+      title: 'アジア料理メニュー学習',
+      tab: { learn: '学習', quiz: 'クイズ', list: '一覧・辞典' },
+      cat: { all: 'すべて' },
+      learn: {
+        listen: '発音を聞く', listenShort: '発音を聞く',
+        examples: 'この語が入る代表メニュー', exPlay: '料理名の発音を聞く',
+        prev: '← 前へ', next: '次へ →', memorize: '覚えた', memorized: '✓ 覚えた',
+        shuffle: '🔀 順番をシャッフル', pronPrefix: '発音',
+        memorizedCount: '覚えた {a} / {n}', empty: '表示する語がありません'
+      },
+      quiz: {
+        typeMenu: '料理当て', typeWord: '単語・漢字', typeMix: 'ミックス',
+        promptMenu: 'この料理は何でしょう？', promptWord: 'この語の意味は？',
+        correct: '正解です！ 🎉', wrong: '残念！正解は', nextQ: '次の問題へ →',
+        breakdownTitle: '語ごとの意味',
+        statCorrect: '正解', statStreak: '連続正解', statBest: '最高連続', statAcc: '正解率',
+        reset: '記録リセット', resetConfirm: 'もう一度押すとリセット',
+        empty: '問題がありません'
+      },
+      list: {
+        subWords: '単語・漢字', subMenus: 'メニュー',
+        placeholder: '検索 — 原語・読み・韓国語・英語・日本語・中国語',
+        hint: 'タップで発音を再生 · 単語はフラッシュカードへ移動',
+        noResults: '検索結果がありません'
+      },
+      pwa: {
+        installBtn: '📲 ホーム画面に追加', installTitle: 'ホーム画面に追加',
+        installDesc: 'ホーム画面に追加すると、オフラインでもアプリのように使えます。',
+        ios: 'iPhone：共有ボタン →「ホーム画面に追加」をタップ',
+        android: 'Android Chrome：メニュー(⋮) →「アプリをインストール」または「ホーム画面に追加」',
+        close: '閉じる'
+      }
+    },
+    zh: {
+      title: '亚洲菜单学习',
+      tab: { learn: '学习', quiz: '测验', list: '列表·词典' },
+      cat: { all: '全部' },
+      learn: {
+        listen: '听发音', listenShort: '听发音',
+        examples: '含有这个词的代表菜品', exPlay: '播放菜名发音',
+        prev: '← 上一个', next: '下一个 →', memorize: '记住了', memorized: '✓ 已记住',
+        shuffle: '🔀 随机顺序', pronPrefix: '发音',
+        memorizedCount: '已记住 {a} / {n}', empty: '没有可显示的词语'
+      },
+      quiz: {
+        typeMenu: '猜菜名', typeWord: '单词·汉字', typeMix: '混合',
+        promptMenu: '这是什么菜？', promptWord: '这个词语是什么意思？',
+        correct: '答对了！ 🎉', wrong: '很可惜！正确答案是', nextQ: '下一题 →',
+        breakdownTitle: '逐词释义',
+        statCorrect: '正确', statStreak: '连续答对', statBest: '最高连续', statAcc: '正确率',
+        reset: '清除记录', resetConfirm: '再按一次即清除',
+        empty: '无法出题'
+      },
+      list: {
+        subWords: '单词·汉字', subMenus: '菜单',
+        placeholder: '搜索 — 原文·读音·韩语·英语·日语·中文',
+        hint: '点击即播放发音 · 单词会跳到学习卡片',
+        noResults: '没有搜索结果'
+      },
+      pwa: {
+        installBtn: '📲 安装到主屏幕', installTitle: '添加到主屏幕',
+        installDesc: '添加到主屏幕后，无需网络也能像应用一样使用。',
+        ios: 'iPhone：点按分享按钮 → 选择“添加到主屏幕”',
+        android: '安卓 Chrome：点按菜单(⋮) → 选择“安装应用”或“添加到主屏幕”',
+        close: '关闭'
+      }
+    }
+  };
+
+  /* =========================================================
+     helpers
+     ========================================================= */
+  function el(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function t(path, vars){
+    var parts = path.split('.');
+    var v = I18N[state.lang];
+    for (var i = 0; i < parts.length; i++){
+      if (v == null) break;
+      v = v[parts[i]];
+    }
+    if (v === undefined) {
+      v = I18N.ko;
+      for (var j = 0; j < parts.length; j++){ if (v == null) break; v = v[parts[j]]; }
+    }
+    if (typeof v !== 'string') return path;
+    if (vars) {
+      for (var k in vars) v = v.split('{' + k + '}').join(String(vars[k]));
+    }
+    return v;
+  }
+  function loc(obj){
+    if (obj == null) return '';
+    if (typeof obj === 'string') return obj;
+    if (obj[state.lang] !== undefined && obj[state.lang] !== null && obj[state.lang] !== '') return obj[state.lang];
+    return obj.ko || obj.en || obj.ja || obj.zh || '';
+  }
+  function lsGet(k, def){
+    try { var v = localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; }
+  }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function parseObj(s){
+    try { var o = JSON.parse(s); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; }
+  }
+  function emptyStats(){ return { total: 0, score: 0, streak: 0, bestStreak: 0 }; }
+  function parseStats(o){
+    var base = emptyStats();
+    if (o && typeof o === 'object') {
+      ['total','score','streak','bestStreak'].forEach(function(k){
+        if (typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0) base[k] = Math.floor(o[k]);
+      });
+    }
+    return base;
+  }
+  function parseStatsAll(s){
+    var raw = parseObj(s), out = {};
+    for (var i = 0; i < CODES.length; i++) out[CODES[i]] = parseStats(raw[CODES[i]]);
+    return out;
+  }
+  function fold(s){
+    s = String(s).toLowerCase();
+    try { if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch(e){}
+    s = s.replace(/đ/g, 'd');
+    return s;
+  }
+  function shuffleArr(a){
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = r[i]; r[i] = r[j]; r[j] = tmp;
+    }
+    return r;
+  }
+
+  /* =========================================================
+     state
+     ========================================================= */
+  var savedLang = lsGet(LS.lang, 'ko');
+  if (LANGS.indexOf(savedLang) === -1) savedLang = 'ko';
+  var savedCountry = lsGet(LS.country, 'CN');
+  if (CODES.indexOf(savedCountry) === -1) savedCountry = CODES[0];
+
+  var state = {
+    lang: savedLang,
+    country: savedCountry,
+    tab: 'learn',
+    memorized: parseObj(lsGet(LS.mem, '{}')),
+    learn: { cat: 'all', pos: 0, order: [] },
+    quiz: {
+      type: 'menu', mixFlip: 0, current: null, lastId: null, resetArmed: false,
+      allStats: parseStatsAll(lsGet(LS.stats, 'null'))
+    },
+    list: { sub: 'words', query: '' },
+    ui: { showInstall: false },
+    audio: { playingId: null }
+  };
+
+  function pack(){ return COUNTRY_PACK[state.country]; }
+  function curStats(){ return state.quiz.allStats[state.country]; }
+  function saveMemorized(){ lsSet(LS.mem, JSON.stringify(state.memorized)); }
+  function saveStats(){ lsSet(LS.stats, JSON.stringify(state.quiz.allStats)); }
+
+  /* =========================================================
+     audio bridge — window.AndroidAudio.play(id) (mp4 only, no TTS)
+     ========================================================= */
+  function playAudio(id){
+    if (!id || !SAFE_ID.test(String(id))) return;
+    state.audio.playingId = id;
+    updateAudioButtons();
+    if (window.AndroidAudio && typeof window.AndroidAudio.play === 'function') {
+      try { window.AndroidAudio.play(id); } catch(e){}
+      return;
+    }
+    try {
+      if (window.__amhAudio) { try { window.__amhAudio.pause(); } catch(e){} }
+      var a = new Audio('audio/' + id + '.mp4');
+      window.__amhAudio = a;
+      a.onended = function(){
+        if (state.audio.playingId === id) { state.audio.playingId = null; updateAudioButtons(); }
+      };
+      a.onerror = function(){
+        if (state.audio.playingId === id) { state.audio.playingId = null; updateAudioButtons(); }
+      };
+      var p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(function(){});
+    } catch(e){}
+  }
+  function stopAudio(){
+    state.audio.playingId = null;
+    if (window.AndroidAudio && typeof window.AndroidAudio.stop === 'function') {
+      try { window.AndroidAudio.stop(); } catch(e){}
+    } else if (window.__amhAudio) {
+      try { window.__amhAudio.pause(); } catch(e){}
+    }
+    updateAudioButtons();
+  }
+  function updateAudioButtons(){
+    var nodes = document.querySelectorAll('[data-audio-id]');
+    if (!nodes || !nodes.length) return;
+    for (var i = 0; i < nodes.length; i++){
+      var n = nodes[i];
+      var id = n.getAttribute('data-audio-id');
+      if (state.audio.playingId === id) n.classList.add('playing');
+      else n.classList.remove('playing');
+    }
+  }
+  window.onAudioState = function(st, id){
+    if (st === 'playing') {
+      state.audio.playingId = id;
+    } else if (st === 'ended' || st === 'error') {
+      if (!id || state.audio.playingId === id) state.audio.playingId = null;
+    }
+    updateAudioButtons();
+  };
+
+  /* =========================================================
+     language / country / tab
+     ========================================================= */
+  function setLang(lang){
+    if (LANGS.indexOf(lang) === -1) return;
+    state.lang = lang;
+    lsSet(LS.lang, lang);
+    render();
+  }
+  function setCountry(code){
+    if (CODES.indexOf(code) === -1) return;
+    state.country = code;
+    lsSet(LS.country, code);
+    state.learn.cat = 'all';
+    state.learn.pos = 0;
+    state.learn.order = [];
+    state.quiz.current = null;
+    state.quiz.lastId = null;
+    state.quiz.resetArmed = false;
+    state.quiz.mixFlip = 0;
+    state.list.query = '';
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
+  }
+  function setTab(tab){
+    if (tab !== 'learn' && tab !== 'quiz' && tab !== 'list') return;
+    state.tab = tab;
+    state.quiz.resetArmed = false;
+    if (tab === 'quiz' && !state.quiz.current) newQuestion();
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* =========================================================
+     learn (flashcards)
+     ========================================================= */
+  function filteredWords(){
+    var p = pack();
+    if (state.learn.cat === 'all') return p.words.slice();
+    return p.words.filter(function(c){ return c.cat === state.learn.cat; });
+  }
+  function ensureLearnOrder(){
+    var arr = filteredWords();
+    var ids = arr.map(function(c){ return c.id; });
+    var order = state.learn.order;
+    var valid = order.length === ids.length;
+    if (valid) {
+      for (var i = 0; i < ids.length; i++){
+        if (order.indexOf(ids[i]) === -1) { valid = false; break; }
+      }
+    }
+    if (!valid) state.learn.order = ids.slice();
+    if (state.learn.pos < 0) state.learn.pos = 0;
+    if (state.learn.pos >= state.learn.order.length) state.learn.pos = 0;
+  }
+  function currentWord(){
+    var id = state.learn.order[state.learn.pos];
+    var words = pack().words;
+    for (var i = 0; i < words.length; i++) if (words[i].id === id) return words[i];
+    return null;
+  }
+  function setLearnCat(cat){
+    state.learn.cat = cat;
+    state.learn.pos = 0;
+    state.learn.order = [];
+    ensureLearnOrder();
+    render();
+  }
+  function learnPrev(){
+    ensureLearnOrder();
+    var n = state.learn.order.length;
+    if (!n) return;
+    state.learn.pos = (state.learn.pos - 1 + n) % n;
+    render();
+  }
+  function learnNext(){
+    ensureLearnOrder();
+    var n = state.learn.order.length;
+    if (!n) return;
+    state.learn.pos = (state.learn.pos + 1) % n;
+    render();
+  }
+  function shuffleLearn(){
+    ensureLearnOrder();
+    var curId = state.learn.order[state.learn.pos];
+    var sh = shuffleArr(state.learn.order);
+    if (sh.length > 1 && sh[0] === curId) { var tmp = sh[0]; sh[0] = sh[1]; sh[1] = tmp; }
+    state.learn.order = sh;
+    state.learn.pos = 0;
+    render();
+  }
+  function toggleMemorized(){
+    ensureLearnOrder();
+    var c = currentWord();
+    if (!c) return;
+    if (state.memorized[c.id]) delete state.memorized[c.id];
+    else state.memorized[c.id] = true;
+    saveMemorized();
+    render();
+  }
+  function categoryLabel(catId){
+    var cats = pack().categories;
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === catId) return loc(cats[i].label);
+    return catId;
+  }
+  function menuCatLabel(catId){
+    var cats = pack().menuCats || [];
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === catId) return loc(cats[i].label);
+    return catId;
+  }
+  function hzSizeClass(text){
+    var len = String(text || '').length;
+    if (len <= 1) return '';
+    if (len <= 3) return 'word';
+    return 'long';
+  }
+
+  function renderLearn(){
+    var view = el('view-learn');
+    var arr = filteredWords();
+    ensureLearnOrder();
+    var n = state.learn.order.length;
+    if (!n) {
+      view.innerHTML = '<div class="empty"><span class="big">🈳</span>' + esc(t('learn.empty')) + '</div>';
+      return;
+    }
+    var c = currentWord();
+    var pos = state.learn.pos;
+    var mem = !!state.memorized[c.id];
+    var memCount = 0;
+    for (var i = 0; i < arr.length; i++) if (state.memorized[arr[i].id]) memCount++;
+    var pct = Math.round(((pos + 1) / n) * 100);
+
+    var catChips = '<button type="button" class="chip' + (state.learn.cat === 'all' ? ' active' : '') +
+      '" data-action="learn-cat" data-cat="all">' + esc(t('cat.all')) + '</button>';
+    var cats = pack().categories;
+    for (var ci = 0; ci < cats.length; ci++){
+      catChips += '<button type="button" class="chip' + (state.learn.cat === cats[ci].id ? ' active' : '') +
+        '" data-action="learn-cat" data-cat="' + esc(cats[ci].id) + '">' +
+        esc(cats[ci].icon ? cats[ci].icon + ' ' : '') + esc(loc(cats[ci].label)) + '</button>';
+    }
+
+    var exHtml = '';
+    for (var ei = 0; ei < c.examples.length; ei++){
+      var ex = c.examples[ei];
+      exHtml += '<div class="ex-row">' +
+        '<span class="ex-hz hz">' + esc(ex.hanzi) + '</span>' +
+        '<span class="ex-mean">' + esc(loc(ex)) + '</span>' +
+        (ex.audio && SAFE_ID.test(ex.audio)
+          ? '<button type="button" class="ex-play" data-action="play" data-audio-id="' + esc(ex.audio) +
+            '" aria-label="' + esc(t('learn.exPlay')) + '">🔊</button>'
+          : '<span class="ex-none">·</span>') +
+        '</div>';
+    }
+
+    var meaningClass = 'meaning lang-' + state.lang;
+    var sizeCls = hzSizeClass(c.hanzi);
+
+    view.innerHTML =
+      '<div class="chips" id="learnChips">' + catChips + '</div>' +
+      '<div class="progress-head"><span id="learnProgress">' + (pos + 1) + ' / ' + n + '</span>' +
+        '<span id="learnMemCount">' + esc(t('learn.memorizedCount', { a: memCount, n: n })) + '</span></div>' +
+      '<div class="progress"><div class="progress-fill" id="learnBar" style="width:' + pct + '%"></div></div>' +
+      '<div class="flashcard' + (mem ? ' memorized' : '') + '" id="flashcard">' +
+        (mem ? '<span class="mem-flag">' + esc(t('learn.memorized')) + '</span>' : '') +
+        '<div class="flash-hz hz ' + sizeCls + '" id="flashHanzi">' + esc(c.hanzi) + '</div>' +
+        '<div class="reading" id="flashReading">' + esc(c.pinyin) + '</div>' +
+        '<div class="' + meaningClass + '" id="flashMeaning">' + esc(loc(c)) + '</div>' +
+        (state.lang === 'ko'
+          ? '<div class="hangul" id="flashHangul">' + esc(t('learn.pronPrefix')) + ' · ' + esc(c.hangul) + '</div>'
+          : '') +
+        '<button type="button" class="btn-audio" data-action="play" data-audio-id="' + esc(c.id) + '">' +
+          '<span class="audio-ico">🔊</span><span class="audio-label">' + esc(t('learn.listen')) + '</span></button>' +
+        '<div class="ex-title">' + esc(t('learn.examples')) + '</div>' +
+        '<div class="ex-list">' + exHtml + '</div>' +
+      '</div>' +
+      '<div class="controls">' +
+        '<button type="button" class="btn-nav" data-action="prev">' + esc(t('learn.prev')) + '</button>' +
+        '<button type="button" class="btn-mem' + (mem ? ' done' : '') + '" id="btnMemorize" data-action="memorize">' +
+          esc(mem ? t('learn.memorized') : t('learn.memorize')) + '</button>' +
+        '<button type="button" class="btn-nav btn-next" data-action="next">' + esc(t('learn.next')) + '</button>' +
+      '</div>' +
+      '<button type="button" class="btn-shuffle" data-action="shuffle">' + esc(t('learn.shuffle')) + '</button>';
+  }
+
+  /* =========================================================
+     quiz
+     ========================================================= */
+  function itemById(kind, id){
+    var list = kind === 'menu' ? pack().menus : pack().words;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function pickDistractors(pool, correctId, count, sameCat){
+    var others = pool.filter(function(x){ return x.id !== correctId; });
+    var preferred = sameCat ? others.filter(function(x){ return x.cat === sameCat; }) : [];
+    var rest = others.filter(function(x){ return preferred.indexOf(x) === -1; });
+    var picked = shuffleArr(preferred).slice(0, count);
+    var fill = shuffleArr(rest);
+    var fi = 0;
+    while (picked.length < count && fi < fill.length) picked.push(fill[fi++]);
+    return picked;
+  }
+  function newQuestion(){
+    var p = pack();
+    var kind;
+    if (state.quiz.type === 'menu') kind = 'menu';
+    else if (state.quiz.type === 'word' || state.quiz.type === 'char') kind = 'word';
+    else { kind = state.quiz.mixFlip % 2 === 0 ? 'menu' : 'word'; state.quiz.mixFlip++; }
+
+    var pool = kind === 'menu' ? p.menus : p.words;
+    if (!pool.length) { state.quiz.current = null; return; }
+    var candidates = pool.filter(function(x){ return x.id !== state.quiz.lastId; });
+    if (!candidates.length) candidates = pool;
+    var item = candidates[Math.floor(Math.random() * candidates.length)];
+    var distractors = pickDistractors(pool, item.id, 3, item.cat);
+    var options = [{ kind: kind, id: item.id }];
+    for (var i = 0; i < distractors.length; i++) options.push({ kind: kind, id: distractors[i].id });
+    options = shuffleArr(options);
+    var correctIndex = 0;
+    for (var j = 0; j < options.length; j++) if (options[j].id === item.id) correctIndex = j;
+
+    state.quiz.current = {
+      kind: kind, id: item.id, hanzi: item.hanzi,
+      options: options, correctIndex: correctIndex,
+      answered: false, selected: -1, isCorrect: false
+    };
+    state.quiz.lastId = item.id;
+    state.quiz.resetArmed = false;
+  }
+  function optionText(opt){
+    var item = itemById(opt.kind, opt.id);
+    return item ? loc(item) : opt.id;
+  }
+  function setQuizType(type){
+    if (type !== 'menu' && type !== 'word' && type !== 'char' && type !== 'mix') return;
+    state.quiz.type = type;
+    state.quiz.mixFlip = 0;
+    state.quiz.current = null;
+    state.quiz.lastId = null;
+    state.quiz.resetArmed = false;
+    newQuestion();
+    render();
+  }
+  function answerQuiz(index){
+    var cur = state.quiz.current;
+    if (!cur || cur.answered) return;
+    if (index < 0 || index >= cur.options.length) return;
+    cur.answered = true;
+    cur.selected = index;
+    cur.isCorrect = index === cur.correctIndex;
+    var st = curStats();
+    st.total++;
+    if (cur.isCorrect) {
+      st.score++;
+      st.streak++;
+      if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+    } else {
+      st.streak = 0;
+    }
+    saveStats();
+    state.quiz.resetArmed = false;
+    render();
+  }
+  function nextQuestion(){
+    newQuestion();
+    render();
+  }
+  function resetStats(){
+    if (!state.quiz.resetArmed) {
+      state.quiz.resetArmed = true;
+      render();
+      return;
+    }
+    state.quiz.allStats[state.country] = emptyStats();
+    state.quiz.resetArmed = false;
+    saveStats();
+    render();
+  }
+  function breakdownHtml(menu){
+    var out = [];
+    for (var i = 0; i < menu.tokens.length; i++){
+      var tk = menu.tokens[i];
+      out.push('<span class="tk"><span class="tk-hz hz">' + esc(tk.h) + '</span>(<span class="tk-m">' +
+        esc(loc(tk)) + '</span>)</span>');
+    }
+    return out.join('<span class="tk-sep">·</span>');
+  }
+
+  function renderQuiz(){
+    var view = el('view-quiz');
+    if (!state.quiz.current) newQuestion();
+
+    var typeChips =
+      '<button type="button" class="chip' + (state.quiz.type === 'menu' ? ' active' : '') + '" data-action="quiz-type" data-qtype="menu">' + esc(t('quiz.typeMenu')) + '</button>' +
+      '<button type="button" class="chip' + (state.quiz.type === 'word' ? ' active' : '') + '" data-action="quiz-type" data-qtype="word">' + esc(t('quiz.typeWord')) + '</button>' +
+      '<button type="button" class="chip' + (state.quiz.type === 'mix' ? ' active' : '') + '" data-action="quiz-type" data-qtype="mix">' + esc(t('quiz.typeMix')) + '</button>';
+
+    var st = curStats();
+    var acc = st.total ? Math.round((st.score / st.total) * 100) : 0;
+    var statsHtml =
+      '<div class="stat-grid" id="quizStats">' +
+        '<div class="stat"><b id="statScore">' + st.score + '/' + st.total + '</b><span>' + esc(t('quiz.statCorrect')) + '</span></div>' +
+        '<div class="stat"><b id="statStreak">' + st.streak + '</b><span>' + esc(t('quiz.statStreak')) + '</span></div>' +
+        '<div class="stat"><b id="statBest">' + st.bestStreak + '</b><span>' + esc(t('quiz.statBest')) + '</span></div>' +
+        '<div class="stat"><b id="statAcc">' + acc + '%</b><span>' + esc(t('quiz.statAcc')) + '</span></div>' +
+      '</div>';
+
+    var cur = state.quiz.current;
+    if (!cur) {
+      view.innerHTML = '<div class="empty"><span class="big">🎯</span>' + esc(t('quiz.empty')) + '</div>';
+      return;
+    }
+    var item = itemById(cur.kind, cur.id);
+    var qCls = cur.kind === 'menu' ? 'menu' : ('word' + (String(cur.hanzi).length > 1 ? ' multi' : ''));
+
+    var html =
+      '<div class="quiz-toprow"><div class="chips">' + typeChips + '</div>' +
+        '<button type="button" class="btn-reset' + (state.quiz.resetArmed ? ' armed' : '') + '" id="btnResetStats" data-action="reset-stats">' +
+          esc(state.quiz.resetArmed ? t('quiz.resetConfirm') : t('quiz.reset')) + '</button></div>' +
+      statsHtml +
+      '<div class="q-card">' +
+        '<div class="q-prompt" id="quizPrompt">' + esc(t(cur.kind === 'menu' ? 'quiz.promptMenu' : 'quiz.promptWord')) + '</div>' +
+        '<div class="q-hz hz ' + qCls + '" id="quizHanzi">' + esc(cur.hanzi) + '</div>' +
+        '<div class="q-reading" id="quizReading">' + esc(item.pinyin) + '</div>' +
+        '<button type="button" class="btn-audio btn-audio-sm" data-action="play" data-audio-id="' + esc(cur.id) + '">' +
+          '<span class="audio-ico">🔊</span><span class="audio-label">' + esc(t('learn.listenShort')) + '</span></button>' +
+      '</div>' +
+      '<div class="options" id="quizOptions">';
+    for (var i = 0; i < cur.options.length; i++){
+      var o = cur.options[i];
+      var cls = 'opt';
+      if (cur.answered) {
+        if (i === cur.correctIndex) cls += ' correct';
+        else if (i === cur.selected) cls += ' wrong';
+        else cls += ' dim';
+      }
+      html += '<button type="button" class="' + cls + '" data-action="answer" data-index="' + i + '">' +
+        '<span class="opt-key">' + 'ABCD'.charAt(i) + '</span>' +
+        '<span class="opt-text">' + esc(optionText(o)) + '</span></button>';
+    }
+    html += '</div>';
+
+    if (cur.answered) {
+      var ok = cur.isCorrect;
+      var pinyinLine = item.pinyin + (state.lang === 'ko' && item.hangul ? ' · ' + item.hangul : '');
+      html += '<div class="feedback ' + (ok ? 'ok' : 'bad') + '" id="quizFeedback">' +
+        '<div class="fb-title">' + esc(ok ? t('quiz.correct') : t('quiz.wrong')) + '</div>' +
+        '<div class="fb-answer">' +
+          '<span class="fb-hz hz' + (cur.kind === 'word' && String(item.hanzi).length === 1 ? ' single' : '') + '">' + esc(item.hanzi) + '</span>' +
+          '<span class="fb-pinyin">' + esc(pinyinLine) + '</span>' +
+        '</div>' +
+        '<div class="fb-meaning">' + esc(loc(item)) + '</div>' +
+        (cur.kind === 'menu' && item.tokens && item.tokens.length
+          ? '<div class="fb-break-title">' + esc(t('quiz.breakdownTitle')) + '</div>' +
+            '<div class="fb-breakdown" id="quizBreakdown">' + breakdownHtml(item) + '</div>'
+          : '') +
+        '<button type="button" class="btn-primary" id="btnNextQuestion" data-action="quiz-next">' +
+          esc(t('quiz.nextQ')) + '</button>' +
+      '</div>';
+    }
+    view.innerHTML = html;
+  }
+
+  /* =========================================================
+     list (dictionary + search)
+     ========================================================= */
+  function wordHay(c){
+    var parts = [c.hanzi, c.pinyin, c.hangul, c.ko, c.en, c.ja, c.zh, categoryLabel(c.cat)];
+    var exs = c.examples || [];
+    for (var i = 0; i < exs.length; i++){
+      parts.push(exs[i].hanzi, exs[i].ko, exs[i].en, exs[i].ja, exs[i].zh);
+    }
+    var hay = fold(parts.join(' | '));
+    return { hay: hay, noSpace: hay.replace(/\s+/g, '') };
+  }
+  function menuHay(m){
+    var parts = [m.hanzi, m.pinyin, m.hangul, m.ko, m.en, m.ja, m.zh, menuCatLabel(m.cat)];
+    var tks = m.tokens || [];
+    for (var i = 0; i < tks.length; i++){
+      parts.push(tks[i].h, tks[i].p, tks[i].ko, tks[i].en, tks[i].ja, tks[i].zh);
+    }
+    var hay = fold(parts.join(' | '));
+    return { hay: hay, noSpace: hay.replace(/\s+/g, '') };
+  }
+  function matches(h, term){
+    if (h.hay.indexOf(term) !== -1) return true;
+    var squashed = term.replace(/\s+/g, '');
+    return squashed.length > 0 && h.noSpace.indexOf(squashed) !== -1;
+  }
+  function setListSub(sub){
+    if (sub !== 'words' && sub !== 'chars' && sub !== 'menus') return;
+    state.list.sub = (sub === 'menus') ? 'menus' : 'words';
+    render();
+  }
+  function setListQuery(q){
+    state.list.query = String(q == null ? '' : q);
+    renderListResults();
+  }
+  function renderList(){
+    var view = el('view-list');
+    var p = pack();
+    var showInstall = state.ui.showInstall;
+    view.innerHTML =
+      '<div class="seg" id="listSeg">' +
+        '<button type="button" class="seg-btn' + (state.list.sub === 'words' ? ' active' : '') + '" data-action="list-sub" data-sub="words">' +
+          esc(t('list.subWords')) + ' <span class="cnt">' + p.words.length + '</span></button>' +
+        '<button type="button" class="seg-btn' + (state.list.sub === 'menus' ? ' active' : '') + '" data-action="list-sub" data-sub="menus">' +
+          esc(t('list.subMenus')) + ' <span class="cnt">' + p.menus.length + '</span></button>' +
+      '</div>' +
+      '<div class="search-wrap">' +
+        '<span class="search-ico" aria-hidden="true">🔎</span>' +
+        '<input id="listSearch" type="search" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(state.list.query) +
+          '" placeholder="' + esc(t('list.placeholder')) + '">' +
+      '</div>' +
+      '<div class="list-hint">' + esc(t('list.hint')) + '</div>' +
+      '<div id="listResults"></div>' +
+      '<div class="install-box" id="installBox">' +
+        '<button type="button" class="install-btn" data-action="install">' + esc(t('pwa.installBtn')) + '</button>' +
+        (showInstall
+          ? '<div class="install-note" id="installNote"><b>' + esc(t('pwa.installTitle')) + '</b>' +
+            '<div>' + esc(t('pwa.installDesc')) + '</div>' +
+            '<p>📱 ' + esc(t('pwa.ios')) + '</p>' +
+            '<p>🤖 ' + esc(t('pwa.android')) + '</p>' +
+            '<button type="button" class="install-close" data-action="install-close">' + esc(t('pwa.close')) + '</button></div>'
+          : '') +
+      '</div>';
+    renderListResults();
+  }
+  function renderListResults(){
+    var box = el('listResults');
+    if (!box) return;
+    var q = String(state.list.query || '').trim();
+    var terms = fold(q).split(/\s+/).filter(function(x){ return x.length > 0; });
+    var p = pack();
+    var html = '';
+    var count = 0;
+
+    if (state.list.sub === 'words') {
+      for (var i = 0; i < p.words.length; i++){
+        var c = p.words[i];
+        if (terms.length) {
+          var h = wordHay(c);
+          var ok = true;
+          for (var ti = 0; ti < terms.length; ti++) if (!matches(h, terms[ti])) { ok = false; break; }
+          if (!ok) continue;
+        }
+        count++;
+        var mem = !!state.memorized[c.id];
+        html += '<div class="item" role="button" tabindex="0" data-action="list-word" data-id="' + esc(c.id) + '">' +
+          '<span class="item-hz hz word">' + esc(c.hanzi) + '</span>' +
+          '<div class="item-main">' +
+            '<span class="item-title">' + esc(loc(c)) + '</span>' +
+            '<span class="item-sub">' + esc(c.pinyin) + (state.lang === 'ko' ? ' · ' + esc(c.hangul) : '') + ' · ' + esc(categoryLabel(c.cat)) + '</span>' +
+          '</div>' +
+          (mem ? '<span class="item-mem" aria-label="' + esc(t('learn.memorized')) + '">✓</span>' : '') +
+          '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(c.id) + '" aria-label="' + esc(t('learn.listenShort')) + '">🔊</button>' +
+        '</div>';
+      }
+    } else {
+      for (var j = 0; j < p.menus.length; j++){
+        var m = p.menus[j];
+        if (terms.length) {
+          var hm = menuHay(m);
+          var ok2 = true;
+          for (var tj = 0; tj < terms.length; tj++) if (!matches(hm, terms[tj])) { ok2 = false; break; }
+          if (!ok2) continue;
+        }
+        count++;
+        html += '<div class="item" role="button" tabindex="0" data-action="list-menu" data-id="' + esc(m.id) + '">' +
+          '<span class="item-hz hz menu">' + esc(m.hanzi) + '</span>' +
+          '<div class="item-main">' +
+            '<span class="item-title">' + esc(loc(m)) + '</span>' +
+            '<span class="item-sub">' + esc(m.pinyin) + (state.lang === 'ko' ? ' · ' + esc(m.hangul) : '') + ' · ' + esc(menuCatLabel(m.cat)) + '</span>' +
+            '<span class="item-break">' + breakdownHtml(m) + '</span>' +
+          '</div>' +
+          '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(m.id) + '" aria-label="' + esc(t('learn.listenShort')) + '">🔊</button>' +
+        '</div>';
+      }
+    }
+    if (!count) {
+      html = '<div class="empty" id="listEmpty"><span class="big">🔍</span>' + esc(t('list.noResults')) + '</div>';
+    }
+    box.innerHTML = html;
+  }
+  function jumpToWord(id){
+    var p = pack();
+    var idx = -1;
+    for (var i = 0; i < p.words.length; i++) if (p.words[i].id === id) { idx = i; break; }
+    if (idx === -1) return;
+    state.learn.cat = 'all';
+    state.learn.order = p.words.map(function(c){ return c.id; });
+    state.learn.pos = idx;
+    state.tab = 'learn';
+    playAudio(id);
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* =========================================================
+     PWA install
+     ========================================================= */
+  var deferredPrompt = null;
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('beforeinstallprompt', function(e){
+      try { e.preventDefault(); } catch(err){}
+      deferredPrompt = e;
+    });
+  }
+  function handleInstall(){
+    if (deferredPrompt) {
+      try { deferredPrompt.prompt(); } catch(e){}
+      deferredPrompt = null;
+      return;
+    }
+    state.ui.showInstall = !state.ui.showInstall;
+    render();
+  }
+  function closeInstall(){
+    state.ui.showInstall = false;
+    render();
+  }
+
+  /* =========================================================
+     render + events
+     ========================================================= */
+  function renderCountryBar(){
+    var bar = el('countryBar');
+    if (!bar) return;
+    var html = '';
+    for (var i = 0; i < CODES.length; i++){
+      var code = CODES[i];
+      var p = COUNTRY_PACK[code];
+      html += '<button type="button" class="cchip' + (code === state.country ? ' active' : '') + '" role="tab" data-action="country" data-code="' + esc(code) + '">' +
+        '<span class="flag" aria-hidden="true">' + esc(p.flag || '') + '</span>' +
+        '<span>' + esc(loc(p.name)) + '</span></button>';
+    }
+    bar.innerHTML = html;
+  }
+  function render(){
+    var lang = state.lang;
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    var titleEl = el('appTitle');
+    if (titleEl) titleEl.textContent = t('title');
+
+    var tabLearn = el('tabLearn'), tabQuiz = el('tabQuiz'), tabList = el('tabList');
+    if (tabLearn) tabLearn.textContent = t('tab.learn');
+    if (tabQuiz) tabQuiz.textContent = t('tab.quiz');
+    if (tabList) tabList.textContent = t('tab.list');
+
+    var langBtns = document.querySelectorAll('[data-action="lang"]');
+    for (var i = 0; i < langBtns.length; i++){
+      var lb = langBtns[i];
+      if (lb.getAttribute('data-lang') === lang) lb.classList.add('active');
+      else lb.classList.remove('active');
+    }
+    var tabBtns = document.querySelectorAll('[data-action="tab"]');
+    for (var j = 0; j < tabBtns.length; j++){
+      var tb = tabBtns[j];
+      if (tb.getAttribute('data-tab') === state.tab) tb.classList.add('active');
+      else tb.classList.remove('active');
+    }
+    renderCountryBar();
+
+    var views = { learn: el('view-learn'), quiz: el('view-quiz'), list: el('view-list') };
+    for (var name in views){
+      if (!views[name]) continue;
+      if (name === state.tab) views[name].classList.remove('hidden');
+      else views[name].classList.add('hidden');
+    }
+    if (state.tab === 'learn') renderLearn();
+    else if (state.tab === 'quiz') renderQuiz();
+    else if (state.tab === 'list') renderList();
+    updateAudioButtons();
+  }
+
+  document.addEventListener('click', function(ev){
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    var node = target.closest('[data-action]');
+    if (!node) return;
+    var action = node.getAttribute('data-action');
+    if (action === 'lang') setLang(node.getAttribute('data-lang'));
+    else if (action === 'country') setCountry(node.getAttribute('data-code'));
+    else if (action === 'tab') setTab(node.getAttribute('data-tab'));
+    else if (action === 'learn-cat') setLearnCat(node.getAttribute('data-cat'));
+    else if (action === 'prev') learnPrev();
+    else if (action === 'next') learnNext();
+    else if (action === 'shuffle') shuffleLearn();
+    else if (action === 'memorize') toggleMemorized();
+    else if (action === 'play') playAudio(node.getAttribute('data-audio-id'));
+    else if (action === 'quiz-type') setQuizType(node.getAttribute('data-qtype'));
+    else if (action === 'answer') answerQuiz(parseInt(node.getAttribute('data-index'), 10));
+    else if (action === 'quiz-next') nextQuestion();
+    else if (action === 'reset-stats') resetStats();
+    else if (action === 'list-sub') setListSub(node.getAttribute('data-sub'));
+    else if (action === 'list-word') jumpToWord(node.getAttribute('data-id'));
+    else if (action === 'list-menu') playAudio(node.getAttribute('data-id'));
+    else if (action === 'install') handleInstall();
+    else if (action === 'install-close') closeInstall();
+  });
+
+  document.addEventListener('input', function(ev){
+    if (ev.target && ev.target.id === 'listSearch') setListQuery(ev.target.value);
+  });
+
+  window.handleBack = function(){
+    if (state.tab !== 'learn') {
+      setTab('learn');
+      return true;
+    }
+    stopAudio();
+    return false;
+  };
+
+  /* register the offline service worker on https / localhost (PWA) only */
+  try {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
+        typeof location !== 'undefined' && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  } catch(e){}
+
+  /* public hooks (used by automated tests / debugging) */
+  window.__amh = {
+    state: state,
+    pack: pack,
+    COUNTRY_PACK: COUNTRY_PACK,
+    CODES: CODES,
+    t: t,
+    I18N: I18N,
+    setLang: setLang,
+    setCountry: setCountry,
+    setTab: setTab,
+    setLearnCat: setLearnCat,
+    learnNext: learnNext,
+    learnPrev: learnPrev,
+    shuffleLearn: shuffleLearn,
+    toggleMemorized: toggleMemorized,
+    setQuizType: setQuizType,
+    newQuestion: newQuestion,
+    answerQuiz: answerQuiz,
+    nextQuestion: nextQuestion,
+    resetStats: resetStats,
+    setListSub: setListSub,
+    setListQuery: setListQuery,
+    jumpToWord: jumpToWord,
+    playAudio: playAudio,
+    handleInstall: handleInstall,
+    closeInstall: closeInstall,
+    render: render
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>
