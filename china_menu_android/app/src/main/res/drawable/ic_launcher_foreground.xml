@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- bowl -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M31,60 L77,60 C76,72 66,81 54,82 C42,81 32,72 31,60 Z" />
+    <!-- rim -->
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M27,55 L81,55 L81,61 L27,61 Z" />
+    <!-- steam -->
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M43,49 C39,44 47,40 43,34" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M54,50 C50,44 58,39 54,31" />
+    <path
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="4"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M65,49 C61,44 69,40 65,34" />
+    <!-- chopsticks -->
+    <path
+        android:strokeColor="#FFE0C2"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M64,26 L86,54" />
+    <path
+        android:strokeColor="#FFE0C2"
+        android:strokeWidth="3.6"
+        android:strokeLineCap="round"
+        android:fillColor="#00000000"
+        android:pathData="M72,24 L89,48" />
+</vector>
