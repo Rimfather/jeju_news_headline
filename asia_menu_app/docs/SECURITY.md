@@ -1,6 +1,6 @@
 # 아시아 메뉴 학습 — 보안 적용 내역 · 구글플레이 출시 체크리스트
 
-앱 패키지: `com.rimfather.asiamenu` · 앱 이름: **아시아 메뉴 학습** · versionCode `1`, versionName `"1.0.0"`
+앱 패키지: `com.rimfather.asiamenu` · 앱 이름: **아시아 메뉴 학습** · versionCode `2`, versionName `"1.1.0"`
 대상: Android (minSdk 24 / compileSdk 34 / targetSdk 34) + iPhone PWA
 
 ---
@@ -57,7 +57,7 @@
 
 ## 2. 구글플레이 출시 체크리스트
 
-- [x] `versionCode 1` / `versionName "1.0.0"` / `applicationId com.rimfather.asiamenu`
+- [x] `versionCode 2` / `versionName "1.1.0"` / `applicationId com.rimfather.asiamenu`
 - [x] `targetSdk 34` (Play 정책 최신 대상 API 충족)
 - [x] `INTERNET` 권한 없음 → Play Console **데이터 보안(Data safety)** 설문에서 「수집하는 데이터 없음」으로 응답 가능
 - [x] 개인정보처리방침 초안 준비: `asia_menu_app/docs/PRIVACY_POLICY.md` (호스팅 후 Play Console 개인정보처리방침 URL 로 등록)
@@ -137,7 +137,8 @@ Play Console 에는 이 AAB 를 업로드합니다. (디버그 APK 는 테스트
 
 `asia_menu_app/verify.py`·`test_js.py` 로 자동 검증:
 - 4개 언어 I18N 키 100% 일치, 빈 값 0
-- 6개국 291개 항목 ↔ `.mp4` 292개(CN 재사용 100 포함) 1:1 매칭, 누락 0 · 여분 0
+- 7개국 339개 항목 + 대표 메뉴 예시 전용 음성 120개 ↔ `.mp4` 459개(CN 재사용 100 포함) 1:1 매칭, 누락 0 · 여분 0
+- 7개국 348개 대표 메뉴 예시 전부에 🔊 음성 연결(`examples_without_audio == 0`)
 - 전 파일 AAC · mono · 24kHz · faststart · duration > 0.25s · 48kbps
-- quickjs 기능 테스트: 국가 6개 전환, 언어 4개 전환, 학습 카드/암기, 메뉴·단어·섞어서 퀴즈, 4개 언어+원어+발음 검색, `AndroidAudio.play(id)` 정규식 검증 및 Path Traversal 차단
+- quickjs 기능 테스트: 국가 7개 전환, 언어 4개 전환, 학습 카드/암기, 메뉴·단어·섞어서 퀴즈, 4개 언어+원어+발음 검색, `AndroidAudio.play(id)` 정규식 검증 및 Path Traversal 차단
 - 보안 정적 검사: INTERNET 권한 0, TextToSpeech 0, 외부 http(s) URL 0, `allowBackup="false"`, `usesCleartextTraffic="false"`, `setAllowFileAccessFromFileURLs(false)` 확인
