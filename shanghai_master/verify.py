@@ -41,7 +41,7 @@ for p in (os.path.join(ASSETS, "index.html"), os.path.join(PAGES, "index.html"))
 m = re.search(r'<script id="app-data" type="application/json">(.*?)</script>', html_web, re.S)
 check(bool(m), "app-data JSON not found")
 data = json.loads(m.group(1))
-check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.1.0" and data["meta"]["versionCode"] == 2, "meta wrong")
+check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.2.0" and data["meta"]["versionCode"] == 3, "meta wrong")
 
 # ---------- places ----------
 places = data["places"]
@@ -104,7 +104,7 @@ for bad in ("일정", "환율", "장바구니", "주문 메모", "즐겨찾기")
 # ---------- phrases ----------
 phrases = data["phrases"]
 phrase_cats = data["phraseCats"]
-check(len(phrases) == 45, "phrases != 45: %d" % len(phrases))
+check(len(phrases) == 90, "phrases != 90: %d" % len(phrases))
 ref_audio = set()
 ph_ids = set()
 for ph in phrases:
@@ -119,7 +119,7 @@ for ph in phrases:
 pcat_ids = [c["id"] for c in phrase_cats]
 check(pcat_ids == ["rest", "shop", "hotel", "didi", "metro", "emg", "custom"],
       "phrase categories/order wrong: %s" % pcat_ids)
-for cid, want in (("rest", 10), ("shop", 7), ("hotel", 8), ("didi", 8), ("metro", 7), ("emg", 5)):
+for cid, want in (("rest", 20), ("shop", 15), ("hotel", 15), ("didi", 15), ("metro", 15), ("emg", 10)):
     check(sum(1 for p in phrases if p["cat"] == cid) == want, "phrase category %s count != %d" % (cid, want))
 pcat_ko = {c["id"]: c["label"]["ko"] for c in phrase_cats}
 check(pcat_ko.get("didi") == "디디택시" and pcat_ko.get("metro") == "지하철" and pcat_ko.get("custom") == "내 문장",
@@ -170,12 +170,25 @@ for d in ref_dirs:
           (d, sorted(ref_audio - ids)[:5], sorted(ids - ref_audio)[:5]))
     ids_ref.add(len(files))
 print("referenced audio ids: %d | files per dir: %s" % (len(ref_audio), sorted(ids_ref)))
-check(len(ref_audio) == 196, "expected 196 referenced audio ids, got %d" % len(ref_audio))
-check(len(audio_files(AUDIO_AND)) == 196, "expected 196 audio files, got %d" % len(audio_files(AUDIO_AND)))
-# phrase audio must be the freshly generated AAC mp4 (45); CN audio reused from asia pack (151)
+check(len(ref_audio) == 241, "expected 241 referenced audio ids, got %d" % len(ref_audio))
+check(len(audio_files(AUDIO_AND)) == 241, "expected 241 audio files, got %d" % len(audio_files(AUDIO_AND)))
+OLD_PHRASE_IDS = ["ph_rest_two", "ph_rest_menu", "ph_rest_spicy", "ph_rest_mild", "ph_rest_cilantro",
+                  "ph_pay_bill", "ph_pay_card", "ph_pay_alipay", "ph_pay_wechat", "ph_pay_receipt",
+                  "ph_shop_price", "ph_shop_cheaper", "ph_shop_tryon", "ph_shop_size", "ph_shop_return",
+                  "ph_shop_color", "ph_shop_taxfree",
+                  "ph_hotel_checkin", "ph_hotel_booking", "ph_hotel_luggage", "ph_hotel_hotwater",
+                  "ph_hotel_wifi", "ph_hotel_breakfast", "ph_hotel_latecheckout", "ph_hotel_checkout",
+                  "ph_trans_addr", "ph_trans_nanjing", "ph_trans_airport", "ph_hotel_taxi", "ph_didi_here",
+                  "ph_didi_wait", "ph_didi_plate", "ph_trans_stop",
+                  "ph_metro_station", "ph_trans_ticket", "ph_metro_recharge", "ph_metro_line",
+                  "ph_metro_exchange", "ph_metro_exit", "ph_metro_last",
+                  "ph_emg_help", "ph_emg_sick", "ph_emg_ambulance", "ph_emg_hospital", "ph_emg_passport"]
+check(set(OLD_PHRASE_IDS) <= ph_ids, "old v1.1.0 phrase ids missing: %s" % sorted(set(OLD_PHRASE_IDS) - ph_ids)[:5])
+check(len(OLD_PHRASE_IDS) == 45, "old phrase id list wrong")
+# phrase audio must be the freshly generated AAC mp4 (90); CN audio reused from asia pack (151)
 ph_ids_audio = {f[:-4] for f in audio_files(os.path.join(WEB, "audio")) if f.startswith("ph_")}
 check(ph_ids_audio == ph_ids, "phrase audio files mismatch")
-check(len(ph_ids_audio) == 45, "phrase audio files != 45: %d" % len(ph_ids_audio))
+check(len(ph_ids_audio) == 90, "phrase audio files != 90: %d" % len(ph_ids_audio))
 
 bad = []
 dur_min, dur_max = 99, 0
@@ -220,20 +233,24 @@ for out_dir in (WEB, PAGES):
     check("./index.html" in sw and "./audio/ph_rest_two.mp4" in sw and "./audio/m_kungpao.mp4" in sw
           and "./audio/q_chao.mp4" in sw and "./audio/ex_cn_q_ban_2.mp4" in sw,
           "sw.js precache list incomplete: " + out_dir)
-    check("shanghai-master-v1.1.0-" in sw, "sw.js cache name wrong: " + out_dir)
-    check(sw.count("./audio/") == 196, "sw.js audio precache count != 196: " + out_dir)
+    check("shanghai-master-v1.2.0-" in sw, "sw.js cache name wrong: " + out_dir)
+    check(sw.count("./audio/") == 241, "sw.js audio precache count != 241: " + out_dir)
 for tag in ("apple-mobile-web-app-capable", "apple-touch-icon", "theme-color", "manifest"):
     check(tag in html_web, "PWA meta missing: " + tag)
 for title in ("상하이마스터", "Shanghai Master", "上海マスター", "上海大师"):
     check(title in html_web, "4-language title missing in index.html: " + title)
-check("tab: { places: '장소', menu: '메뉴학습', phrases: '회화', apps: '앱' }" in html_web, "ko tab label 메뉴학습 missing")
-check("tab: { places: 'Places', menu: 'Learn Menu', phrases: 'Phrases', apps: 'Apps' }" in html_web, "en tab label missing")
-check("tab: { places: 'スポット', menu: 'メニュー学習', phrases: '会話', apps: 'アプリ' }" in html_web, "ja tab label missing")
-check("tab: { places: '地点', menu: '菜单学习', phrases: '会话', apps: '应用' }" in html_web, "zh tab label missing")
+check("tab: { places: '장소', menu: '메뉴학습', phrases: '질문하기', apps: '앱' }" in html_web, "ko tab label 질문하기 missing")
+check("tab: { places: 'Places', menu: 'Learn Menu', phrases: 'Ask', apps: 'Apps' }" in html_web, "en tab label Ask missing")
+check("tab: { places: 'スポット', menu: 'メニュー学習', phrases: '質問する', apps: 'アプリ' }" in html_web, "ja tab label 質問する missing")
+check("tab: { places: '地点', menu: '菜单学习', phrases: '提问', apps: '应用' }" in html_web, "zh tab label 提问 missing")
+check("회화" not in html_web, "old label 회화 still in index.html")
+check("phrasesTitle" in html_web and "view-title" in html_web, "질문하기 screen title missing")
 for old_term in ("대중점평", "대중점덕", "따종디엔핑"):
     check(old_term not in html_web, "old dianping label remains: " + old_term)
 check("dianping: '디엔핑'" in html_web, "디엔핑 label missing")
-check('dianping://' in html_web, "dianping deep link must stay")
+check("dianping://" in html_web, "dianping deep link must stay")
+check("dianping://home" in html_web, "dianping quick-launch URL dianping://home missing")
+check("dianping://searchshoplist?keyword=" in html_web, "dianping search deep link missing")
 check("data-phrase-section" in html_web and "phraseSectionTitle" in html_web, "phrase section grouping missing")
 for stale in ("유럽", "Europe Menu", "asia-menu", "amh_", "emh_", "europe_menu", "AsiaMenu", "유럽메뉴"):
     check(stale not in html_web, "stale leftover in index.html: " + stale)
@@ -247,10 +264,15 @@ check("android.permission.INTERNET" not in mf, "INTERNET permission present!")
 perms = re.findall(r'<uses-permission\s+android:name="([^"]+)"', mf)
 check(sorted(perms) == ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"],
       "declared permissions should be only FINE+COARSE location: %s" % perms)
-for pkg in ("com.autonavi.minimap", "com.sdu.didi.psnger", "com.eg.android.AlipayGphone",
-            "com.tencent.mm", "com.dianping.v1"):
+for pkg in ("com.autonavi.minimap", "com.sdu.didi.psnger", "com.didiglobal.passenger",
+            "com.eg.android.AlipayGphone", "hk.alipay.wallet", "com.tencent.mm", "com.dianping.v1"):
     check('<package android:name="%s" />' % pkg in mf, "queries missing package " + pkg)
-check(mf.count("<package ") == 5, "queries package count should be 5")
+check(mf.count("<package ") == 7, "queries package count should be 7")
+for sc in ("dianping", "alipays", "alipay", "weixin", "diditaxi", "androidamap", "amapuri", "iosamap"):
+    check('<data android:scheme="%s" />' % sc in mf, "queries intent scheme missing: " + sc)
+check(mf.count("<intent>") == 8, "queries intent count should be 8")
+check(mf.count('android.intent.action.VIEW') >= 8 and mf.count('android.intent.category.BROWSABLE') >= 8,
+      "queries intent action/category missing")
 check('android:allowBackup="false"' in mf, "allowBackup not false")
 check('android:fullBackupContent="false"' in mf, "fullBackupContent not false")
 check('android:usesCleartextTraffic="false"' in mf, "usesCleartextTraffic not false")
@@ -285,6 +307,16 @@ check(re.search(r"https?://", java) is None, "external URL literal in MainActivi
 for scheme in ("androidamap", "amapuri", "iosamap", "diditaxi", "alipays", "alipay", "weixin", "dianping"):
     check('"%s"' % scheme in java, "scheme whitelist missing in java: " + scheme)
 check("openDeepLink" in java and "copyText" in java and "getLocation" in java, "AppBridge methods missing")
+check("ActivityNotFoundException" in java, "ActivityNotFoundException handling missing in java")
+check("getLaunchIntentForPackage" in java, "getLaunchIntentForPackage package fallback missing in java")
+check("tryOpenPackage" in java and "tryOpenUri" in java and "fallbackUris" in java,
+      "deep-link multi-fallback helpers missing in java")
+check("resolveActivity" not in java, "java should try startActivity directly, not rely on resolveActivity")
+for pkg in ("com.dianping.v1", "com.autonavi.minimap", "com.sdu.didi.psnger", "com.didiglobal.passenger",
+            "com.eg.android.AlipayGphone", "hk.alipay.wallet", "com.tencent.mm"):
+    check('"%s"' % pkg in java, "java package candidate missing: " + pkg)
+check('"dianping://home"' in java and "searchshoplist" not in java, "java dianping fallback URI check wrong")
+check("dianping://" in html_web and "searchshoplist?keyword=" in html_web, "dianping search must be built in JS")
 check("requestPermissions" in java and "ACCESS_FINE_LOCATION" in java and "ACCESS_COARSE_LOCATION" in java,
       "runtime location permission flow missing in java")
 check("addJavascriptInterface(new AudioBridge(), \"AndroidAudio\")" in java, "AndroidAudio bridge missing")
@@ -316,7 +348,7 @@ check("minifyEnabled true" in bg, "release minifyEnabled true missing")
 check("shrinkResources true" in bg, "release shrinkResources true missing")
 check("proguard-rules.pro" in bg, "proguardFiles missing")
 check('applicationId "com.rimfather.shanghaimaster"' in bg and "namespace 'com.rimfather.shanghaimaster'" in bg, "applicationId/namespace wrong")
-check("versionCode 2" in bg and 'versionName "1.1.0"' in bg, "version wrong")
+check("versionCode 3" in bg and 'versionName "1.2.0"' in bg, "version wrong")
 check("minSdk 24" in bg and "compileSdk 34" in bg and "targetSdk 34" in bg, "sdk versions wrong")
 pg = open(os.path.join(ANDROID, "app", "proguard-rules.pro"), encoding="utf-8").read()
 check("JavascriptInterface" in pg and "AudioBridge" in pg and "AppBridge" in pg, "proguard bridge keep rules missing")

@@ -8,13 +8,57 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- 외부 앱(고덕지도·디디·알리페이·위챗·디엔핑) 딥링크용 패키지 가시성 선언 -->
+    <!-- 외부 앱(고덕지도·디디·알리페이·위챗·디엔핑) 딥링크용 패키지·스킴 가시성 선언 -->
     <queries>
         <package android:name="com.autonavi.minimap" />
         <package android:name="com.sdu.didi.psnger" />
+        <package android:name="com.didiglobal.passenger" />
         <package android:name="com.eg.android.AlipayGphone" />
+        <package android:name="hk.alipay.wallet" />
         <package android:name="com.tencent.mm" />
         <package android:name="com.dianping.v1" />
+
+        <!-- Android 11+ 패키지 가시성: 외부 앱 스킴 인텐트 조회·호출을 허용 스킴으로만 제한 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="dianping" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="alipays" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="alipay" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="weixin" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="diditaxi" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="androidamap" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="amapuri" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="iosamap" />
+        </intent>
     </queries>
 
     <application

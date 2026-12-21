@@ -8,13 +8,14 @@ success/denied flows, Amap pin/route deep links (Android / iOS / web
 fallback), DiDi/Dianping/WeChat copy + deep link, scheme whitelist,
 quick-launch apps, mp4 audio bridge + path traversal rejection, CN menu
 learning (54 hanzi / 45 menus) flashcards + quiz + search, phrase cards +
-fullscreen big-text card + category sections (45 phrases / 7 cats) + custom add/delete with localStorage,
+fullscreen big-text card + category sections (90 phrases / 7 cats) + custom add/delete with localStorage,
 back handling, i18n parity.
 """
 import json
 import os
 import re
 import sys
+import urllib.parse
 
 import quickjs
 
@@ -237,7 +238,7 @@ def main():
     check(q("document.getElementById('appTitle').textContent") == "상하이마스터", "initial title wrong")
     check(q("document.getElementById('tabPlaces').textContent") == "장소", "tab places wrong")
     check(q("document.getElementById('tabMenu').textContent") == "메뉴학습", "tab menu wrong")
-    check(q("document.getElementById('tabPhrases').textContent") == "회화", "tab phrases wrong")
+    check(q("document.getElementById('tabPhrases').textContent") == "질문하기", "tab phrases wrong")
     check(q("document.getElementById('tabApps').textContent") == "앱", "tab apps wrong")
     ph = q("document.getElementById('view-places').innerHTML")
     check(ph.count('class="place"') == len(PLACES) == 116, "initial place cards != 116")
@@ -390,7 +391,8 @@ def main():
     q("__dispatchClick({'data-action':'dianping','data-id':%s})" % json.dumps(p0["id"]))
     calls = qj("__bridgeCalls")
     check(["copyText", p0["name"]["zh"]] in calls, "dianping copy name wrong")
-    check(["openDeepLink", "dianping://"] in calls, "dianping:// not opened")
+    _dp_url = "dianping://searchshoplist?keyword=" + urllib.parse.quote(p0["name"]["zh"], safe="-_.!~*'()")
+    check(["openDeepLink", _dp_url] in calls, "dianping search deep link not opened: %s" % calls)
     q("__bridgeCalls.length = 0")
     q("__dispatchClick({'data-action':'wechat','data-id':%s})" % json.dumps(p0["id"]))
     calls = qj("__bridgeCalls")
@@ -412,7 +414,7 @@ def main():
     q("__dispatchClick({'data-action':'quick','data-app':'didi'})")
     check(["openDeepLink", "diditaxi://"] in qj("__bridgeCalls"), "didi quick wrong")
     q("__dispatchClick({'data-action':'quick','data-app':'dianping'})")
-    check(["openDeepLink", "dianping://"] in qj("__bridgeCalls"), "dianping quick wrong")
+    check(["openDeepLink", "dianping://home"] in qj("__bridgeCalls"), "dianping quick wrong")
     q("__dispatchClick({'data-action':'quick','data-app':'wechat'})")
     check(["openDeepLink", "weixin://"] in qj("__bridgeCalls"), "wechat quick wrong")
     check(q("__shm.quickUrl('amap','ios')") == "iosamap://rootmap", "ios amap rootmap wrong")
@@ -426,7 +428,8 @@ def main():
         q("__shm.openDeepLink(%s)" % json.dumps(bad))
         check(qj("__bridgeCalls") == [], "bridge called for disallowed url: " + bad)
     for good in ("androidamap://rootmap", "amapuri://route/plan/?dlat=1", "iosamap://rootmap", "diditaxi://",
-                 "alipays://", "alipay://", "weixin://", "dianping://"):
+                 "alipays://", "alipay://", "weixin://", "dianping://", "dianping://home",
+                 "dianping://searchshoplist?keyword=" + urllib.parse.quote("南翔馒头店", safe="-_.!~*'()")):
         check(q("__shm.isAllowedDeepLink(%s)" % json.dumps(good)) is True, "good scheme rejected: " + good)
 
     # audio bridge + traversal rejection
@@ -473,7 +476,9 @@ def main():
     # clipboard fallback via navigator.clipboard
     q("__dispatchClick({'data-action':'dianping','data-id':%s})" % json.dumps(p0["id"]))
     check(q("__clipboardText") == p0["name"]["zh"], "navigator.clipboard copy wrong")
-    check(q("location.href") == "dianping://", "dianping browser deep link wrong")
+    check(q("location.href") == "dianping://searchshoplist?keyword=" + urllib.parse.quote(p0["name"]["zh"], safe="-_.!~*'()"),
+          "dianping browser deep link wrong: " + q("location.href"))
+    check(q("__shm.quickUrl('dianping','ios')") == "dianping://home", "ios dianping quick url wrong")
     q("__dispatchClick({'data-action':'didi','data-id':%s})" % json.dumps(p0["id"]))
     check(p0["name"]["zh"] in q("__clipboardText") and p0["addr"] in q("__clipboardText"), "didi clipboard wrong")
     check(q("location.href") == "diditaxi://", "diditaxi browser deep link wrong")
@@ -482,10 +487,15 @@ def main():
     ctx = make_ctx(with_bridge=True, with_audio=True)
     q = lambda js: ctx.eval(js)
     qj = lambda js: json.loads(ctx.eval("JSON.stringify(" + js + ")"))
-    for lang, title, tab in (("en", "Shanghai Master", "Places"), ("ja", "上海マスター", "スポット"), ("zh", "上海大师", "地点"), ("ko", "상하이마스터", "장소")):
+    for lang, title, tab, ptab in (("en", "Shanghai Master", "Places", "Ask"), ("ja", "上海マスター", "スポット", "質問する"),
+                                   ("zh", "上海大师", "地点", "提问"), ("ko", "상하이마스터", "장소", "질문하기")):
         q("__dispatchClick({'data-action':'lang','data-lang':%s})" % json.dumps(lang))
         check(q("document.getElementById('appTitle').textContent") == title, "title wrong for " + lang)
         check(q("document.getElementById('tabPlaces').textContent") == tab, "tab wrong for " + lang)
+        check(q("document.getElementById('tabPhrases').textContent") == ptab, "phrases tab wrong for " + lang)
+        q("__dispatchClick({'data-action':'tab','data-tab':'phrases'})")
+        check(('id="phrasesTitle">%s</h2>' % ptab) in q("document.getElementById('view-phrases').innerHTML"), "phrases title wrong for " + lang)
+        q("__dispatchClick({'data-action':'tab','data-tab':'places'})")
         check(q("document.documentElement.lang") == lang, "html lang wrong for " + lang)
         check(q("__store['shm_lang']") == lang, "lang not saved " + lang)
         ph = q("document.getElementById('view-places').innerHTML")
@@ -608,7 +618,9 @@ def main():
     q("__dispatchClick({'data-action':'tab','data-tab':'phrases'})")
     check(qj("__shm.state.tab") == "phrases", "phrases tab not set")
     phh = q("document.getElementById('view-phrases').innerHTML")
-    check(phh.count('class="pcard"') == 45, "phrase cards != 45")
+    check(phh.count('class="pcard"') == 90, "phrase cards != 90")
+    check('id="phrasesTitle"' in phh and 'view-title' in phh, "phrases screen title missing")
+    check('<h2 class="view-title" id="phrasesTitle">질문하기</h2>' in phh, "phrases screen title text wrong")
     check(phh.count('data-action="phrase-cat"') == 7, "phrase category chips != 7 (all + 6 cats, no custom yet)")
     secs = [m for m in re.findall(r'data-phrase-section="([a-z]+)"', phh)]
     check(secs == ["rest", "shop", "hotel", "didi", "metro", "emg"], "phrase section order wrong: %s" % secs)
@@ -618,7 +630,7 @@ def main():
     p0 = PHRASES[0]
     check(p0["zh"] in phh and p0["pinyin"] in phh and p0["ko"] in phh, "first phrase text missing")
     check('data-audio-id="%s"' % p0["id"] in phh, "phrase audio button missing")
-    for cid, want in (("rest", 10), ("shop", 7), ("hotel", 8), ("didi", 8), ("metro", 7), ("emg", 5)):
+    for cid, want in (("rest", 20), ("shop", 15), ("hotel", 15), ("didi", 15), ("metro", 15), ("emg", 10)):
         q("__dispatchClick({'data-action':'phrase-cat','data-cat':%s})" % json.dumps(cid))
         ch = q("document.getElementById('view-phrases').innerHTML")
         check(ch.count('class="pcard"') == want, "phrase cat %s cards != %d" % (cid, want))
@@ -658,7 +670,7 @@ def main():
     check(len(saved) == 1 and saved[0]["zh"] == "请给我一杯热水。", "custom phrase not persisted to localStorage")
     phh = q("document.getElementById('view-phrases').innerHTML")
     check("请给我一杯热水。" in phh and "따뜻한 물 한 잔 주세요." in phh, "custom phrase not rendered")
-    check(phh.count('class="pcard"') == 46, "phrase cards after add != 46")
+    check(phh.count('class="pcard"') == 91, "phrase cards after add != 91")
     check(phh.count('data-action="phrase-cat"') == 8, "custom cat chip missing after add")
     check('data-phrase-section="custom"' in phh and 'data-psec="custom"' in phh, "custom phrase section missing after add")
     q("__dispatchClick({'data-action':'phrase-cat','data-cat':'custom'})")
@@ -676,7 +688,7 @@ def main():
     check(q("__shm.state.phrase.overlayId") is None, "overlay should close after deleting its phrase")
     check(json.loads(q("__store['shm_custom_phrases']")) == [], "deletion not persisted")
     q("__dispatchClick({'data-action':'phrase-cat','data-cat':'all'})")
-    check(q("document.getElementById('view-phrases').innerHTML").count('class="pcard"') == 45, "cards after delete != 45")
+    check(q("document.getElementById('view-phrases').innerHTML").count('class="pcard"') == 90, "cards after delete != 90")
 
     # persistence across reloads: preload custom phrases + memorized
     ctx2 = make_ctx(preload={

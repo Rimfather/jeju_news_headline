@@ -1,6 +1,6 @@
 # 상하이마스터 — 보안 적용 내역 · 검증 요약
 
-앱 패키지: `com.rimfather.shanghaimaster` · 앱 이름: **상하이마스터** · versionCode `2`, versionName `"1.1.0"`
+앱 패키지: `com.rimfather.shanghaimaster` · 앱 이름: **상하이마스터** · versionCode `3`, versionName `"1.2.0"`
 대상: Android (minSdk 24 / compileSdk 34 / targetSdk 34) + iPhone PWA
 
 ---
@@ -12,7 +12,7 @@
 |---|---|---|
 | `android.permission.INTERNET` | **없음** | 완전 오프라인 — 네트워크 전송·트래킹 원천 차단 |
 | `ACCESS_FINE_LOCATION` · `ACCESS_COARSE_LOCATION` | **이 둘만 선언** | '가까운 순 정렬' 용도. 좌표는 기기 밖으로 나가지 않음 |
-| `<queries>` | `com.autonavi.minimap`, `com.sdu.didi.psnger`, `com.eg.android.AlipayGphone`, `com.tencent.mm`, `com.dianping.v1` | 허용된 5개 외부 앱 딥링크용 패키지 가시성 |
+| `<queries>` | 패키지 7개: `com.autonavi.minimap`, `com.sdu.didi.psnger`, `com.didiglobal.passenger`, `com.eg.android.AlipayGphone`, `hk.alipay.wallet`, `com.tencent.mm`, `com.dianping.v1` / 스킴 인텐트 8개: `dianping`, `alipays`, `alipay`, `weixin`, `diditaxi`, `androidamap`, `amapuri`, `iosamap` | 허용된 외부 앱 딥링크·패키지 실행용 패키지·스킴 가시성 (Android 11+) |
 | `android:allowBackup` / `fullBackupContent` | `false` / `false` | 백업을 통한 데이터 추출 차단 |
 | `android:dataExtractionRules` | `@xml/data_extraction_rules` | Android 12+ 클라우드 백업·기기 이전 차단 |
 | `android:usesCleartextTraffic` / `networkSecurityConfig` | `false` / `cleartextTrafficPermitted="false"` | 평문 HTTP 이중 차단 |
@@ -26,6 +26,7 @@
 - **JS 브리지 1 `AndroidAudio`**: `play`, `playQueue`, `stop`, `isPlaying` — 오디오 id 는 `^[a-z0-9_]{1,64}$` 정규식 통과 시에만 `audio/<id>.mp4` 로드(Path Traversal 차단).
 - **JS 브리지 2 `AndroidBridge`**: `openDeepLink`, `copyText`, `getLocation`
   - 딥링크 스킴 화이트리스트: `androidamap`, `amapuri`, `iosamap`, `diditaxi`, `alipays`, `alipay`, `weixin`, `dianping` — 그 밖의 스킴·`..` 포함 URL은 거부하고 `window.onDeepLinkResult(scheme, false)` 로 알림.
+  - **다중 폴백 실행**: ① 전달 URI `ACTION_VIEW` 직접 `startActivity`(사전 조회 없이, `ActivityNotFoundException`/`SecurityException` catch) → ② 스킴별 2차 URI(디엔핑 `dianping://home`, 알리페이 `alipay://`) → ③ `getLaunchIntentForPackage` 패키지 직접 실행(디엔핑 `com.dianping.v1`, 고덕지도 `com.autonavi.minimap`, 디디 `com.sdu.didi.psnger`·`com.didiglobal.passenger`, 알리페이 `com.eg.android.AlipayGphone`·`hk.alipay.wallet`, 위챗 `com.tencent.mm`). 모든 시도는 화이트리스트 검증을 통과한 URI 에만 적용.
   - `copyText` 는 300자 제한, 클립보드에 일반 텍스트로만 기록.
   - `getLocation` 은 위치 권한을 확인하고 없으면 런타임 권한을 요청(`requestPermissions`), 거부 시 `window.onDeviceLocation(0,0,'denied')`. 위치는 `LocationManager` 로만 읽고 JS 에 WGS84 좌표를 넘겨 JS 에서 GCJ-02 로 변환한다.
 - JS 브리지 이름: `AndroidAudio`, `AndroidBridge`
@@ -38,13 +39,13 @@
 ### 웹 / PWA (iPhone)
 - 100% 정적 파일(외부 CDN·폰트·스크립트·분석 없음). 외부 URL 은 고덕지도 웹 fallback(`https://uri.amap.com/...`)만 허용.
 - JS 에서도 딥링크 스킴 화이트리스트(`isAllowedDeepLink`)와 오디오 id 정규식(`SAFE_ID`)을 이중 검증.
-- `serviceWorker` 는 https/localhost 에서만 등록, 오프라인 캐시 우선(cache-first), 전체 오디오 196개 프리캐시.
-- `localStorage` 에는 언어·암기·퀴즈 기록·직접 추가한 회화 문장만 저장(개인식별 정보 없음).
+- `serviceWorker` 는 https/localhost 에서만 등록, 오프라인 캐시 우선(cache-first), 전체 오디오 241개 프리캐시.
+- `localStorage` 에는 언어·암기·퀴즈 기록·직접 추가한 질문 문장만 저장(개인식별 정보 없음).
 
 ---
 
 ## 2. 검증 (로컬 실행)
 
-- `shanghai_master/verify.py` — 장소 116곳(음식·카페 7종 각 15곳 + 관광지 11곳)/카테고리 8종/문장 45개(7종)/메뉴 54+45/오디오 196개 1:1·ffprobe(AAC mono 24kHz 48kbps faststart), 4개 언어 I18N 키 일치, index.html 3개 사본 동일, manifest/sw.js, manifest·권한 정적 검사, 금지 기능(일정·주문 메모·장바구니·환율 계산기·TextToSpeech·INTERNET) 미포함 검사.
-- `shanghai_master/test_js.py` — quickjs 기능 테스트: 4개 언어 전환, 장소 카테고리 필터, WGS84→GCJ-02 변환(서울·상하이·디즈니), 하버사인 거리·정렬, GPS 콜백→자동 정렬, 권한 거부 시 수동 모드 유지, 고덕지도 핀/길찾기 URL(Android/iOS/웹 fallback), 디디 텍스트 복사, 딥링크 화이트리스트·Path Traversal 거부, 메뉴 학습·퀴즈·목록·검색, 회화 카드·큰 글씨 오버레이·직접 문장 추가/삭제·localStorage 영구 저장, 빠른 실행.
+- `shanghai_master/verify.py` — 장소 116곳(음식·카페 7종 각 15곳 + 관광지 11곳)/카테고리 8종/문장 90개(식당 20·쇼핑 15·호텔 15·디디 15·지하철 15·응급 10 + 내 문장)/메뉴 54+45/오디오 241개 1:1·ffprobe(AAC mono 24kHz 48kbps faststart), 4개 언어 I18N 키 일치, index.html 3개 사본 동일, manifest/sw.js, manifest·권한 정적 검사, 금지 기능(일정·주문 메모·장바구니·환율 계산기·TextToSpeech·INTERNET) 미포함 검사.
+- `shanghai_master/test_js.py` — quickjs 기능 테스트: 4개 언어 전환, 장소 카테고리 필터, WGS84→GCJ-02 변환(서울·상하이·디즈니), 하버사인 거리·정렬, GPS 콜백→자동 정렬, 권한 거부 시 수동 모드 유지, 고덕지도 핀/길찾기 URL(Android/iOS/웹 fallback), 디디 텍스트 복사, 딥링크 화이트리스트·Path Traversal 거부, 메뉴 학습·퀴즈·목록·검색, 질문하기 카드(90문장)·화면 제목·큰 글씨 오버레이·직접 문장 추가/삭제·localStorage 영구 저장, 디엔핑 상호 검색 딥링크(`dianping://searchshoplist?keyword=`)·빠른 실행(`dianping://home`), 4개 언어 탭 라벨(질문하기/Ask/質問する/提问).
 - 실제 브라우저(Chromium/Playwright) 검증: 페이지 로드·탭 전환·콘솔 오류 0.

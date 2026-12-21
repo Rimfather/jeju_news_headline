@@ -3,6 +3,7 @@ package com.rimfather.shanghaimaster;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.ActivityNotFoundException;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Context;
@@ -55,6 +56,21 @@ public class MainActivity extends Activity {
     /** 허용된 외부 앱 딥링크 스킴 (그 밖의 스킴은 모두 거부). */
     private static final Set<String> ALLOWED_SCHEMES = new HashSet<String>(Arrays.asList(
             "androidamap", "amapuri", "iosamap", "diditaxi", "alipays", "alipay", "weixin", "dianping"));
+
+    /**
+     * 딥링크(ACTION_VIEW)가 실패했을 때 패키지 직접 실행(getLaunchIntentForPackage)으로
+     * 폴백할 후보 패키지. 실제 스토어/기기 확인 기준(2026-12):
+     *  - 디엔핑(大众点评/Dianping) 안드로이드 패키지는 com.dianping.v1 하나 (중국판·Google Play판 동일)
+     *  - 디디: 중국판 com.sdu.didi.psnger, 글로벌 DiDi Rider com.didiglobal.passenger
+     *  - 알리페이: 중국판 본앱 com.eg.android.AlipayGphone, 홍콩판 hk.alipay.wallet
+     * 모두 AndroidManifest.xml <queries>에 선언되어 있어야 Android 11+에서 조회된다.
+     */
+    private static final String[] PKG_DIANPING = new String[]{"com.dianping.v1"};
+    private static final String[] PKG_AMAP = new String[]{"com.autonavi.minimap"};
+    private static final String[] PKG_DIDI = new String[]{"com.sdu.didi.psnger", "com.didiglobal.passenger"};
+    private static final String[] PKG_ALIPAY = new String[]{"com.eg.android.AlipayGphone", "hk.alipay.wallet"};
+    private static final String[] PKG_WECHAT = new String[]{"com.tencent.mm"};
+    private static final String[] PKG_NONE = new String[0];
 
     private WebView webView;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
@@ -227,6 +243,13 @@ public class MainActivity extends Activity {
 
     /* ---------------- deep links (whitelisted schemes only) ---------------- */
 
+    /**
+     * 다중 폴백으로 외부 앱을 연다.
+     *  1) 전달된 URI 를 ACTION_VIEW 로 직접 startActivity 시도
+     *  2) 스킴별 2차 URI(디엔핑: dianping://home, 알리페이: alipay://) 시도
+     *  3) 그래도 실패하면 패키지 직접 실행(getLaunchIntentForPackage) 순차 시도
+     * 모든 시도는 화이트리스트 스킴 검증(ALLOWED_SCHEMES)을 통과한 URI 에만 적용한다.
+     */
     private void openDeepLinkInternal(String url) {
         String scheme = "";
         try {
@@ -244,14 +267,110 @@ public class MainActivity extends Activity {
                 notifyDeepLink(scheme, false);
                 return;
             }
-            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-            intent.addCategory(Intent.CATEGORY_BROWSABLE);
-            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            startActivity(intent);
-            notifyDeepLink(scheme, true);
+            boolean opened = tryOpenUri(url);
+            if (!opened) {
+                String[] fallbacks = fallbackUris(url, scheme);
+                for (int i = 0; i < fallbacks.length && !opened; i++) {
+                    if (isAllowedLink(fallbacks[i])) {
+                        opened = tryOpenUri(fallbacks[i]);
+                    }
+                }
+            }
+            if (!opened) {
+                opened = tryOpenPackage(scheme);
+            }
+            notifyDeepLink(scheme, opened);
         } catch (Exception e) {
             notifyDeepLink(scheme, false);
         }
+    }
+
+    /** 스킴 화이트리스트 + 경로 조작 문자 검증. */
+    private boolean isAllowedLink(String link) {
+        if (link == null || link.contains("..")) {
+            return false;
+        }
+        int idx = link.indexOf("://");
+        if (idx <= 0) {
+            return false;
+        }
+        String scheme = link.substring(0, idx).toLowerCase(Locale.ROOT);
+        return ALLOWED_SCHEMES.contains(scheme);
+    }
+
+    /** 원래 URI 가 실패했을 때 순서대로 시도할 2차 URI. (dianping:// 단독 호출은 호스트가 없어 매칭되지 않는다.) */
+    private String[] fallbackUris(String url, String scheme) {
+        if ("dianping".equals(scheme)) {
+            if ("dianping://home".equals(url)) {
+                return PKG_NONE;
+            }
+            return new String[]{"dianping://home"};
+        }
+        if ("alipays".equals(scheme)) {
+            return new String[]{"alipay://"};
+        }
+        return PKG_NONE;
+    }
+
+    /** 사전 조회 없이 ACTION_VIEW 를 직접 startActivity 로 시도하고, 실패(미설치·차단)면 false. */
+    private boolean tryOpenUri(String uriStr) {
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(uriStr));
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        } catch (SecurityException e) {
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private String[] packagesForScheme(String scheme) {
+        if ("dianping".equals(scheme)) {
+            return PKG_DIANPING;
+        }
+        if ("androidamap".equals(scheme) || "amapuri".equals(scheme) || "iosamap".equals(scheme)) {
+            return PKG_AMAP;
+        }
+        if ("diditaxi".equals(scheme)) {
+            return PKG_DIDI;
+        }
+        if ("alipays".equals(scheme) || "alipay".equals(scheme)) {
+            return PKG_ALIPAY;
+        }
+        if ("weixin".equals(scheme)) {
+            return PKG_WECHAT;
+        }
+        return PKG_NONE;
+    }
+
+    /** 패키지 직접 실행(getLaunchIntentForPackage) 폴백. 후보 패키지를 순서대로 시도한다. */
+    private boolean tryOpenPackage(String scheme) {
+        String[] pkgs = packagesForScheme(scheme);
+        if (pkgs == null || pkgs.length == 0) {
+            return false;
+        }
+        PackageManager pm = getPackageManager();
+        if (pm == null) {
+            return false;
+        }
+        for (int i = 0; i < pkgs.length; i++) {
+            try {
+                Intent launch = pm.getLaunchIntentForPackage(pkgs[i]);
+                if (launch == null) {
+                    continue;
+                }
+                launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                startActivity(launch);
+                return true;
+            } catch (Exception ignored) {
+            }
+        }
+        return false;
     }
 
     private void notifyDeepLink(final String scheme, final boolean ok) {
