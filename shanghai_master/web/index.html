@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#C8102E">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="상하이마스터">
+<meta name="description" content="상하이마스터 — 상하이 인기 장소·고덕지도 핀·디디 택시·중국 메뉴 학습·큰 글씨 회화 카드 (한국어·English·日本語·中文)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>상하이마스터</title>
+<style>
+:root{
+  --bg:#FFF6F4; --bg-soft:#FFE9E5; --card:#FFFFFF; --text:#2B1214; --muted:#8A5A5F;
+  --primary:#C8102E; --primary-d:#8F0B21; --primary-soft:#FBDDE1;
+  --accent:#D97706; --accent-soft:#FEF0DC;
+  --border:#F2C9CE; --chip:#FBE5E7; --chip-active:#C8102E;
+  --ok:#15803D; --ok-bg:#E6F5EA; --bad:#B91C1C; --bad-bg:#FDE8E8;
+  --gold:#D99A00;
+  --shadow:0 4px 16px rgba(200,16,46,.10);
+  --tab-h:64px; --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#170D0F; --bg-soft:#26161A; --card:#24171A; --text:#FBEAEC; --muted:#C79AA0;
+    --primary:#FB7185; --primary-d:#FDA4AF; --primary-soft:#3A1B22;
+    --accent:#FBBF24; --accent-soft:#3A2A0E;
+    --border:#43262C; --chip:#321D22; --chip-active:#FB7185;
+    --ok:#4ADE80; --ok-bg:#143022; --bad:#F87171; --bad-bg:#3A1717;
+    --gold:#F2B84B;
+    --shadow:0 4px 16px rgba(0,0,0,.4);
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text);}
+body{min-height:100vh;font-size:16px;line-height:1.45;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%;}
+button,input,select{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.hz{font-family:"Noto Sans","Segoe UI",Roboto,"Noto Sans CJK SC","Noto Sans SC","Noto Sans CJK JP","Noto Sans JP","Noto Sans KR",sans-serif;}
+.hidden{display:none !important}
+
+/* ---------- top bar ---------- */
+.headwrap{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb, var(--bg) 90%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + var(--safe-t)) 12px 8px;}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+.brand-mark{font-size:20px;line-height:1}
+.app-title{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--border);flex:none}
+.lang-switch button{border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;border-radius:999px;line-height:1}
+.lang-switch button.active{background:var(--primary);color:#fff}
+
+/* ---------- layout ---------- */
+.main{max-width:560px;margin:0 auto;padding:12px 12px calc(var(--tab-h) + 24px + var(--safe-b));}
+.view{animation:fade .18s ease}
+@keyframes fade{from{opacity:.4;transform:translateY(4px)}to{opacity:1;transform:none}}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;}
+.chip{border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;line-height:1.2}
+.chip.active{background:var(--primary);border-color:var(--primary);color:#fff}
+
+/* ---------- quick dock ---------- */
+.dock{display:flex;gap:6px;margin:0 0 10px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.dock::-webkit-scrollbar{display:none}
+.dock-btn{flex:1 0 auto;min-width:60px;display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--border);background:var(--card);border-radius:16px;padding:8px 6px;font-size:11px;font-weight:800;color:var(--text);line-height:1.15;box-shadow:0 2px 6px rgba(200,16,46,.06)}
+.dock-btn .ico{font-size:21px;line-height:1.1}
+.dock-btn:active{transform:scale(.97)}
+
+/* ---------- places ---------- */
+.place-tools{display:flex;align-items:center;gap:8px;margin:0 0 8px;flex-wrap:wrap}
+.btn-near{border:1.5px solid var(--primary);background:var(--card);color:var(--primary);font-size:13px;font-weight:800;padding:8px 13px;border-radius:999px;line-height:1.2}
+.btn-near.active{background:var(--primary);color:#fff}
+.loc-status{font-size:11.5px;font-weight:700;color:var(--muted)}
+.place{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:13px 13px 11px;margin-bottom:10px;box-shadow:var(--shadow)}
+.place-head{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-bottom:4px}
+.place-cat{font-size:11.5px;font-weight:800;color:var(--primary);background:var(--primary-soft);border-radius:999px;padding:3px 9px;line-height:1.3;white-space:nowrap}
+.place-dist{font-size:12px;font-weight:800;color:var(--accent);white-space:nowrap}
+.place-name{margin:0;font-size:17px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.place-zh{margin-top:1px;font-size:14px;font-weight:700;color:var(--primary);word-break:keep-all;overflow-wrap:anywhere}
+.place-addr{margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.place-meta{margin-top:2px;font-size:12px;font-weight:700;color:var(--text);opacity:.8}
+.place-desc{margin:6px 0 0;font-size:13.5px;font-weight:600;line-height:1.5}
+.place-tip{margin-top:7px;padding:8px 10px;border-radius:12px;background:var(--accent-soft);font-size:12.5px;font-weight:600;line-height:1.5;color:var(--text)}
+.place-tip b{display:block;font-size:11.5px;font-weight:800;color:var(--accent);margin-bottom:1px}
+.place-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.pbtn{border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:12.5px;font-weight:800;padding:8px 10px;border-radius:12px;line-height:1.15;white-space:nowrap}
+.pbtn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.pbtn:active{transform:scale(.97)}
+.empty{text-align:center;color:var(--muted);font-weight:700;font-size:14px;padding:34px 10px}
+.empty .big{display:block;font-size:34px;margin-bottom:8px}
+
+/* ---------- flashcards / quiz (menu) ---------- */
+.progress-head{display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--muted);margin:2px 4px 6px}
+.progress{height:8px;border-radius:999px;background:var(--chip);overflow:hidden;margin-bottom:12px}
+.progress-fill{height:100%;border-radius:999px;background:linear-gradient(90deg,var(--primary),var(--gold));transition:width .25s ease}
+.flashcard{background:var(--card);border:1px solid var(--border);border-radius:26px;padding:16px 14px 18px;box-shadow:var(--shadow);position:relative;overflow:hidden}
+.flashcard.memorized{border-color:var(--ok)}
+.flashcard.memorized::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,var(--ok-bg),transparent 30%);opacity:.55;pointer-events:none}
+.flashcard>*{position:relative}
+.flash-hz{font-size:clamp(72px,22vw,112px);line-height:1.12;font-weight:800;text-align:center;margin:2px 0 0;letter-spacing:.01em;word-break:keep-all;overflow-wrap:anywhere}
+.flash-hz.word{font-size:clamp(44px,13vw,72px);padding:6px 0}
+.flash-hz.long{font-size:clamp(30px,8.5vw,46px);line-height:1.2;padding:10px 0}
+.flash-hz.xlong{font-size:clamp(22px,6.5vw,34px);line-height:1.22;padding:12px 0}
+.reading{text-align:center;font-size:21px;font-weight:800;color:var(--primary);letter-spacing:.01em;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.meaning{text-align:center;font-size:24px;font-weight:800;margin-top:2px;word-break:keep-all;overflow-wrap:anywhere}
+.meaning.lang-ja{font-size:21px}
+.meaning.lang-en{font-size:22px}
+.meaning.lang-zh{font-size:23px}
+.hangul{text-align:center;color:var(--muted);font-size:12.5px;font-weight:600;margin-top:2px}
+.mem-flag{position:absolute;top:12px;right:12px;background:var(--ok-bg);color:var(--ok);font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:999px;border:1px solid var(--ok)}
+.btn-audio{display:flex;align-items:center;justify-content:center;gap:8px;margin:14px auto 0;padding:14px 20px;min-width:74%;max-width:100%;border:none;border-radius:16px;background:var(--primary);color:#fff;font-size:16.5px;font-weight:800;box-shadow:0 3px 10px rgba(200,16,46,.28);transition:transform .08s ease}
+.btn-audio:active{transform:scale(.97)}
+.btn-audio .audio-ico{font-size:19px;display:inline-block}
+.btn-audio.playing{animation:pulse .9s ease-in-out infinite;background:var(--primary-d)}
+.btn-audio.playing .audio-ico{animation:wiggle .5s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(200,16,46,.45)}50%{box-shadow:0 0 0 9px rgba(200,16,46,0)}}
+@keyframes wiggle{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+.btn-audio-sm{margin:10px auto 0;padding:11px 16px;font-size:14.5px;min-width:0}
+.ex-title{font-size:12px;font-weight:800;color:var(--muted);margin:16px 4px 6px;letter-spacing:.02em}
+.ex-list{display:flex;flex-direction:column;gap:6px}
+.ex-row{display:flex;align-items:center;gap:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:14px;padding:9px 10px 9px 12px}
+.ex-hz{font-size:15.5px;font-weight:800;white-space:normal;max-width:48%;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
+.ex-mean{flex:1;font-size:13.5px;font-weight:600;color:var(--text);min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.ex-play{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--card);font-size:16px;display:flex;align-items:center;justify-content:center;line-height:1}
+.ex-play.playing{background:var(--primary);border-color:var(--primary);animation:pulse .9s ease-in-out infinite}
+.controls{display:flex;gap:6px;margin-top:12px}
+.btn-nav{flex:1;padding:13px 4px;border-radius:14px;border:1px solid var(--border);background:var(--chip);font-size:14.5px;font-weight:800;white-space:nowrap}
+.btn-nav.btn-next{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn-mem{flex:1.25;padding:13px 4px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:14.5px;font-weight:800;white-space:nowrap;color:var(--muted)}
+.btn-mem.done{background:var(--ok-bg);border-color:var(--ok);color:var(--ok)}
+.btn-shuffle{margin-top:8px;width:100%;padding:11px;border-radius:14px;border:1px dashed var(--border);background:transparent;color:var(--muted);font-size:13.5px;font-weight:700}
+.quiz-toprow{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.quiz-toprow .chips{flex:1;margin-bottom:10px}
+.btn-reset{flex:none;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:11.5px;font-weight:700;padding:6px 10px;border-radius:999px;white-space:nowrap}
+.btn-reset.armed{border-color:var(--bad);color:var(--bad);background:var(--bad-bg)}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
+.stat{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:8px 2px 6px;text-align:center}
+.stat b{display:block;font-size:16px;font-weight:800;line-height:1.2}
+.stat span{display:block;font-size:10.5px;color:var(--muted);font-weight:700;white-space:nowrap}
+.q-card{background:var(--card);border:1px solid var(--border);border-radius:24px;padding:16px 14px 16px;box-shadow:var(--shadow);text-align:center}
+.q-prompt{font-size:13px;font-weight:800;color:var(--muted)}
+.q-hz{margin:6px auto 0;font-weight:800;line-height:1.15;word-break:keep-all;overflow-wrap:anywhere}
+.q-hz.word{font-size:clamp(64px,20vw,96px)}
+.q-hz.word.multi{font-size:clamp(34px,10vw,52px)}
+.q-hz.menu{font-size:clamp(30px,9vw,44px);letter-spacing:.01em}
+.q-hz.menu.long{font-size:clamp(20px,6.2vw,30px);line-height:1.22}
+.q-hz.word.xlong{font-size:clamp(26px,8vw,40px)}
+.q-reading{margin-top:4px;font-size:16px;font-weight:800;color:var(--primary)}
+.options{margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border-radius:15px;border:1.5px solid var(--border);background:var(--card);font-size:15.5px;font-weight:700;box-shadow:0 2px 6px rgba(200,16,46,.06);transition:transform .06s ease}
+.opt:active{transform:scale(.985)}
+.opt-key{flex:none;width:26px;height:26px;border-radius:50%;background:var(--chip);color:var(--muted);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.opt-text{flex:1;min-width:0;word-break:keep-all;overflow-wrap:anywhere}
+.opt.correct{border-color:var(--ok);background:var(--ok-bg);color:var(--ok)}
+.opt.correct .opt-key{background:var(--ok);color:#fff}
+.opt.wrong{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.opt.wrong .opt-key{background:var(--bad);color:#fff}
+.opt.dim{opacity:.5}
+.feedback{margin-top:12px;padding:13px 14px;border-radius:18px;border:1px solid var(--border);background:var(--card);box-shadow:var(--shadow)}
+.feedback.ok{border-color:var(--ok);background:var(--ok-bg)}
+.feedback.bad{border-color:var(--bad);background:var(--bad-bg)}
+.fb-title{font-size:16px;font-weight:800}
+.feedback.ok .fb-title{color:var(--ok)}
+.feedback.bad .fb-title{color:var(--bad)}
+.fb-answer{margin-top:8px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 8px}
+.fb-hz{font-size:26px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.fb-hz.single{font-size:40px}
+.fb-pinyin{font-size:15px;font-weight:800;color:var(--primary)}
+.fb-meaning{font-size:15.5px;font-weight:700;margin-top:2px}
+.fb-break-title{font-size:12px;font-weight:800;color:var(--muted);margin-top:10px}
+.fb-breakdown{margin-top:4px;font-size:14px;font-weight:600;line-height:1.75;word-break:keep-all;overflow-wrap:anywhere}
+.tk{display:inline-block;white-space:nowrap;margin-right:2px}
+.tk .tk-hz{font-weight:800}
+.tk-m{color:var(--text);opacity:.85}
+.tk-sep{color:var(--muted);margin:0 4px}
+.btn-primary{width:100%;margin-top:12px;padding:14px;border:none;border-radius:15px;background:var(--primary);color:#fff;font-size:16px;font-weight:800;box-shadow:0 3px 10px rgba(200,16,46,.25)}
+.seg{display:flex;gap:4px;padding:3px;background:var(--chip);border:1px solid var(--border);border-radius:14px;margin-bottom:10px}
+.seg-btn{flex:1;border:none;background:transparent;border-radius:11px;padding:10px 6px;font-size:14px;font-weight:800;color:var(--muted)}
+.seg-btn.active{background:var(--card);color:var(--primary);box-shadow:0 1px 4px rgba(200,16,46,.12)}
+.seg-btn .cnt{font-size:11px;font-weight:700;opacity:.7}
+.search-wrap{position:relative;margin-bottom:6px}
+.search-ico{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:15px;opacity:.7;pointer-events:none}
+.search-input{width:100%;padding:12px 14px 12px 38px;border-radius:14px;border:1.5px solid var(--border);background:var(--card);font-size:15px;font-weight:600;outline:none}
+.search-input:focus{border-color:var(--primary)}
+.list-hint{font-size:11.5px;color:var(--muted);margin:0 4px 8px}
+.item{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:10px 10px 10px 12px;margin-bottom:6px;cursor:pointer}
+.item:active{background:var(--bg-soft)}
+.item-hz{flex:none;min-width:44px;text-align:center;font-size:30px;font-weight:800;line-height:1.1}
+.item-hz.word{font-size:20px}
+.item-hz.menu{min-width:0;font-size:16px;text-align:left;white-space:normal;line-height:1.25;max-width:44%;overflow-wrap:anywhere}
+.item-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.item-title{font-size:15px;font-weight:800;word-break:keep-all;overflow-wrap:anywhere}
+.item-sub{font-size:12px;font-weight:600;color:var(--muted);word-break:keep-all;overflow-wrap:anywhere}
+.item-break{font-size:11.5px;font-weight:600;color:var(--muted);margin-top:2px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}
+.item-mem{flex:none;color:var(--ok);font-weight:800;font-size:15px}
+.mini-audio{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid var(--border);background:var(--chip);font-size:15px;display:flex;align-items:center;justify-content:center;line-height:1}
+.mini-audio.playing{background:var(--primary);border-color:var(--primary);animation:pulse .9s ease-in-out infinite}
+
+/* ---------- phrases ---------- */
+.add-toggle{width:100%;margin:0 0 10px;padding:11px;border-radius:14px;border:1.5px dashed var(--primary);background:transparent;color:var(--primary);font-size:14px;font-weight:800}
+.add-form{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px;margin-bottom:12px;box-shadow:var(--shadow)}
+.add-form input{width:100%;margin-bottom:7px;padding:11px 12px;border-radius:12px;border:1.5px solid var(--border);background:var(--bg);font-size:15px;font-weight:600;outline:none}
+.add-form input:focus{border-color:var(--primary)}
+.add-actions{display:flex;gap:6px;margin-top:2px}
+.add-actions button{flex:1;padding:11px;border-radius:12px;font-size:14px;font-weight:800;border:1px solid var(--border);background:var(--chip)}
+.add-actions .save{background:var(--primary);border-color:var(--primary);color:#fff}
+.pcard{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px 13px;margin-bottom:8px;box-shadow:var(--shadow);cursor:pointer}
+.pcard:active{background:var(--bg-soft)}
+.pcard-top{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.pcard-zh{font-size:22px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.pcard-pinyin{margin-top:1px;font-size:13px;font-weight:800;color:var(--primary)}
+.pcard-ko{margin-top:2px;font-size:14.5px;font-weight:700}
+.pcard-actions{display:flex;align-items:center;gap:6px;margin-top:8px}
+.pcard-actions .mini-audio{width:36px;height:36px}
+.pcard-open{margin-left:auto;font-size:12px;font-weight:800;color:var(--primary)}
+.pcard-tag{display:inline-block;font-size:10.5px;font-weight:800;color:var(--accent);background:var(--accent-soft);border-radius:999px;padding:2px 8px;margin-bottom:3px}
+.icon-btn{border:1px solid var(--border);background:var(--chip);border-radius:10px;font-size:13px;font-weight:800;padding:7px 10px;line-height:1.1}
+.icon-btn.danger{color:var(--bad);border-color:var(--bad);background:var(--bad-bg)}
+
+/* ---------- full-screen phrase card ---------- */
+.overlay{position:fixed;inset:0;z-index:60;background:#FFFFFF;color:#111111;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(18px + var(--safe-t)) 16px calc(18px + var(--safe-b));text-align:center}
+.overlay .ov-close{position:absolute;top:calc(10px + var(--safe-t));right:12px;width:44px;height:44px;border-radius:50%;border:1px solid #DDD;background:#F5F5F5;color:#333;font-size:20px;font-weight:800;line-height:1}
+.overlay .ov-tag{position:absolute;top:calc(16px + var(--safe-t));left:16px;font-size:12px;font-weight:800;color:#888}
+.overlay .big-zh{font-size:clamp(46px,14vw,96px);font-weight:800;line-height:1.22;color:#111;word-break:keep-all;overflow-wrap:anywhere;max-width:100%}
+.overlay .big-zh.len2{font-size:clamp(38px,11vw,78px)}
+.overlay .big-zh.len3{font-size:clamp(30px,8.5vw,60px)}
+.overlay .big-pinyin{margin-top:10px;font-size:clamp(18px,5vw,28px);font-weight:800;color:#C8102E;word-break:keep-all;overflow-wrap:anywhere}
+.overlay .big-mean{margin-top:6px;font-size:clamp(18px,5vw,26px);font-weight:700;color:#333}
+.overlay .big-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:22px}
+.overlay .big-actions button{border:none;border-radius:16px;padding:14px 20px;font-size:16px;font-weight:800;background:#C8102E;color:#fff;min-width:130px}
+.overlay .big-actions button.ghost{background:#F2F2F2;color:#222;border:1px solid #DDD}
+.overlay .big-actions button.danger{background:#FDE8E8;color:#B91C1C;border:1px solid #F0B8B8}
+.overlay .ov-nav{display:flex;gap:8px;margin-top:12px;width:100%;max-width:420px}
+.overlay .ov-nav button{flex:1;border:1px solid #DDD;background:#FFFFFF;color:#222;border-radius:14px;padding:12px 8px;font-size:15px;font-weight:800}
+.overlay .ov-note{margin-top:10px;font-size:12px;font-weight:700;color:#888}
+
+/* ---------- apps (quick launch) ---------- */
+.apps-desc{margin:0 4px 12px;font-size:13px;font-weight:600;color:var(--muted);line-height:1.55}
+.app-grid{display:flex;flex-direction:column;gap:8px}
+.app-card{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--border);border-radius:18px;padding:12px 13px;box-shadow:var(--shadow)}
+.app-ico{flex:none;width:46px;height:46px;border-radius:14px;background:var(--primary-soft);display:flex;align-items:center;justify-content:center;font-size:24px;line-height:1}
+.app-main{flex:1;min-width:0}
+.app-name{font-size:16px;font-weight:800;line-height:1.25}
+.app-desc{margin-top:2px;font-size:12.5px;font-weight:600;color:var(--muted);line-height:1.45}
+.app-open{flex:none;border:none;border-radius:12px;background:var(--primary);color:#fff;font-size:13.5px;font-weight:800;padding:10px 13px}
+.apps-note{margin-top:12px;padding:10px 12px;border-radius:14px;background:var(--bg-soft);border:1px solid var(--border);font-size:12px;font-weight:600;color:var(--text);line-height:1.5}
+
+/* ---------- toast ---------- */
+.toast{position:fixed;left:50%;bottom:calc(var(--tab-h) + 16px + var(--safe-b));transform:translateX(-50%);z-index:80;max-width:calc(100% - 24px);background:#1F1F1F;color:#fff;border-radius:14px;padding:11px 14px;font-size:13px;font-weight:700;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.3);text-align:center}
+.toast a{display:inline-block;margin-top:6px;color:#FFD166;font-weight:800;text-decoration:underline}
+
+/* ---------- install (PWA) ---------- */
+.install-box{margin-top:18px;padding:12px;border:1px dashed var(--border);border-radius:16px;background:var(--card)}
+.install-btn{width:100%;padding:11px;border-radius:12px;border:1px solid var(--border);background:var(--chip);color:var(--primary);font-size:13.5px;font-weight:800}
+.install-note{margin-top:10px;background:var(--bg-soft);border:1px solid var(--border);border-radius:12px;padding:10px 12px;font-size:12.5px;font-weight:600;line-height:1.6;color:var(--text)}
+.install-note b{display:block;font-size:13px;margin-bottom:2px}
+.install-note p{margin:4px 0 0}
+.install-close{margin-top:8px;border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700}
+
+/* ---------- tab bar ---------- */
+.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:30;height:calc(var(--tab-h) + var(--safe-b));padding-bottom:var(--safe-b);display:flex;align-items:stretch;background:var(--card);background:color-mix(in srgb, var(--card) 94%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-top:1px solid var(--border)}
+.tab{flex:1;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--muted);font-size:11.5px;font-weight:800;padding:6px 2px}
+.tab .tab-ico{font-size:21px;line-height:1.1;filter:grayscale(.4);opacity:.8}
+.tab.active{color:var(--primary)}
+.tab.active .tab-ico{filter:none;opacity:1}
+.tab-txt{white-space:nowrap}
+@media (max-width:360px){
+  .app-title{font-size:16px}
+  .lang-switch button{padding:5px 6px;font-size:11px}
+  .stat span{font-size:10px}
+}
+</style>
+</head>
+<body>
+
+<div class="headwrap">
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">🌆</span>
+      <h1 id="appTitle" class="app-title">상하이마스터</h1>
+    </div>
+    <div id="langSwitch" class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-action="lang" data-lang="ko">한국어</button>
+      <button type="button" data-action="lang" data-lang="en">EN</button>
+      <button type="button" data-action="lang" data-lang="ja">日本語</button>
+      <button type="button" data-action="lang" data-lang="zh">中文</button>
+    </div>
+  </header>
+</div>
+
+<main id="main" class="main">
+  <section id="view-places" class="view"></section>
+  <section id="view-menu" class="view hidden"></section>
+  <section id="view-phrases" class="view hidden"></section>
+  <section id="view-apps" class="view hidden"></section>
+</main>
+
+<nav id="tabbar" class="tabbar" role="tablist">
+  <button type="button" class="tab" data-action="tab" data-tab="places"><span class="tab-ico" aria-hidden="true">📍</span><span id="tabPlaces" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="menu"><span class="tab-ico" aria-hidden="true">🍜</span><span id="tabMenu" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="phrases"><span class="tab-ico" aria-hidden="true">💬</span><span id="tabPhrases" class="tab-txt"></span></button>
+  <button type="button" class="tab" data-action="tab" data-tab="apps"><span class="tab-ico" aria-hidden="true">⚡</span><span id="tabApps" class="tab-txt"></span></button>
+</nav>
+
+<div id="overlay" class="overlay hidden"></div>
+<div id="toast" class="toast hidden"></div>
+
+<script id="app-data" type="application/json">{"meta":{"app":"상하이마스터","version":"1.0.0","versionCode":1},"placeCats":[{"id":"all","icon":"🏙️","label":{"ko":"전체","en":"All","ja":"すべて","zh":"全部"}},{"id":"hotpot","icon":"🍲","label":{"ko":"훠궈","en":"Hot Pot","ja":"火鍋","zh":"火锅"}},{"id":"skewer","icon":"🍢","label":{"ko":"양꼬치","en":"Lamb Skewers","ja":"ラム串","zh":"羊肉串"}},{"id":"duck","icon":"🦆","label":{"ko":"베이징덕","en":"Peking Duck","ja":"北京ダック","zh":"北京烤鸭"}},{"id":"dimsum","icon":"🥟","label":{"ko":"딤섬","en":"Dim Sum","ja":"点心","zh":"点心"}},{"id":"braised","icon":"🍖","label":{"ko":"홍소육","en":"Braised Pork","ja":"紅焼肉","zh":"红烧肉"}},{"id":"crayfish","icon":"🦞","label":{"ko":"새우요리","en":"Crayfish","ja":"ザリガニ料理","zh":"小龙虾"}},{"id":"cafe","icon":"☕","label":{"ko":"카페","en":"Café","ja":"カフェ","zh":"咖啡"}},{"id":"sight","icon":"🏛️","label":{"ko":"관광지","en":"Sights","ja":"観光","zh":"景点"}}],"foodCats":["hotpot","skewer","duck","dimsum","braised","crayfish","cafe"],"places":[{"id":"p_zhuguangyu_joycity","cat":"hotpot","name":{"ko":"주광옥훠궈관 조이시티점","en":"Zhuguangyu Hot Pot (Jing'an Joy City)","ja":"朱光玉火鍋館 静安大悦城店","zh":"朱光玉火锅馆(静安大悦城店)"},"addr":"静安区西藏北路198号上海静安大悦城北座8楼08号","lat":31.24375,"lon":121.47168,"price":"¥135~153","hours":"11:00~22:30","desc":{"ko":"충칭식 마라 훠궈. 정안 대열성(조이시티) 북관 8층, 쇼핑·마트와 같은 건물.","en":"Chongqing-style mala hot pot, on the 8th floor of Jing'an Joy City North Block.","ja":"重慶式マーラ火鍋。静安大悦城ノース館8階。","zh":"重庆风味麻辣火锅，位于静安大悦城北座8楼。"},"tip":{"ko":"주말 저녁 18~19시가 피크. 예약 불가·현장 대기라 30~60분 기다리기 쉬워요. 오픈 직후나 20시 이후가 덜 붐벼요.","en":"Peak is 18:00–19:00 at weekends. No reservations — expect a 30–60 min wait. Go right at opening or after 20:00.","ja":"週末18〜19時がピーク。予約不可のため30〜60分待つことも。開店直後か20時以降が狙い目。","zh":"周末18–19点最挤，不可预订，需现场等30–60分钟；刚开门或20点后较空。"}},{"id":"p_zhuguangyu_rmgc","cat":"hotpot","name":{"ko":"주광옥훠궈관 인민광장점","en":"Zhuguangyu Hot Pot (People's Square)","ja":"朱光玉火鍋館 人民広場店","zh":"朱光玉火锅馆(人民广场店)"},"addr":"黄浦区福州路555-1号","lat":31.23286,"lon":121.48003,"price":"¥135~150","hours":"11:00~15:00, 16:30~02:00","desc":{"ko":"인민광장·난징동루 도보권, 심야 2시까지 하는 충칭 훠궈. 예원·와이탄에서도 가까워요.","en":"Chongqing hot pot near People's Square, open until 2 a.m.","ja":"人民広場・南京東路から徒歩圏、深夜2時まで営業の重慶火鍋。","zh":"人民广场、南京东路步行可达，营业到凌晨2点的重庆火锅。"},"tip":{"ko":"인민광장 14·15번 출구에서 도보 5분. 점심 12~13시, 저녁 18~20시 대기. 14:30이나 21시 이후가 여유로워요.","en":"5 min from People's Square exits 14–15. Busy 12–13 and 18–20; 14:30 or after 21:00 is calmer.","ja":"人民広場14・15番出口から徒歩5分。12〜13時と18〜20時が混雑、14:30や21時以降は空いています。","zh":"人民广场14、15号口步行5分钟。12–13点、18–20点需等位，14:30或21点后较空。"}},{"id":"p_zuotingyouyuan_nwdm","cat":"hotpot","name":{"ko":"좌정우원 신세계 다이마루점","en":"Zuoting Youyuan Beef Hot Pot (New World Daimaru)","ja":"左庭右院 新世界大丸店","zh":"左庭右院鲜牛肉火锅(新世界大丸百货店)"},"addr":"黄浦区南京东路228号新世界大丸百货","lat":31.23843,"lon":121.48553,"price":"¥120~160","hours":"","desc":{"ko":"맑은 국물에 신선한 소고기를 8초만 흔들어 익히는 조산식 소고기 훠궈. 난징동루 백화점 안.","en":"Chaoshan-style fresh beef hot pot in a clear broth — dip the beef for just 8 seconds.","ja":"澄んだスープに新鮮な牛肉を8秒くぐらせる潮汕式牛肉火鍋。","zh":"潮汕鲜牛肉火锅，清汤涮8秒即可，位于南京东路新世界大丸百货。"},"tip":{"ko":"주말 점심·저녁 대기가 길어 온라인 원격 줄서기(대중점평·위챗)를 권해요. 2인·4인 모두 가능.","en":"Long weekend waits — use remote queueing in Dianping or WeChat first.","ja":"週末の昼・夜は待ち時間が長め。大衆点評やWeChatのリモート順番待ちを先に。","zh":"周末午晚高峰排队久，建议先用大众点评或微信远程取号。"}},{"id":"p_haidilao_nanjingdong","cat":"hotpot","name":{"ko":"하이디라오 난징동루점","en":"Haidilao Hot Pot (East Nanjing Rd)","ja":"海底撈火鍋 南京東路店","zh":"海底捞火锅(南京东路店)"},"addr":"黄浦区南京东路830号","lat":31.23558,"lon":121.47472,"price":"¥100~130","hours":"","desc":{"ko":"24시간 영업하는 대형 훠궈 체인. 아이 동반 가족에게 친절하고 대기 중 간식·서비스가 많아요.","en":"Large 24-hour hot pot chain, very family-friendly with snacks while you wait.","ja":"24時間営業の大手火鍋チェーン。子供連れに優しく、待ち時間もサービス充実。","zh":"24小时营业的大型火锅连锁，适合带孩子，等位时有小吃和服务。"},"tip":{"ko":"난징동루 한복판이라 대기가 길어요. 대중점평·위챗으로 원격 줄서기 후 호출되면 가는 게 좋아요.","en":"Very central, so waits are long — take a remote queue number in Dianping or WeChat.","ja":"南京東路の中心で待ち時間が長い。大衆点評・WeChatでリモート順番待ちを。","zh":"位于南京东路中心地段，等位较久，可在点评或微信先远程取号。"}},{"id":"p_henjiu_guangyin","cat":"skewer","name":{"ko":"헌지우이치엔 광음광장점","en":"Henjiu Yiqian Lamb Skewers (Guangyin Plaza)","ja":"很久以前羊肉串 光音広場店","zh":"很久以前羊肉串(光音广场店)"},"addr":"浦东新区银城路167号兴业银行大厦东侧B1层","lat":31.24279,"lon":121.51327,"price":"¥90~115","hours":"16:30~01:00","desc":{"ko":"허룬베이얼 양꼬치·구운 굴·가지구이 전문점. 루자쭈이 바로 근처, 난징동루점보다 대기가 짧아요.","en":"Hulunbuir lamb skewers, grilled oysters and eggplant — near Lujiazui, shorter wait than the Nanjing Rd branch.","ja":"フルンブイル産ラム串・焼き牡蠣・焼きナス専門店。陸家嘴の近くで待ち時間は短め。","zh":"呼伦贝尔羊肉串、烤生蚝、烤茄子专门店，靠近陆家嘴，排队比南京东路店短。"},"tip":{"ko":"오후 4시 반 오픈, 19~20시가 피크. 19시 전후엔 위챗·알리페이 원격 줄서기로 확인해 두세요.","en":"Opens 16:30, peak 19:00–20:00. Check the remote queue in WeChat or Alipay around 19:00.","ja":"16:30開店、19〜20時がピーク。19時前後にWeChat・アリペイで順番待ちを確認。","zh":"16:30开门，19–20点高峰，19点左右可在微信或支付宝查看远程取号。"}},{"id":"p_henjiu_diyibaihuo","cat":"skewer","name":{"ko":"헌지우이치엔 제일백화점점","en":"Henjiu Yiqian Lamb Skewers (No.1 Department Store)","ja":"很久以前羊肉串 第一百貨店","zh":"很久以前羊肉串(南京路第一百货店)"},"addr":"黄浦区南京东路830号第一百货商业中心B馆6楼","lat":31.23488,"lon":121.47477,"price":"¥90~115","hours":"","desc":{"ko":"난징동루 제일백화점 B관 6층. 와이탄·인민광장 동선에서 찾기 쉬운 지점.","en":"On the 6th floor of the No.1 Department Store B block, East Nanjing Road.","ja":"南京東路・第一百貨B館6階。外灘・人民広場からの動線で便利。","zh":"南京东路第一百货商业中心B馆6楼，外滩、人民广场方向好找。"},"tip":{"ko":"저녁 내내 대기가 길어요. 온라인 원격 줄서기 후 백화점 구경하다 호출되면 가면 돼요.","en":"Long waits all evening — take a remote queue number, shop, and go when called.","ja":"夜は待ち時間が長い。リモート順番待ちを取り、百貨店を見てから呼ばれたら行くのがおすすめ。","zh":"晚上排队较久，建议先在线取号，逛完百货店再去。"}},{"id":"p_henjiu_yunnan","cat":"skewer","name":{"ko":"헌지우이치엔 윈난난루점","en":"Henjiu Yiqian Lamb Skewers (Yunnan South Rd)","ja":"很久以前羊肉串 雲南南路店","zh":"很久以前只是家串店(云南南路店)"},"addr":"黄浦区云南南路180号","lat":31.22675,"lon":121.48125,"price":"¥90~115","hours":"","desc":{"ko":"인민광장과 난징동루 사이, 관광객이 적어 대기가 짧은 숨은 지점.","en":"A quieter branch between People's Square and East Nanjing Road.","ja":"人民広場と南京東路の間、観光客が少なく待ち時間が短めの穴場。","zh":"位于人民广场与南京东路之间，游客较少、排队较短的隐藏分店。"},"tip":{"ko":"양꼬치·구운 굴·가지구이가 대표 메뉴. 저녁 19시 전에 도착하면 바로 앉기 쉬워요.","en":"Lamb skewers, grilled oysters and eggplant are the signatures; arriving before 19:00 usually gets a seat.","ja":"ラム串・焼き牡蠣・焼きナスが看板メニュー。19時前に着けば座りやすい。","zh":"羊肉串、烤生蚝、烤茄子是招牌，19点前到通常有座。"}},{"id":"p_jingyunhua","cat":"duck","name":{"ko":"경운화 신세계성점","en":"Jingyunhua Roast Duck (New World City)","ja":"京雲華 新世界城店","zh":"京云华烤鸭点心(新世界城店)"},"addr":"黄浦区南京西路2-68号新世界城9层9F-12","lat":31.23453,"lon":121.47326,"price":"¥80~120","hours":"","desc":{"ko":"신세계성 백화점 9층의 베이징덕·딤섬 당. 덕 반 마리·한 마리를 인원에 맞춰 주문해요.","en":"Roast duck and dim sum on the 9th floor of New World City — order half or whole duck by headcount.","ja":"新世界城9階の北京ダック・点心店。人数に合わせてハーフか1羽を。","zh":"新世界城9楼的烤鸭点心店，可按人数点半只或一只。"},"tip":{"ko":"점심 12~13시 대기, 오픈 직후(11시)나 14시 이후가 덜 붐벼요. 관광객 필수 코스라 저녁은 예약을 권해요.","en":"Busy 12:00–13:00; go at 11:00 opening or after 14:00. Book ahead for dinner.","ja":"12〜13時は混雑。11時開店直後か14時以降が狙い目。夜は予約がおすすめ。","zh":"12–13点需等位，11点开门或14点后较空；晚餐建议提前预订。"}},{"id":"p_quanjude_huaihai","cat":"duck","name":{"ko":"전취덕 취하이중루점","en":"Quanjude Roast Duck (Huaihai Middle Rd)","ja":"全聚徳 淮海中路店","zh":"全聚德(淮海中路店)"},"addr":"徐汇区淮海中路780号栗时代大厦4F","lat":31.21861,"lon":121.46306,"price":"¥150~200","hours":"","desc":{"ko":"1864년 창업 베이징덕 원조 노포. 통덕을 테이블에서 바로 썰어 주는 일사삼식 서비스.","en":"The 1864 Peking duck institution; the duck is carved at your table.","ja":"1864年創業の北京ダック老舗。テーブルで鴨をさばくサービス。","zh":"1864年创立的北京烤鸭老字号，桌边片鸭的“一鸭三吃”。"},"tip":{"ko":"예약 가능해요. 전화나 대중점평으로 미리 잡아 두면 대기 없이 들어가요. 4인은 통덕 한 마리면 충분.","en":"Reservations are possible by phone or Dianping; one whole duck is plenty for four.","ja":"電話や大衆点評で予約可能。4人なら1羽で十分。","zh":"可电话或大众点评预订；四人一只整鸭足够。"}},{"id":"p_dadong_yueyang","cat":"duck","name":{"ko":"대동 월양광장점","en":"Da Dong Roast Duck (Yueyang Plaza)","ja":"大董 越洋広場店","zh":"大董(越洋广场店)"},"addr":"静安区南京西路1601号越洋广场5F","lat":31.22327,"lon":121.44756,"price":"¥300~500","hours":"","desc":{"ko":"프리미엄 '어니언 크리스피 덕'으로 유명한 고급 베이징덕 집. 정갈한 코스 요리.","en":"Upscale Peking duck famous for its crispy 'onion duck' tasting menus.","ja":"プレミアムな北京ダック「クリスピーダック」で有名な高級店。","zh":"以酥脆“酥不腻”烤鸭闻名的精品烤鸭店。"},"tip":{"ko":"예약 필수. 저녁은 최소 하루 전에 잡아 두세요. 남는 덕 껍질은 포장해 갈 수 있어요.","en":"Reservations essential — book at least a day ahead for dinner.","ja":"予約必須。夜は前日までに。","zh":"必须预订，晚餐建议至少提前一天。"}},{"id":"p_xiaodadong","cat":"duck","name":{"ko":"샤오다동 신세계성점","en":"Xiao Da Dong (New World City)","ja":"小大董 新世界城店","zh":"小大董(新世界城店)"},"addr":"黄浦区南京西路2-68号新世界城6层","lat":31.23453,"lon":121.47326,"price":"¥150~220","hours":"","desc":{"ko":"대동의 캐주얼 브랜드. 대동보다 반값에 비슷한 '크리스피 덕'을 맛볼 수 있어요.","en":"The casual spin-off of Da Dong — similar crispy duck at about half the price.","ja":"大董のカジュアル版。約半額で似たクリスピーダックが味わえます。","zh":"大董的休闲品牌，约一半价格即可吃到类似的酥脆烤鸭。"},"tip":{"ko":"점심·저녁 모두 대기 있어 오픈 시간에 맞춰 가는 게 좋아요. 신세계성 6층.","en":"Queues at both meals; arrive at opening. 6th floor of New World City.","ja":"昼・夜とも並ぶので開店時間に行くのがおすすめ。新世界城6階。","zh":"午晚都排队，建议开门时去。新世界城6楼。"}},{"id":"p_diandoude_zhengda","cat":"dimsum","name":{"ko":"점도덕 정대광장점","en":"Diandoude Dim Sum (Super Brand Mall)","ja":"点都徳 正大広場店","zh":"点都德(正大广场店)"},"addr":"浦东新区陆家嘴西路168号正大广场西区6楼614室","lat":31.23686,"lon":121.49917,"price":"¥70~100","hours":"","desc":{"ko":"광둥식 딤섬·샤오마이·창펀·차슈바오 전문점. 루자쭈이 정대광장 서관 6층.","en":"Cantonese dim sum — shumai, rice rolls, char siu buns — in Super Brand Mall, Lujiazui.","ja":"広東式点心（焼売・腸粉・チャーシュー包）専門店。陸家嘴の正大広場6階。","zh":"广式点心（烧卖、肠粉、叉烧包）专门店，位于陆家嘴正大广场西区6楼。"},"tip":{"ko":"주말 10:30~13:00 대기 30분+. 루자쭈이 환형 육교에서 도보 5분이라 와이탄·루자쭈이 동선에 묶기 좋아요.","en":"Weekend waits of 30+ min between 10:30 and 13:00; 5 min on foot from the Lujiazui circular bridge.","ja":"週末10:30〜13:00は30分以上の待ち。陸家嘴の環状歩道橋から徒歩5分。","zh":"周末10:30–13:00需等30分钟以上；从陆家嘴环形天桥步行5分钟。"}},{"id":"p_diandoude_huanyuhui","cat":"dimsum","name":{"ko":"점도덕 환위후이점","en":"Diandoude Dim Sum (Huanyuhui)","ja":"点都徳 環宇薈店","zh":"点都德(环宇荟店)"},"addr":"黄浦区黄陂南路838弄中海环宇荟B1 B125","lat":31.21122,"lon":121.47688,"price":"¥70~100","hours":"","desc":{"ko":"신천지·회하이중루 쪽 지하 상가 매장. 관광객이 적고 대기가 짧은 편이에요.","en":"A basement-mall branch near Xintiandi with fewer tourists and shorter waits.","ja":"新天地・淮海中路寄りの地下モール店。観光客が少なく待ち時間が短め。","zh":"新天地、淮海中路附近的地下商场店，游客少、排队较短。"},"tip":{"ko":"차오위·딤섬을 가볍게 먹기 좋아요. 2인 세트로 주문하면 가성비가 좋아요.","en":"Good for a light dim sum meal — the two-person set is good value.","ja":"点心を軽く食べるのに向いています。2人セットがお得。","zh":"适合轻食点心，双人套餐性价比高。"}},{"id":"p_suxiaoliu_joycity","cat":"dimsum","name":{"ko":"소소류 딤섬 조이시티점","en":"Su Xiaoliu Dim Sum (Jing'an Joy City)","ja":"蘇小柳点心 静安大悦城店","zh":"苏小柳点心(静安大悦城店)"},"addr":"静安区西藏北路166号静安大悦城北座B102","lat":31.24375,"lon":121.47168,"price":"¥50~70","hours":"10:00~21:30","desc":{"ko":"상하이식 수제 샤오롱바오·해산물 포밥이 유명한 딤섬 전문점. 조이시티 북관 지하 1층.","en":"Handmade Shanghai xiaolongbao and seafood buns in Jing'an Joy City (North Block B1).","ja":"上海式手作り小籠包と海鮮包子で有名。静安大悦城ノース館B1。","zh":"上海式手工小笼包、海鲜包出名的点心店，静安大悦城北座B1层。"},"tip":{"ko":"점심 시간대 11:30~13:00 대기. 4인 ¥250~450. 지하라 비 오는 날 편하게 들어가기 좋아요.","en":"Busy 11:30–13:00; about ¥250–450 for four. Inside the mall, handy on rainy days.","ja":"11:30〜13:00は並びます。4人で約¥250〜450。","zh":"11:30–13:00需等位，四人约¥250–450。"}},{"id":"p_xiaoyangshengjian_hongyi","cat":"dimsum","name":{"ko":"샤오양생전 홍이광장점","en":"Yang's Fried Dumplings (Hongyi Plaza)","ja":"小楊生煎 宏伊広場店","zh":"小杨生煎(宏伊国际广场店)"},"addr":"黄浦区南京东路299号宏伊国际广场B1","lat":31.23729,"lon":121.48461,"price":"¥25~45","hours":"","desc":{"ko":"바삭한 주름 아래 국물이 가득한 상하이 대표 생전. 난징동루 분식 가성비 최강.","en":"Shanghai's signature pan-fried soup dumplings — crisp bottoms, juicy filling.","ja":"パリッと焼き上げた上海名物・生煎（焼き小籠包）。","zh":"上海代表小吃生煎，底脆汁多，位于南京东路宏伊国际广场B1。"},"tip":{"ko":"줄 서서 받아 바로 먹는 셀프 스타일. 4개¥10 남짓, 식후 카운터에서 계산해요.","en":"Queue at the counter, eat right away; about ¥10 for four pieces.","ja":"カウンターで並んで受け取り、その場で食べるスタイル。4個で約¥10。","zh":"柜台排队取餐即食，4只约¥10。"}},{"id":"p_nanxiang_mantou","cat":"dimsum","name":{"ko":"남상만두점 예원점","en":"Nanxiang Steamed Bun Restaurant (Yu Garden)","ja":"南翔饅頭店 豫園総本店","zh":"南翔馒头店(豫园总店)"},"addr":"黄浦区豫园路85号","lat":31.22672,"lon":121.49155,"price":"¥40~80","hours":"","desc":{"ko":"예원 구곡교 옆 1900년 창업 샤오롱바오 노포. 껍질 얇고 국물 가득한 전통 샤오롱바오.","en":"Century-old xiaolongbao house right by Yu Garden's Nine-Turn Bridge.","ja":"豫園・九曲橋の隣にある1900年創業の小籠包老舗。","zh":"豫园九曲桥旁1900年创立的南翔小笼包老字号。"},"tip":{"ko":"2층 이하는 줄 서서 포장, 3층 이상은 자리 서비스(별도 가격). 점심 피크 12~13시는 30분 이상 기다려요.","en":"Floors 1–2 are counter takeaway; floor 3+ offers table service at a higher price. Expect 30+ min at 12–13.","ja":"2階以下はテイクアウト、3階以上は着席サービス（割高）。12〜13時は30分以上待つ。","zh":"二楼以下排队外带，三楼以上堂食（价格较高），12–13点需等30分钟以上。"}},{"id":"p_duojigu","cat":"dimsum","name":{"ko":"두오지구 신세계 다이마루점","en":"Duojigu Breakfast (New World Daimaru)","ja":"多幾谷 新世界大丸店","zh":"多几谷(新世界大丸百货店)"},"addr":"黄浦区南京东路228号新世界大丸百货B2","lat":31.23843,"lon":121.48553,"price":"¥20~40","hours":"10:00~","desc":{"ko":"찌엔빙·만두·죽을 파는 아침 식사 푸드코트. 백화점 지하라 비 와도 편해요.","en":"Breakfast food court for jianbing, buns and congee in the Daimaru basement.","ja":"煎餅・包子・粥の朝食フードコート。新世界大丸B2。","zh":"卖煎饼、包子、粥的早餐美食广场，位于新世界大丸百货B2。"},"tip":{"ko":"오전 10시 오픈. 백화점 12시 전 방문이 가장 한산해요.","en":"Opens 10:00; quietest before noon.","ja":"10時開店。正午前が最も空いています。","zh":"10点开门，中午前最空。"}},{"id":"p_shandong_jianbing","cat":"dimsum","name":{"ko":"산동잡곡전병 광서북로점","en":"Shandong Jianbing (Guangxi North Rd)","ja":"山東雑糧煎餅 広西北路店","zh":"山东杂粮煎饼(德仁里店)"},"addr":"黄浦区广西北路430号","lat":31.23629,"lon":121.47686,"price":"¥10~20","hours":"06:00~18:00","desc":{"ko":"현지인 아침 줄 서는 잡곡 찌엔빙 노점. 계란·바우잉·두유 추가 가능, 숙소 도보 5~10분.","en":"A local breakfast jianbing stall — add egg, youtiao or soy milk. 5–10 min walk from the hotel.","ja":"地元の朝食行列ができる雑穀煎餅の屋台。卵・油条・豆乳を追加可。","zh":"本地人排队的杂粮煎饼摊，可加蛋、油条、豆浆。"},"tip":{"ko":"아침 6시~10시가 가장 바쁘고 10시 이후엔 줄이 짧아요. 현금·위챗페이 모두 돼요.","en":"Busiest 06:00–10:00; shorter queue after 10. Cash or WeChat Pay.","ja":"6〜10時が最も混雑、10時以降は列が短め。現金・WeChat Pay可。","zh":"6–10点最忙，10点后队伍较短，现金或微信支付均可。"}},{"id":"p_laojishi","cat":"braised","name":{"ko":"노길사 (老吉士)","en":"Lao Jishi (Shanghai home cooking)","ja":"老吉士 上海家庭料理","zh":"老吉士上海菜"},"addr":"徐汇区天平路41号","lat":31.20304,"lon":121.438,"price":"¥150~220","hours":"","desc":{"ko":"본방 홍소육·젓갈찜·마오파두푸로 유명한 작은 노포. 우캉루와 도보 5분.","en":"Small Shanghainese bistro famous for braised pork, crab and mapo tofu, 5 min from Wukang Road.","ja":"本場の紅焼肉・蟹料理・麻婆豆腐で有名な小さな老舗。武康路から徒歩5分。","zh":"以本帮红烧肉、蟹粉菜、麻婆豆腐出名的小馆，离武康路步行5分钟。"},"tip":{"ko":"작은 가게라 2~3일 전 예약을 권해요. 점심 11:30 전에 도착하면 대기 적어요.","en":"Tiny — book 2–3 days ahead; arriving before 11:30 means less wait.","ja":"店が小さいので2〜3日前の予約がおすすめ。11:30前なら待ち少なめ。","zh":"店面小，建议提前2–3天预订；11:30前到等位较少。"}},{"id":"p_lanxin","cat":"braised","name":{"ko":"란신식당","en":"Lanxin Restaurant (benbang home style)","ja":"蘭心餐廳 上海家庭料理","zh":"兰心餐厅"},"addr":"黄浦区进贤路130号","lat":31.22167,"lon":121.45986,"price":"¥80~120","hours":"","desc":{"ko":"골목길 작은 노포. 홍소육·계란볶음·유니콘 채소가 시그니처 본방 요리.","en":"A tiny lane-house Shanghainese restaurant — braised pork and stir-fried greens are the classics.","ja":"路地裏の小さな老舗。紅焼肉と卵炒めが名物。","zh":"弄堂里的小馆，红烧肉和炒蛋是招牌本帮菜。"},"tip":{"ko":"17시 오픈 직후 줄을 서야 자리를 잡아요. 현금 준비를 권해요.","en":"Queue right at the 17:00 opening; bring some cash.","ja":"17時開店直後に並ぶのがおすすめ。現金も用意。","zh":"17点开门后立刻排队，建议备些现金。"}},{"id":"p_shanghai_laofandian","cat":"braised","name":{"ko":"상하이노반점","en":"Shanghai Lao Fan Dian (1875)","ja":"上海老飯店","zh":"上海老饭店"},"addr":"黄浦区福佑路242号","lat":31.22767,"lon":121.49074,"price":"¥120~180","hours":"","desc":{"ko":"1875년 창업한 본방 요리 노포. 팔보채·홍소육·닭완자탕이 대표 메뉴. 예원 바로 옆.","en":"A benbang institution since 1875 — eight-treasure dish, braised pork, chicken meatball soup. Next to Yu Garden.","ja":"1875年創業の本帮料理老舗。八宝菜・紅焼肉・鶏団子スープ。豫園のすぐ隣。","zh":"1875年创立的本帮菜老字号，八宝辣酱、红烧肉、鸡笃鲜是招牌，就在豫园旁。"},"tip":{"ko":"관광지라 점심 12~13시 대기. 예약 가능해요. 2층 창가에서 예원 지붕이 보여요.","en":"Busy 12:00–13:00; reservations available. Upstairs windows overlook Yu Garden roofs.","ja":"12〜13時は混雑、予約可。2階窓際から豫園の屋根が見えます。","zh":"12–13点需等位，可预订；二楼窗边能看到豫园屋顶。"}},{"id":"p_haijinzi","cat":"braised","name":{"ko":"해금자","en":"Haijinzi (home-style Shanghainese)","ja":"海金滋 上海家庭料理","zh":"海金滋"},"addr":"黄浦区进贤路240号","lat":31.22119,"lon":121.45751,"price":"¥70~110","hours":"","desc":{"ko":"현지인 줄 서는 가성비 본방집. 홍소육·마오파두푸·계란볶음 3가지만 주문해도 충분.","en":"A locals' favourite for affordable Shanghainese — braised pork, mapo tofu and egg stir-fry.","ja":"地元の人が並ぶコスパのよい本帮家庭料理。紅焼肉・麻婆豆腐・卵炒めで十分。","zh":"本地人排队的实惠本帮菜馆，红烧肉、麻婆豆腐、炒蛋就很够。"},"tip":{"ko":"런치 피크 12시 전후 줄이 길어요. 현금·위챗페이 모두 OK. 현금 할인도 있어요.","en":"Long lunch line around noon; cash and WeChat Pay both work.","ja":"12時前後のランチは行列。現金・WeChat Pay可。","zh":"中午12点前后排队较长，现金、微信支付均可。"}},{"id":"p_hongkuijia","cat":"crayfish","name":{"ko":"홍쿠이지아 인민광장점","en":"Hongkuijia Crayfish (People's Square)","ja":"紅盔甲 小龍蝦 人民広場店","zh":"红盔甲·小龙虾(人民广场店)"},"addr":"黄浦区金陵东路500号亚龙国际广场2楼","lat":31.22686,"lon":121.47992,"price":"¥100~140","hours":"","desc":{"ko":"13향·마라·마늘소스 룽샤 전문. 야룽국제광장 2층, 인민광장 도보권.","en":"Crayfish specialist — 13-spice, mala and garlic sauces — on the 2nd floor of Yalong Plaza.","ja":"13香・マーラー・ニンニクソースのザリガニ専門店。亜龍国際広場2階。","zh":"十三香、麻辣、蒜蓉小龙虾专门店，位于亚龙国际广场2楼。"},"tip":{"ko":"저녁 19~21시 피크. 1/11 21:45쯤 가면 대기 20~30분 예상 — 위챗 원격 줄서기로 미리 확인하세요.","en":"Peak 19:00–21:00; around 21:45 expect 20–30 min. Check the WeChat remote queue first.","ja":"19〜21時がピーク。21:45ごろは20〜30分待ち予想。WeChatの順番待ちを確認。","zh":"19–21点高峰；21:45左右预计等20–30分钟，建议先用微信远程取号。"}},{"id":"p_huxiaopang_rmgc","cat":"crayfish","name":{"ko":"후샤오팡 인민광장점","en":"Huxiaopang Crayfish (People's Square)","ja":"滬小胖 人民広場店","zh":"沪小胖(人民广场店)"},"addr":"黄浦区金陵东路629号","lat":31.2264,"lon":121.483,"price":"¥100~150","hours":"","desc":{"ko":"소스 룽샤·꼬치구이·해산물을 내놓는 인기 룽샤집. 홍쿠이지아 바로 근처예요.","en":"Popular crayfish house also serving skewers and seafood, just near Hongkuijia.","ja":"ザリガニ・串焼き・海鮮の人気店。紅盔甲のすぐ近く。","zh":"小龙虾、烤串、海鲜都有的热门店，就在红盔甲附近。"},"tip":{"ko":"저녁 20~22시가 한가해요. 홍쿠이지아와 비교해 보고 대기가 짧은 곳으로 들어가세요.","en":"Calmer 20:00–22:00; compare with Hongkuijia and pick whichever has the shorter wait.","ja":"20〜22時は比較的空いています。紅盔甲と比べて待ちが短い方へ。","zh":"20–22点较空；可与红盔甲比较后选排队短的一家。"}},{"id":"p_huxiaopang_huaihai","cat":"crayfish","name":{"ko":"후샤오팡 화이하이중루점","en":"Huxiaopang Crayfish (Huaihai Middle Rd Flagship)","ja":"滬小胖 淮海中路旗艦店","zh":"沪小胖(淮海中路旗舰店)"},"addr":"黄浦区淮海中路438号2楼","lat":31.22192,"lon":121.47086,"price":"¥110~160","hours":"","desc":{"ko":"인민광장점보다 매장이 크고 대기가 짧아요. 13향 룽샤·블루 룽샤가 대표.","en":"Bigger branch with shorter waits than People's Square — famous for 13-spice and blue crayfish.","ja":"人民広場店より広く待ちが短め。13香・ブルーザリガニが名物。","zh":"比人民广场店更宽敞、排队更短；十三香和蓝龙是招牌。"},"tip":{"ko":"신천지·회하이중루 동선에 편해요. 저녁 18~19시가 피크이고 21시 이후는 한산해요.","en":"Convenient for Xintiandi / Huaihai Rd; peak 18:00–19:00, quiet after 21:00.","ja":"新天地・淮海中路方面に便利。18〜19時がピーク、21時以降は空きます。","zh":"方便走新天地、淮海中路一带；18–19点高峰，21点后较空。"}},{"id":"p_fumao_longxia","cat":"crayfish","name":{"ko":"푸마오 룽샤 난징동루점","en":"Fumao Crayfish (East Nanjing Rd)","ja":"復茂小龍蝦 南京東路店","zh":"复茂小龙虾(南京东路店)"},"addr":"黄浦区南京东路353号","lat":31.23697,"lon":121.48362,"price":"¥90~140","hours":"","desc":{"ko":"상하이 토박이가 많이 찾는 로컬 룽샤 체인. 마늘·약선·13향 소스.","en":"A local favourite crayfish chain — garlic, herbal and 13-spice sauces.","ja":"地元っ子に人気のザリガニチェーン。ニンニク・薬膳・13香。","zh":"本地人常去的龙虾连锁，蒜蓉、药膳、十三香口味。"},"tip":{"ko":"난징동루 도보권이라 식후 와이탄 산책과 묶기 좋아요. 저녁 18~20시 대기.","en":"Walkable from East Nanjing Road — easy to pair with an evening Waibaidu/Waitan stroll.","ja":"南京東路から徒歩圏。食後に外灘散歩と組み合わせやすい。","zh":"南京东路步行可达，饭后去外滩散步方便，18–20点需等位。"}},{"id":"p_starbucks_reserve","cat":"cafe","name":{"ko":"스타벅스 리저브 로스터리 상하이","en":"Starbucks Reserve Roastery Shanghai","ja":"スターバックス リザーブ ロースタリー上海","zh":"星巴克臻选上海烘焙工坊"},"addr":"静安区南京西路789号兴业太古汇N110","lat":31.23057,"lon":121.4614,"price":"¥40~80","hours":"","desc":{"ko":"세계 최대 스타벅스 로스터리. 원두 로스팅·브루잉 바·2층 테라스가 볼거리.","en":"The world's largest Starbucks Roastery — roasting plant, brew bars and an upstairs terrace.","ja":"世界最大のスターバックス ロースタリー。焙煎工場とブリューバー。","zh":"全球最大的星巴克臻选烘焙工坊，可看咖啡烘焙与冲煮。"},"tip":{"ko":"오전 9~11시가 사진 찍기 좋고, 오후는 자리 잡기 어려워요. 지하철 2호선 난징시루역 직결.","en":"9–11 a.m. is best for photos and seats; afternoons get crowded.","ja":"9〜11時が写真も席も取りやすい。午後は混雑。","zh":"上午9–11点好拍照好找座，下午较挤。"}},{"id":"p_arabica_wukang","cat":"cafe","name":{"ko":"% Arabica 우캉루점","en":"% Arabica (Wukang Road)","ja":"% Arabica 武康路店","zh":"% Arabica(武康路店)"},"addr":"徐汇区武康路374号","lat":31.20673,"lon":121.43953,"price":"¥30~50","hours":"","desc":{"ko":"우캉빌딩에서 도보 3분. 미니멀한 흰색 카페, 큐슈 에스프레소가 대표.","en":"Minimalist white café 3 minutes from Wukang Mansion; Kyushu espresso.","ja":"武康大楼から徒歩3分の白いミニマルカフェ。九州エスプレッソ。","zh":"离武康大楼步行3分钟的白色极简咖啡馆，以九州浓缩闻名。"},"tip":{"ko":"주말 오후 대기 10~15분. 야외 테라스에서 우캉루 거리를 보기 좋아요.","en":"Weekend afternoon waits 10–15 min; the terrace faces Wukang Road.","ja":"週末午後は10〜15分待ち。テラスから武康路を眺められます。","zh":"周末下午等10–15分钟，露台可看武康路街景。"}},{"id":"p_laomai_cafe","cat":"cafe","name":{"ko":"라오마이 카페","en":"Laomai Coffee (Wukang Rd)","ja":"老麦珈琲館 武康路店","zh":"老麦咖啡馆"},"addr":"徐汇区武康路439号","lat":31.20432,"lon":121.43822,"price":"¥35~60","hours":"","desc":{"ko":"빈티지 소품과 직접 만든 타르트로 유명한 골목 카페. 2층 창가 자리가 인기.","en":"Vintage-decor lane café known for homemade tarts and its 2nd-floor window seats.","ja":"ヴィンテージ雑貨と手作りタルトの人気カフェ。2階窓際が人気。","zh":"以复古杂货和自制挞闻名的弄堂咖啡馆，二楼靠窗位很受欢迎。"},"tip":{"ko":"오전 10~12시가 한적해요. 우캉루 산책 중 쉬어 가기 좋아요.","en":"Quiet 10:00–12:00 — a good break during a Wukang Road walk.","ja":"10〜12時は空いています。武康路散歩の休憩に。","zh":"上午10–12点较清静，适合武康路散步途中歇脚。"}},{"id":"p_manner_zhujiajiao","cat":"cafe","name":{"ko":"매너커피 주가각점","en":"Manner Coffee (Zhujiajiao)","ja":"Manner Coffee 朱家角店","zh":"Manner Coffee(朱家角店)"},"addr":"青浦区朱家角镇新风路与北大街交叉口","lat":31.11132,"lon":121.05623,"price":"¥15~25","hours":"","desc":{"ko":"주가각 입구 교차로의 가성비 커피 체인. 산책 전 테이크아웃 한 잔.","en":"Value coffee chain at the Zhujiajiao entrance crossing — grab a cup before walking in.","ja":"朱家角入口の交差点にあるコスパ重視のコーヒーチェーン。","zh":"朱家角入口路口的高性价比咖啡连锁，散步前外带一杯。"},"tip":{"ko":"줄이 짧고 빠르게 나와요. 직접 가거나 테이크아웃이에요.","en":"Short line, fast service; mostly takeaway.","ja":"列が短く提供も早め。テイクアウト中心。","zh":"排队短出杯快，以外带为主。"}},{"id":"p_chagee_zhujiajiao","cat":"cafe","name":{"ko":"바왕차지 주가각점","en":"CHAGEE Milk Tea (Zhujiajiao)","ja":"霸王茶姫 朱家角店","zh":"霸王茶姬(上海朱家角店)"},"addr":"青浦区朱家角镇新风路248号","lat":31.1108,"lon":121.0568,"price":"¥15~25","hours":"","desc":{"ko":"중국에서 인기 있는 밀크티 브랜드. 시그니처 '보야줴시엔(伯牙绝弦)'이 대표예요.","en":"Popular Chinese milk-tea chain — try the signature 'Boya Juexian'.","ja":"中国で人気のミルクティーチェーン。看板の「伯牙絶弦」がおすすめ。","zh":"国内热门奶茶品牌，招牌“伯牙绝弦”最有人气。"},"tip":{"ko":"주가각 입구라 줄이 짧은 편이에요. 당도 조절은 '少糖(덜 달게)'를 말하면 돼요.","en":"At the town entrance so lines are short; ask for 'less sugar' (少糖).","ja":"入口なので列は短め。甘さ控えめは「少糖」と伝えます。","zh":"在古镇入口，排队较短；少甜可说“少糖”。"}},{"id":"p_waitan","cat":"sight","name":{"ko":"와이탄","en":"The Bund","ja":"外灘（バンド）","zh":"外滩"},"addr":"黄浦区中山东一路","lat":31.23752,"lon":121.49022,"price":"무료","hours":"","desc":{"ko":"황푸강과 식민지 시대 건축군이 마주 보는 상하이의 대표 야경.","en":"Shanghai's classic waterfront skyline opposite the Pudong towers.","ja":"黄浦江と歴史的建築群が向かい合う上海随一の夜景スポット。","zh":"黄浦江与万国建筑群相望的上海标志性夜景。"},"tip":{"ko":"일몰 30분 전부터 20시까지가 최고. 진링둥루 선착장에서 2위안 페리로 강 건너는 코스가 인기예요.","en":"Best from 30 min before sunset until 20:00; take the ¥2 ferry from Jinling East Rd pier.","ja":"日の入り30分前〜20時が最高。金陵東路渡口から2元のフェリーがおすすめ。","zh":"日落前30分钟到20点最佳；可从金陵东路渡口坐2元轮渡。"}},{"id":"p_yuyuan","cat":"sight","name":{"ko":"예원·구곡교","en":"Yu Garden & Nine-Turn Bridge","ja":"豫園・九曲橋","zh":"豫园商城·九曲桥"},"addr":"黄浦区福佑路168号","lat":31.22672,"lon":121.49188,"price":"정원 유료 / 상가 무료","hours":"","desc":{"ko":"명나라 시대 정원과 등롱이 걸린 상가. 구곡교·예원상가는 무료로 둘러볼 수 있어요.","en":"Ming-dynasty garden and lantern-lit bazaar; the Nine-Turn Bridge and market are free.","ja":"明代の庭園と提灯の市場。九曲橋と豫園商城は無料で散策可。","zh":"明代园林与灯饰商城，九曲桥、豫园商城可免费逛。"},"tip":{"ko":"예원 정원 자체는 매주 월요일 휴관. 오전 9시 전이 인파가 적고 남상만두점·상하이노반점이 근처예요.","en":"The garden is closed Mondays. Before 9 a.m. is least crowded; Nanxiang buns and Lao Fan Dian are nearby.","ja":"庭園は月曜休園。9時前が空いています。南翔饅頭店・上海老飯店が近く。","zh":"豫园园林每周一闭园；9点前游客较少，附近有南翔馒头店、上海老饭店。"}},{"id":"p_xintiandi","cat":"sight","name":{"ko":"신천지","en":"Xintiandi","ja":"新天地","zh":"新天地"},"addr":"黄浦区太仓路181弄","lat":31.22122,"lon":121.4748,"price":"무료","hours":"","desc":{"ko":"석고문 석굴집을 리모델링한 카페·레스토랑 거리. 밤 분위기가 좋아요.","en":"Restored shikumen lane houses turned into cafés and restaurants; lovely at night.","ja":"石庫門の家屋を改装したカフェ・レストラン街。夜の雰囲気が◎。","zh":"由石库门老屋改造的咖啡餐厅街区，夜晚氛围好。"},"tip":{"ko":"예원에서 도보 15분. 저녁 식사 후 산책하거나 낮에 카페 돌기 좋아요.","en":"15 min on foot from Yu Garden — good for an evening stroll or daytime cafés.","ja":"豫園から徒歩15分。夕食後の散歩や昼カフェに最適。","zh":"从豫园步行15分钟，适合晚饭后散步或白天喝咖啡。"}},{"id":"p_wukang_dalou","cat":"sight","name":{"ko":"우캉빌딩·우캉루","en":"Wukang Mansion & Wukang Road","ja":"武康大楼・武康路","zh":"武康大楼"},"addr":"徐汇区淮海中路1850号","lat":31.20448,"lon":121.43833,"price":"무료","hours":"","desc":{"ko":"1924년 프랑스풍 '배 모양' 아파트. 우캉루에는 카페·편집숍이 늘어서요.","en":"A 1924 French-style flatiron apartment block; Wukang Road is lined with cafés and boutiques.","ja":"1924年フランス風の船型アパート。武康路にはカフェや雑貨店が並びます。","zh":"1924年法式船形公寓，武康路两侧咖啡馆、买手店林立。"},"tip":{"ko":"건너편 삼각지점에서 찍는 포토존. 주말 낮엔 사람이 많아 오전 9~10시가 좋아요.","en":"Best photo spot is the triangle across the street; weekends are busy, so come 9–10 a.m.","ja":"写真スポットは向かいの三角地点。週末の昼は混むので9〜10時がおすすめ。","zh":"拍照点在对面三角绿地；周末人多，建议上午9–10点去。"}},{"id":"p_tianan_qianshu","cat":"sight","name":{"ko":"천안천수 (1000 Trees)","en":"1000 Trees (Tian'an Qianshu)","ja":"天安千樹（1000 Trees）","zh":"大洋晶典·天安千树"},"addr":"普陀区莫干山路600号","lat":31.24901,"lon":121.4455,"price":"무료","hours":"","desc":{"ko":"수저우허 강변 계단식 정원 빌딩. 창화루교 건너편에서 보는 포토존이 유명해요.","en":"A stepped garden building on Suzhou Creek — the classic photo is from Changhua Road Bridge.","ja":"蘇州河沿いの段状庭園ビル。昌化路橋からの眺めが定番。","zh":"苏州河畔的阶梯式花园建筑，昌化路桥对岸是经典拍照点。"},"tip":{"ko":"낮보다 해 질 무렵 조명이 예뻐요. 강변 산책 길로 이어져 있어요.","en":"Prettier at dusk when the lights come on; connected to the creek-side walk.","ja":"昼より夕暮れのライトアップがきれい。川沿いの散歩道につながっています。","zh":"傍晚亮灯时更美，连着河边步道。"}},{"id":"p_disney","cat":"sight","name":{"ko":"상하이 디즈니랜드","en":"Shanghai Disneyland","ja":"上海ディズニーランド","zh":"上海迪士尼乐园"},"addr":"浦东新区川沙新镇申迪西路","lat":31.1434,"lon":121.65787,"price":"1일권 정가 ¥475~","hours":"08:30~20:30","desc":{"ko":"주토피아·트론·캐리비안·퍼레이드와 20시 야간 쇼. 푸둥공항·시내에서 지하철 11호선.","en":"Zootopia, TRON, Pirates, parades and the 20:00 night show; Metro Line 11 from Pudong.","ja":"ズートピア・トロン・パイレーツ・パレードと20時のナイトショー。地下鉄11号線。","zh":"疯狂动物城、创极速光轮、加勒比海盗、巡游和20点夜间秀，地铁11号线直达。"},"tip":{"ko":"여권 원본 지참. 07:15 출발·08:30 입장이 오픈런 골든타임. 유료 패스(DPA)는 10:30 대기 60분 이상일 때만 낱개로 사세요.","en":"Bring passports. Leave 07:15 and enter at 08:30. Buy DPA passes individually only if waits top 60 min at 10:30.","ja":"パスポート原本持参。7:15出発・8:30入園がゴールデンタイム。DPAは10:30時点で60分超の時だけ個別購入。","zh":"带护照原件；7:15出发、8:30入园最划算；尊享卡DPA只在10:30排队超60分钟时单项购买。"}},{"id":"p_zhujiajiao","cat":"sight","name":{"ko":"주가각 고진","en":"Zhujiajiao Ancient Town","ja":"朱家角古鎮","zh":"朱家角古镇"},"addr":"青浦区课植园路555号","lat":31.11437,"lon":121.054,"price":"무료 (나룻배 ¥200/척)","hours":"","desc":{"ko":"수향마을 1번 입구(북대가)부터 시작하는 물가 고진. 나룻배 1척 ¥200(20~30분).","en":"A canal town starting from North Street gate; a private boat ride is ¥200 for 20–30 min.","ja":"北大街の入口から始まる水郷古鎮。手漕ぎ舟は1艘¥200（20〜30分）。","zh":"从北大街1号入口开始的水乡古镇，摇橹船每艘¥200（20–30分钟）。"},"tip":{"ko":"오전 9~10시 도착이 한적해요. 점심은 방생교 주변 강변 식당, 카페는 신풍로 입구에 모여 있어요.","en":"Arrive 9–10 a.m. for quiet streets; riverside restaurants cluster near Fangsheng Bridge, cafés at the Xinfeng Rd entrance.","ja":"9〜10時着が空いています。昼食は放生橋周辺の川沿い、カフェは新風路入口に集まります。","zh":"上午9–10点到最清静；午饭在放生桥附近河边餐馆，咖啡馆集中在新风路入口。"}},{"id":"p_urban_planning","cat":"sight","name":{"ko":"상하이 도시계획전시관","en":"Shanghai Urban Planning Exhibition Center","ja":"上海都市計画展示館","zh":"上海城市规划展示馆"},"addr":"黄浦区人民大道100号","lat":31.23141,"lon":121.4754,"price":"무료 (온라인 예약)","hours":"","desc":{"ko":"인민광장 한가운데. 거대한 상하이 도시 모형과 5D 도시 영상이 볼거리.","en":"On People's Square — a giant Shanghai scale model and a 5D city film.","ja":"人民広場の中心。巨大な上海市街模型と5D映像が見どころ。","zh":"位于人民广场，巨型上海城市模型和5D城市影片是看点。"},"tip":{"ko":"무료지만 위챗 온라인 예약(4인 여권번호)이 필요해요. 인민광장 2번 출구 바로 앞.","en":"Free, but book online via WeChat with each visitor's passport number. Exit 2 of People's Square.","ja":"無料だがWeChatで4人分のパスポート番号による事前予約が必要。人民広場2番出口すぐ。","zh":"免费，但需在微信预约（4人护照号）；人民广场2号口出来即到。"}},{"id":"p_xingye_taikoo","cat":"sight","name":{"ko":"싱예타이구후이 (루이비통 배)","en":"HKRI Taikoo Hui (Louis Vuitton ship)","ja":"興業太古匯（ルイ・ヴィトン号）","zh":"兴业太古汇"},"addr":"静安区南京西路789号","lat":31.23071,"lon":121.46274,"price":"무료","hours":"","desc":{"ko":"아트리움 광장의 거대한 '루이비통 배(路易号)' 포토스팟과 쇼핑몰. 스타벅스 로스터리도 같은 건물.","en":"The giant Louis Vuitton 'ship' in the atrium plaza, plus the Starbucks Roastery next door.","ja":"アトリウム広場の巨大な「ルイ・ヴィトン号」フォトスポットとモール。スタバ ロースタリーも同じ複合施設。","zh":"中庭广场的巨大“路易号”打卡点和商场，星巴克烘焙工坊就在同一综合体。"},"tip":{"ko":"지하철 2호선 난징시루역 3번 출구 직결이라 비 와도 편해요. 저녁엔 배 조명이 켜져요.","en":"Directly linked to Nanjing West Road station exit 3 — handy in rain; the ship lights up at night.","ja":"南京西路駅3番出口直結で雨の日も便利。夜は船のライトアップが。","zh":"与南京西路站3号口直通，雨天方便；晚上船体会亮灯。"}},{"id":"p_diyi_shipin","cat":"sight","name":{"ko":"제일식품상점","en":"First Food Store (No.1 Food Hall)","ja":"第一食品商店","zh":"第一食品商店"},"addr":"黄浦区南京东路720号","lat":31.23532,"lon":121.47678,"price":"무료 입장","hours":"","desc":{"ko":"상하이 간식·대백토·기념품을 한자리에서 사는 노포 푸드홀. 2층 푸드코트도 있어요.","en":"A classic food hall for Shanghai snacks, White Rabbit candy and gifts, with an upstairs food court.","ja":"上海土産・大白兎・お菓子が揃う老舗フードホール。2階にフードコートも。","zh":"一站式买上海零食、大白兔和伴手礼的老字号食品店，二楼有美食广场。"},"tip":{"ko":"난징동루에서 도보 1분. 인기 간식은 오후에 품절되기도 하니 오전에 들르세요.","en":"1 min from East Nanjing Road; popular snacks can sell out by afternoon, so shop in the morning.","ja":"南京東路から徒歩1分。人気のお菓子は午後に売り切れることも。","zh":"南京东路步行1分钟；热门零食下午可能售罄，建议上午来。"}},{"id":"p_lujiazui_bridge","cat":"sight","name":{"ko":"루자쭈이 환형 육교","en":"Lujiazui Circular Pedestrian Bridge","ja":"陸家嘴環状歩道橋","zh":"陆家嘴环形天桥"},"addr":"浦东新区陆家嘴环路","lat":31.23814,"lon":121.50051,"price":"무료","hours":"","desc":{"ko":"동방명주·상하이타워·진마오타워가 한 프레임에 들어오는 야경 포토 스팟.","en":"The night-view photo spot where the Oriental Pearl, Shanghai Tower and Jin Mao fit in one frame.","ja":"東方明珠・上海タワー・金茂タワーが一枚に収まる夜景スポット。","zh":"东方明珠、上海中心、金茂大厦同框的夜景打卡点。"},"tip":{"ko":"19~21시 조명이 가장 화려해요. 와이탄에서 2위안 페리로 건너와 이어 걷기 좋아요.","en":"Lights are best 19:00–21:00; take the ¥2 ferry from the Bund and walk over.","ja":"19〜21時のライトアップが最も華やか。外灘から2元フェリーで渡って歩けます。","zh":"19–21点灯光最美；可从外滩坐2元轮渡过江步行过来。"}}],"phraseCats":[{"id":"rest","icon":"🍜","label":{"ko":"식당","en":"Restaurant","ja":"レストラン","zh":"餐厅"}},{"id":"pay","icon":"💳","label":{"ko":"결제","en":"Payment","ja":"支払い","zh":"支付"}},{"id":"trans","icon":"🚕","label":{"ko":"교통","en":"Transport","ja":"交通","zh":"交通"}},{"id":"shop","icon":"🛍️","label":{"ko":"쇼핑","en":"Shopping","ja":"買い物","zh":"购物"}},{"id":"hotel","icon":"🏨","label":{"ko":"호텔","en":"Hotel","ja":"ホテル","zh":"酒店"}},{"id":"emg","icon":"🚑","label":{"ko":"응급","en":"Emergency","ja":"緊急","zh":"紧急"}},{"id":"custom","icon":"✏️","label":{"ko":"내 문장","en":"My phrases","ja":"マイフレーズ","zh":"我的句子"}}],"phrases":[{"id":"ph_rest_two","cat":"rest","zh":"两位，谢谢。","pinyin":"liǎng wèi, xièxie","ko":"두 명이요.","en":"Two people, please.","ja":"二人です。"},{"id":"ph_rest_menu","cat":"rest","zh":"有图片菜单吗？","pinyin":"yǒu túpiàn càidān ma","ko":"사진 메뉴 있어요?","en":"Do you have a picture menu?","ja":"写真付きのメニューはありますか？"},{"id":"ph_rest_spicy","cat":"rest","zh":"这个辣吗？","pinyin":"zhège là ma","ko":"이거 매워요?","en":"Is this spicy?","ja":"これは辛いですか？"},{"id":"ph_rest_mild","cat":"rest","zh":"微辣，谢谢。","pinyin":"wēilà, xièxie","ko":"덜 맵게 해주세요.","en":"Mild, please.","ja":"少し辛くしてください。"},{"id":"ph_rest_cilantro","cat":"rest","zh":"不要香菜。","pinyin":"bùyào xiāngcài","ko":"고수 빼주세요.","en":"No cilantro, please.","ja":"パクチー抜きでお願いします。"},{"id":"ph_pay_bill","cat":"pay","zh":"买单，谢谢。","pinyin":"mǎidān, xièxie","ko":"계산해 주세요.","en":"The bill, please.","ja":"お会計をお願いします。"},{"id":"ph_pay_card","cat":"pay","zh":"可以刷外卡吗？","pinyin":"kěyǐ shuā wàikǎ ma","ko":"해외 카드 결제 돼요?","en":"Can I pay by foreign card?","ja":"海外カードは使えますか？"},{"id":"ph_pay_alipay","cat":"pay","zh":"可以用支付宝吗？","pinyin":"kěyǐ yòng zhīfùbǎo ma","ko":"알리페이 돼요?","en":"Can I use Alipay?","ja":"アリペイは使えますか？"},{"id":"ph_pay_wechat","cat":"pay","zh":"我用微信支付。","pinyin":"wǒ yòng wēixìn zhīfù","ko":"위챗페이로 할게요.","en":"I'll pay by WeChat Pay.","ja":"WeChat Payで払います。"},{"id":"ph_pay_receipt","cat":"pay","zh":"请给我收据。","pinyin":"qǐng gěi wǒ shōujù","ko":"영수증 주세요.","en":"A receipt, please.","ja":"レシートをください。"},{"id":"ph_trans_addr","cat":"trans","zh":"请去这个地址。","pinyin":"qǐng qù zhège dìzhǐ","ko":"이 주소로 가주세요.","en":"Please take me to this address.","ja":"この住所へお願いします。"},{"id":"ph_trans_nanjing","cat":"trans","zh":"到南京东路多少钱？","pinyin":"dào Nánjīng Dōng Lù duōshao qián","ko":"난징동루까지 얼마예요?","en":"How much to East Nanjing Road?","ja":"南京東路までいくらですか？"},{"id":"ph_trans_stop","cat":"trans","zh":"请在这里停车。","pinyin":"qǐng zài zhèlǐ tíngchē","ko":"여기서 세워주세요.","en":"Please stop here.","ja":"ここで止めてください。"},{"id":"ph_trans_airport","cat":"trans","zh":"去浦东机场。","pinyin":"qù Pǔdōng Jīchǎng","ko":"푸둥공항으로 가주세요.","en":"To Pudong Airport, please.","ja":"浦東空港へお願いします。"},{"id":"ph_trans_ticket","cat":"trans","zh":"我要一张地铁票。","pinyin":"wǒ yào yī zhāng dìtiě piào","ko":"지하철 표 한 장 주세요.","en":"One subway ticket, please.","ja":"地下鉄の切符を一枚ください。"},{"id":"ph_shop_price","cat":"shop","zh":"这个多少钱？","pinyin":"zhège duōshao qián","ko":"이거 얼마예요?","en":"How much is this?","ja":"これはいくらですか？"},{"id":"ph_shop_cheaper","cat":"shop","zh":"太贵了，便宜一点吧。","pinyin":"tài guì le, piányi yīdiǎn ba","ko":"너무 비싸요, 좀 깎아주세요.","en":"Too expensive — a little cheaper, please.","ja":"高すぎます、少し安くしてください。"},{"id":"ph_shop_tryon","cat":"shop","zh":"可以试穿吗？","pinyin":"kěyǐ shìchuān ma","ko":"입어봐도 돼요?","en":"Can I try it on?","ja":"試着できますか？"},{"id":"ph_shop_size","cat":"shop","zh":"有大一号的吗？","pinyin":"yǒu dà yī hào de ma","ko":"한 사이즈 큰 거 있어요?","en":"Do you have a bigger size?","ja":"一つ上のサイズはありますか？"},{"id":"ph_shop_return","cat":"shop","zh":"可以退换吗？","pinyin":"kěyǐ tuìhuàn ma","ko":"교환·환불 돼요?","en":"Can I return or exchange this?","ja":"返品・交換はできますか？"},{"id":"ph_hotel_checkin","cat":"hotel","zh":"我要办理入住。","pinyin":"wǒ yào bànlǐ rùzhù","ko":"체크인할게요.","en":"I'd like to check in.","ja":"チェックインをお願いします。"},{"id":"ph_hotel_luggage","cat":"hotel","zh":"可以寄存行李吗？","pinyin":"kěyǐ jìcún xíngli ma","ko":"짐 좀 맡길 수 있어요?","en":"Can you store my luggage?","ja":"荷物を預かってもらえますか？"},{"id":"ph_hotel_taxi","cat":"hotel","zh":"请帮我叫一辆出租车。","pinyin":"qǐng bāng wǒ jiào yī liàng chūzūchē","ko":"택시 좀 불러주세요.","en":"Please call me a taxi.","ja":"タクシーを呼んでください。"},{"id":"ph_hotel_hotwater","cat":"hotel","zh":"房间没有热水。","pinyin":"fángjiān méiyǒu rèshuǐ","ko":"방에 온수가 안 나와요.","en":"There is no hot water in the room.","ja":"部屋にお湯が出ません。"},{"id":"ph_hotel_latecheckout","cat":"hotel","zh":"可以晚一点退房吗？","pinyin":"kěyǐ wǎn yīdiǎn tuìfáng ma","ko":"조금 늦게 체크아웃 돼요?","en":"Can I check out a little later?","ja":"少し遅めにチェックアウトできますか？"},{"id":"ph_emg_help","cat":"emg","zh":"请帮帮我！","pinyin":"qǐng bāngbang wǒ","ko":"도와주세요!","en":"Please help me!","ja":"助けてください！"},{"id":"ph_emg_sick","cat":"emg","zh":"我不舒服。","pinyin":"wǒ bù shūfu","ko":"몸이 안 좋아요.","en":"I don't feel well.","ja":"気分が良くありません。"},{"id":"ph_emg_ambulance","cat":"emg","zh":"请叫救护车。","pinyin":"qǐng jiào jiùhùchē","ko":"구급차 불러주세요.","en":"Please call an ambulance.","ja":"救急車を呼んでください。"},{"id":"ph_emg_hospital","cat":"emg","zh":"最近的医院在哪里？","pinyin":"zuìjìn de yīyuàn zài nǎlǐ","ko":"가장 가까운 병원이 어디예요?","en":"Where is the nearest hospital?","ja":"一番近い病院はどこですか？"},{"id":"ph_emg_passport","cat":"emg","zh":"我丢了护照。","pinyin":"wǒ diū le hùzhào","ko":"여권을 잃어버렸어요.","en":"I lost my passport.","ja":"パスポートをなくしました。"}],"menu":{"code":"CN","name":{"ko":"중국","en":"China","ja":"中国","zh":"中国"},"lang":"zh-CN","flag":"🇨🇳","categories":[{"id":"cook","icon":"🍳","label":{"ko":"조리법","en":"Cooking","ja":"調理法","zh":"烹饪方式"}},{"id":"taste","icon":"🌶️","label":{"ko":"맛·향","en":"Taste & Aroma","ja":"味・香り","zh":"味道·香气"}},{"id":"meat","icon":"🍖","label":{"ko":"고기·해산물","en":"Meat & Seafood","ja":"肉・海鮮","zh":"肉·海鲜"}},{"id":"veg","icon":"🥬","label":{"ko":"채소·재료","en":"Veggies & Pantry","ja":"野菜・食材","zh":"蔬菜·食材"}},{"id":"staple","icon":"🍚","label":{"ko":"주식·요리","en":"Staple & Dish","ja":"主食・料理","zh":"主食·料理"}}],"menuCats":[{"id":"classic","icon":"🥘","label":{"ko":"클래식 요리","en":"Classic Dishes","ja":"定番料理","zh":"经典菜"}},{"id":"dimsum","icon":"🥟","label":{"ko":"딤섬·만두","en":"Dim Sum & Buns","ja":"点心・包子","zh":"点心·包子"}},{"id":"grill","icon":"🍢","label":{"ko":"꼬치·구이","en":"Grill & Skewers","ja":"串焼き・焼き物","zh":"烧烤·串"}},{"id":"crayfish","icon":"🦞","label":{"ko":"가재(룽샤)","en":"Crawfish","ja":"ザリガニ","zh":"小龙虾"}},{"id":"fish","icon":"🐟","label":{"ko":"생선구이","en":"Grilled Fish","ja":"焼き魚","zh":"烤鱼"}},{"id":"hotpot","icon":"🍲","label":{"ko":"훠궈","en":"Hot Pot","ja":"火鍋","zh":"火锅"}},{"id":"duck","icon":"🦆","label":{"ko":"베이징덕","en":"Peking Duck","ja":"北京ダック","zh":"北京烤鸭"}},{"id":"drink","icon":"🥤","label":{"ko":"음료","en":"Drinks","ja":"飲み物","zh":"饮品"}}],"words":[{"id":"q_chao","cat":"cook","hanzi":"炒","pinyin":"chǎo","hangul":"차오","ko":"볶을 초","en":"stir-fry","ja":"炒める（いためる）","zh":"翻炒、炒","examples":[{"hanzi":"蛋炒饭","ko":"계란 볶음밥","en":"Egg fried rice","ja":"卵チャーハン","zh":"蛋炒饭","audio":"m_friedrice"},{"hanzi":"扬州炒饭","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯","zh":"扬州炒饭","audio":"m_yangzhouchaofan"}]},{"id":"q_kao","cat":"cook","hanzi":"烤","pinyin":"kǎo","hangul":"카오","ko":"구울 고","en":"roast / grill","ja":"焼く（やく）","zh":"烤、烧烤","examples":[{"hanzi":"北京烤鸭","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","zh":"北京烤鸭","audio":"m_peking_duck"},{"hanzi":"烤羊肉串","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","zh":"烤羊肉串","audio":"m_kaoyangrouchuan"}]},{"id":"q_zheng","cat":"cook","hanzi":"蒸","pinyin":"zhēng","hangul":"정","ko":"찔 증","en":"steam","ja":"蒸す（むす）","zh":"蒸","examples":[{"hanzi":"蒸饺","ko":"찐만두","en":"Steamed dumplings","ja":"蒸し餃子","zh":"蒸饺","audio":"ex_cn_q_zheng_1"},{"hanzi":"蒸鱼","ko":"찐 생선","en":"Steamed fish","ja":"蒸し魚","zh":"蒸鱼","audio":"ex_cn_q_zheng_2"}]},{"id":"q_zha","cat":"cook","hanzi":"炸","pinyin":"zhá","hangul":"자","ko":"튀길 작","en":"deep-fry","ja":"揚げる（あげる）","zh":"炸、油炸","examples":[{"hanzi":"炸鸡","ko":"튀긴 닭","en":"Fried chicken","ja":"フライドチキン","zh":"炸鸡","audio":"ex_cn_q_zha_1"},{"hanzi":"炸春卷","ko":"튀김 춘권","en":"Fried spring rolls","ja":"揚げ春巻き","zh":"炸春卷","audio":"ex_cn_q_zha_2"}]},{"id":"q_dun","cat":"cook","hanzi":"炖","pinyin":"dùn","hangul":"뚠","ko":"푹 삶을 돈","en":"stew / braise","ja":"煮込む（にこむ）","zh":"炖、焖","examples":[{"hanzi":"炖牛肉","ko":"소고기 뭉근 조림","en":"Beef stew","ja":"牛肉煮込み","zh":"炖牛肉","audio":"ex_cn_q_dun_1"},{"hanzi":"炖汤","ko":"뭉근한 탕","en":"Slow-cooked soup","ja":"煮込みスープ","zh":"炖汤","audio":"ex_cn_q_dun_2"}]},{"id":"q_zhu","cat":"cook","hanzi":"煮","pinyin":"zhǔ","hangul":"주","ko":"삶을 자","en":"boil / poach","ja":"茹でる（ゆでる）","zh":"煮、煮制","examples":[{"hanzi":"水煮鱼","ko":"매운 생선탕 (쓰촨식)","en":"Sichuan poached fish","ja":"四川風茹で魚","zh":"水煮鱼","audio":"ex_cn_q_zhu_1"},{"hanzi":"煮鸡蛋","ko":"삶은 달걀","en":"Boiled egg","ja":"ゆで卵","zh":"煮鸡蛋","audio":"ex_cn_q_zhu_2"}]},{"id":"q_jian","cat":"cook","hanzi":"煎","pinyin":"jiān","hangul":"지엔","ko":"지질 전","en":"pan-fry","ja":"焼く・揚げ焼き","zh":"煎","examples":[{"hanzi":"生煎包","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","zh":"生煎包","audio":"m_shengjianbao"},{"hanzi":"煎饼果子","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese crepe)","ja":"煎餅果子（中国式クレープ）","zh":"煎饼果子","audio":"m_jianbing"}]},{"id":"q_men","cat":"cook","hanzi":"焖","pinyin":"mèn","hangul":"먼","ko":"뜸 들일 민","en":"braise (covered)","ja":"蒸し煮にする","zh":"焖（盖盖慢煮）","examples":[{"hanzi":"黄焖鸡","ko":"황먼지 (간장 닭조림)","en":"Braised chicken","ja":"黄焖鶏","zh":"黄焖鸡","audio":"ex_cn_q_men_1"},{"hanzi":"焖饭","ko":"뜸 들인 밥","en":"Braised rice","ja":"炊き込みご飯","zh":"焖饭","audio":"ex_cn_q_men_2"}]},{"id":"q_ban","cat":"cook","hanzi":"拌","pinyin":"bàn","hangul":"반","ko":"섞을 반","en":"mix / toss","ja":"和える（あえる）","zh":"拌、搅拌","examples":[{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","zh":"葱油拌面","audio":"m_congyoubanmian"},{"hanzi":"凉拌黄瓜","ko":"오이무침","en":"Smashed cucumber salad","ja":"冷やしきゅうり","zh":"凉拌黄瓜","audio":"ex_cn_q_ban_2"}]},{"id":"q_lu","cat":"cook","hanzi":"卤","pinyin":"lǔ","hangul":"루","ko":"절일 로","en":"braise in spiced soy","ja":"醤油煮（しょうゆに）","zh":"卤（五香酱油卤煮）","examples":[{"hanzi":"卤肉饭","ko":"루러우판 (돼지고기 덮밥)","en":"Braised pork rice","ja":"魯肉飯","zh":"卤肉饭","audio":"ex_cn_q_lu_1"},{"hanzi":"卤蛋","ko":"간장 조림 달걀","en":"Braised egg","ja":"煮卵","zh":"卤蛋","audio":"ex_cn_q_lu_2"}]},{"id":"q_tang4","cat":"cook","hanzi":"烫","pinyin":"tàng","hangul":"탕","ko":"데칠 탕","en":"blanch / scald","ja":"茹でる・火を通す","zh":"烫、焯","examples":[{"hanzi":"麻辣烫","ko":"마라탕","en":"Malatang (spicy hot pot)","ja":"麻辣湯（マーラータン）","zh":"麻辣烫","audio":"ex_cn_q_tang4_1"},{"hanzi":"烫青菜","ko":"데친 채소","en":"Blanched greens","ja":"青菜のお浸し","zh":"烫青菜","audio":"ex_cn_q_tang4_2"}]},{"id":"q_shao","cat":"cook","hanzi":"烧","pinyin":"shāo","hangul":"샤오","ko":"태울/조릴 소","en":"braise / roast","ja":"煮る・焼く","zh":"烧、红烧","examples":[{"hanzi":"红烧肉","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","zh":"红烧肉","audio":"m_hongshaorou"},{"hanzi":"叉烧包","ko":"차슈바오 (달콤한 돼지고기 찐빵)","en":"BBQ pork bun","ja":"叉焼包（チャーシューまん）","zh":"叉烧包","audio":"m_chashaobao"}]},{"id":"q_la","cat":"taste","hanzi":"辣","pinyin":"là","hangul":"라","ko":"매울 랄","en":"spicy","ja":"辛い（からい）","zh":"辣","examples":[{"hanzi":"麻辣小龙虾","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ","zh":"麻辣小龙虾","audio":"m_crayfish_mala"},{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤","audio":"m_suanlatang"}]},{"id":"q_tian","cat":"taste","hanzi":"甜","pinyin":"tián","hangul":"티엔","ko":"달 첨","en":"sweet","ja":"甘い（あまい）","zh":"甜","examples":[{"hanzi":"甜面酱","ko":"톈몐장 (달콤한 된장 소스)","en":"Sweet bean sauce","ja":"甘味噌だれ","zh":"甜面酱","audio":"ex_cn_q_tian_1"},{"hanzi":"甜品","ko":"디저트","en":"Dessert","ja":"デザート","zh":"甜品","audio":"ex_cn_q_tian_2"}]},{"id":"q_suan","cat":"taste","hanzi":"酸","pinyin":"suān","hangul":"쏸","ko":"실 산","en":"sour","ja":"酸っぱい（すっぱい）","zh":"酸","examples":[{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤","audio":"m_suanlatang"},{"hanzi":"酸梅汤","ko":"산매탕 (신매 음료)","en":"Sour plum drink","ja":"酸梅湯","zh":"酸梅汤","audio":"m_plum_juice"}]},{"id":"q_xian","cat":"taste","hanzi":"咸","pinyin":"xián","hangul":"시엔","ko":"짤 함","en":"salty","ja":"塩辛い（しおからい）","zh":"咸","examples":[{"hanzi":"咸豆浆","ko":"짠 두유","en":"Savory soy milk","ja":"塩味の豆乳","zh":"咸豆浆","audio":"ex_cn_q_xian_1"},{"hanzi":"咸鸭蛋","ko":"짠 오리알","en":"Salted duck egg","ja":"塩漬けアヒル卵","zh":"咸鸭蛋","audio":"ex_cn_q_xian_2"}]},{"id":"q_ma","cat":"taste","hanzi":"麻","pinyin":"má","hangul":"마","ko":"얼얼할 마","en":"numbing (Sichuan pepper)","ja":"痺れる（しびれる）","zh":"麻（花椒的麻）","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐","audio":"m_mapo"},{"hanzi":"麻辣锅","ko":"마라 육수 훠궈","en":"Spicy mala hot pot","ja":"麻辣火鍋（マーラー火鍋）","zh":"麻辣锅","audio":"m_hotpot_mala"}]},{"id":"q_xian1","cat":"taste","hanzi":"鲜","pinyin":"xiān","hangul":"시엔","ko":"고울/감칠 선","en":"fresh / umami","ja":"新鮮・旨み（あまみ）","zh":"鲜、鲜美","examples":[{"hanzi":"鲜肉小笼包","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings","ja":"鮮肉小籠包（豚肉の小籠包）","zh":"鲜肉小笼包","audio":"m_xlb_pork"},{"hanzi":"海鲜","ko":"해산물","en":"Seafood","ja":"海鮮","zh":"海鲜","audio":"ex_cn_q_xian1_2"}]},{"id":"q_xiang","cat":"taste","hanzi":"香","pinyin":"xiāng","hangul":"시앙","ko":"향기 향","en":"fragrant","ja":"香りがよい","zh":"香、香味","examples":[{"hanzi":"鱼香肉丝","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲","zh":"鱼香肉丝","audio":"m_yuxiangrousi"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼","audio":"m_fish_garlic"}]},{"id":"q_cui","cat":"taste","hanzi":"脆","pinyin":"cuì","hangul":"추이","ko":"연할/바삭할 취","en":"crispy","ja":"サクサク・パリッ","zh":"脆、酥脆","examples":[{"hanzi":"脆皮烤鸭","ko":"바삭한 껍질 구운 오리","en":"Crispy-skin roast duck","ja":"パリパリ皮のローストダック","zh":"脆皮烤鸭","audio":"ex_cn_q_cui_1"},{"hanzi":"脆黄瓜","ko":"아삭 오이","en":"Crisp cucumber","ja":"歯ごたえのあるきゅうり","zh":"脆黄瓜","audio":"ex_cn_q_cui_2"}]},{"id":"q_nen","cat":"taste","hanzi":"嫩","pinyin":"nèn","hangul":"넌","ko":"어릴/부드러울 눈","en":"tender","ja":"柔らかい（やわらかい）","zh":"嫩、软嫩","examples":[{"hanzi":"嫩豆腐","ko":"연두부","en":"Silken tofu","ja":"絹ごし豆腐","zh":"嫩豆腐","audio":"ex_cn_q_nen_1"},{"hanzi":"嫩牛肉","ko":"연한 소고기","en":"Tender beef","ja":"柔らか牛肉","zh":"嫩牛肉","audio":"ex_cn_q_nen_2"}]},{"id":"q_bing","cat":"taste","hanzi":"冰","pinyin":"bīng","hangul":"빙","ko":"얼음 빙","en":"ice / iced","ja":"氷・冷たい","zh":"冰、冰凉","examples":[{"hanzi":"冰镇小龙虾","ko":"아이스 롱샤 (얼음 냉각 가재)","en":"Chilled crawfish","ja":"冷やしザリガニ","zh":"冰镇小龙虾","audio":"m_crayfish_ice"},{"hanzi":"冰糖","ko":"얼음사탕","en":"Rock sugar","ja":"氷砂糖","zh":"冰糖","audio":"ex_cn_q_bing_2"}]},{"id":"q_pig","cat":"meat","hanzi":"猪","pinyin":"zhū","hangul":"주","ko":"돼지 저","en":"pig / pork","ja":"豚（ぶた）","zh":"猪、猪肉","examples":[{"hanzi":"猪肉","ko":"돼지고기","en":"Pork","ja":"豚肉","zh":"猪肉","audio":"ex_cn_q_pig_1"},{"hanzi":"烤猪肉","ko":"돼지고기 구이","en":"Grilled pork","ja":"豚焼き","zh":"烤猪肉","audio":"ex_cn_q_pig_2"}]},{"id":"q_niu","cat":"meat","hanzi":"牛","pinyin":"niú","hangul":"니우","ko":"소 우","en":"cow / beef","ja":"牛（うし）","zh":"牛、牛肉","examples":[{"hanzi":"肥牛卷","ko":"소고기 롤 (마블링 소고기)","en":"Sliced fatty beef rolls","ja":"霜降り牛肉ロール","zh":"肥牛卷","audio":"m_beef_roll"},{"hanzi":"牛肉面","ko":"소고기 국수","en":"Beef noodle soup","ja":"牛肉麺","zh":"牛肉面","audio":"ex_cn_q_niu_2"}]},{"id":"q_yang","cat":"meat","hanzi":"羊","pinyin":"yáng","hangul":"양","ko":"양 양","en":"sheep / lamb","ja":"羊（ひつじ）","zh":"羊、羊肉","examples":[{"hanzi":"烤羊肉串","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","zh":"烤羊肉串","audio":"m_kaoyangrouchuan"},{"hanzi":"羊肉卷","ko":"양고기 롤","en":"Sliced lamb rolls","ja":"羊肉の薄切りロール","zh":"羊肉卷","audio":"m_lamb_roll"}]},{"id":"q_ji","cat":"meat","hanzi":"鸡","pinyin":"jī","hangul":"지","ko":"닭 계","en":"chicken","ja":"鶏（にわとり）","zh":"鸡、鸡肉","examples":[{"hanzi":"宫保鸡丁","ko":"궁보계정 (땅콩 닭볶음)","en":"Kung Pao chicken","ja":"宮保鶏丁","zh":"宫保鸡丁","audio":"m_kungpao"},{"hanzi":"烤鸡翅","ko":"닭날개 구이","en":"Grilled chicken wings","ja":"手羽先焼き","zh":"烤鸡翅","audio":"m_chicken_wing"}]},{"id":"q_ya","cat":"meat","hanzi":"鸭","pinyin":"yā","hangul":"야","ko":"오리 압","en":"duck","ja":"アヒル・鴨","zh":"鸭、鸭肉","examples":[{"hanzi":"北京烤鸭","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","zh":"北京烤鸭","audio":"m_peking_duck"},{"hanzi":"鸭蛋","ko":"오리알","en":"Duck egg","ja":"アヒル卵","zh":"鸭蛋","audio":"ex_cn_q_ya_2"}]},{"id":"q_yu","cat":"meat","hanzi":"鱼","pinyin":"yú","hangul":"위","ko":"고기 어","en":"fish","ja":"魚（さかな）","zh":"鱼","examples":[{"hanzi":"鱼香肉丝","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲","zh":"鱼香肉丝","audio":"m_yuxiangrousi"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼","audio":"m_fish_garlic"}]},{"id":"q_xia","cat":"meat","hanzi":"虾","pinyin":"xiā","hangul":"시아","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾","examples":[{"hanzi":"虾饺","ko":"하교 (새우 교자)","en":"Shrimp dumplings","ja":"海老餃子","zh":"虾饺","audio":"m_xiagjiao"},{"hanzi":"麻辣小龙虾","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ","zh":"麻辣小龙虾","audio":"m_crayfish_mala"}]},{"id":"q_xie","cat":"meat","hanzi":"蟹","pinyin":"xiè","hangul":"시에","ko":"게 해","en":"crab","ja":"カニ","zh":"蟹、螃蟹","examples":[{"hanzi":"蟹粉小笼包","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings","ja":"蟹粉小籠包（カニ入り小籠包）","zh":"蟹粉小笼包","audio":"m_xlb_crab"},{"hanzi":"螃蟹","ko":"게","en":"Crab","ja":"カニ","zh":"螃蟹","audio":"ex_cn_q_xie_2"}]},{"id":"q_rou","cat":"meat","hanzi":"肉","pinyin":"ròu","hangul":"러우","ko":"고기 육","en":"meat","ja":"肉（にく）","zh":"肉","examples":[{"hanzi":"红烧肉","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","zh":"红烧肉","audio":"m_hongshaorou"},{"hanzi":"回锅肉","ko":"훼이궈러우 (두 번 볶은 삼겹살)","en":"Twice-cooked pork","ja":"回鍋肉（ホイコーロー）","zh":"回锅肉","audio":"m_huiguorou"}]},{"id":"q_dan","cat":"meat","hanzi":"蛋","pinyin":"dàn","hangul":"딴","ko":"알 단","en":"egg","ja":"卵（たまご）","zh":"蛋、鸡蛋","examples":[{"hanzi":"番茄炒蛋","ko":"토마토 계란 볶음","en":"Tomato and egg stir-fry","ja":"トマトと卵の炒め物","zh":"番茄炒蛋","audio":"m_fanqiechaodan"},{"hanzi":"蛋挞","ko":"에그타르트","en":"Egg tart","ja":"エッグタルト","zh":"蛋挞","audio":"m_eggtart"}]},{"id":"q_cai","cat":"veg","hanzi":"菜","pinyin":"cài","hangul":"차이","ko":"나물 채","en":"vegetable / dish","ja":"野菜・料理","zh":"菜、蔬菜","examples":[{"hanzi":"白菜","ko":"배추","en":"Napa cabbage","ja":"白菜","zh":"白菜","audio":"ex_cn_q_cai_1"},{"hanzi":"青菜","ko":"청채소","en":"Green vegetables","ja":"青菜","zh":"青菜","audio":"ex_cn_q_cai_2"}]},{"id":"q_dou","cat":"veg","hanzi":"豆","pinyin":"dòu","hangul":"더우","ko":"콩 두","en":"bean","ja":"豆（まめ）","zh":"豆、豆子","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐","audio":"m_mapo"},{"hanzi":"豆芽","ko":"콩나물","en":"Bean sprouts","ja":"もやし","zh":"豆芽","audio":"ex_cn_q_dou_2"}]},{"id":"q_fu","cat":"veg","hanzi":"腐","pinyin":"fǔ","hangul":"푸","ko":"썩을/두부 부","en":"rotten (tofu)","ja":"腐る・豆腐","zh":"腐（豆腐）","examples":[{"hanzi":"麻婆豆腐","ko":"마파두부","en":"Mapo tofu","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐","audio":"m_mapo"},{"hanzi":"豆腐","ko":"두부","en":"Tofu","ja":"豆腐","zh":"豆腐","audio":"ex_cn_q_fu_2"}]},{"id":"q_gu","cat":"veg","hanzi":"菇","pinyin":"gū","hangul":"꾸","ko":"버섯 고","en":"mushroom","ja":"きのこ","zh":"菇、蘑菇","examples":[{"hanzi":"香菇","ko":"표고버섯","en":"Shiitake mushroom","ja":"椎茸","zh":"香菇","audio":"ex_cn_q_gu_1"},{"hanzi":"金针菇","ko":"팽이버섯","en":"Enoki mushroom","ja":"えのき","zh":"金针菇","audio":"ex_cn_q_gu_2"}]},{"id":"q_sun","cat":"veg","hanzi":"笋","pinyin":"sǔn","hangul":"쑨","ko":"죽순 순","en":"bamboo shoot","ja":"たけのこ","zh":"笋、竹笋","examples":[{"hanzi":"竹笋","ko":"죽순","en":"Bamboo shoots","ja":"竹の子","zh":"竹笋","audio":"ex_cn_q_sun_1"},{"hanzi":"笋尖","ko":"죽순 끝","en":"Bamboo shoot tips","ja":"たけのこ先端","zh":"笋尖","audio":"ex_cn_q_sun_2"}]},{"id":"q_garlic","cat":"veg","hanzi":"蒜","pinyin":"suàn","hangul":"쏸","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜、大蒜","examples":[{"hanzi":"蒜蓉小龙虾","ko":"마늘롱샤 (가재 마늘 볶음)","en":"Garlic crawfish","ja":"ガーリックザリガニ","zh":"蒜蓉小龙虾","audio":"m_crayfish_garlic"},{"hanzi":"蒜香烤鱼","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼","audio":"m_fish_garlic"}]},{"id":"q_cong","cat":"veg","hanzi":"葱","pinyin":"cōng","hangul":"총","ko":"파 총","en":"green onion","ja":"ねぎ","zh":"葱","examples":[{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","zh":"葱油拌面","audio":"m_congyoubanmian"},{"hanzi":"葱花","ko":"송송 썬 파","en":"Chopped scallion","ja":"刻みねぎ","zh":"葱花","audio":"ex_cn_q_cong_2"}]},{"id":"q_jiang1","cat":"veg","hanzi":"姜","pinyin":"jiāng","hangul":"지앙","ko":"생강 강","en":"ginger","ja":"しょうが","zh":"姜","examples":[{"hanzi":"姜茶","ko":"생강차","en":"Ginger tea","ja":"しょうが茶","zh":"姜茶","audio":"ex_cn_q_jiang1_1"},{"hanzi":"姜丝","ko":"생강채","en":"Shredded ginger","ja":"せん切りしょうが","zh":"姜丝","audio":"ex_cn_q_jiang1_2"}]},{"id":"q_jiao","cat":"veg","hanzi":"椒","pinyin":"jiāo","hangul":"지아오","ko":"산초/고추 초","en":"pepper (chili / Sichuan)","ja":"唐辛子・山椒","zh":"椒（辣椒/花椒）","examples":[{"hanzi":"花椒","ko":"화자오 (산초)","en":"Sichuan pepper","ja":"花椒","zh":"花椒","audio":"ex_cn_q_jiao_1"},{"hanzi":"青椒","ko":"피망","en":"Green pepper","ja":"ピーマン","zh":"青椒","audio":"ex_cn_q_jiao_2"}]},{"id":"q_jiang4","cat":"veg","hanzi":"酱","pinyin":"jiàng","hangul":"지앙","ko":"장 장","en":"sauce / paste","ja":"ソース・味噌","zh":"酱、酱料","examples":[{"hanzi":"京酱肉丝","ko":"경장육사 (달콤한 된장소스 돼지고기채)","en":"Shredded pork in sweet bean sauce","ja":"京醤肉絲","zh":"京酱肉丝","audio":"m_jingjiang"},{"hanzi":"酱油","ko":"간장","en":"Soy sauce","ja":"醤油","zh":"酱油","audio":"ex_cn_q_jiang4_2"}]},{"id":"q_cu","cat":"veg","hanzi":"醋","pinyin":"cù","hangul":"추","ko":"초 초","en":"vinegar","ja":"酢（す）","zh":"醋","examples":[{"hanzi":"糖醋里脊","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊","zh":"糖醋里脊","audio":"m_tangculiji"},{"hanzi":"陈醋","ko":"묵은 식초","en":"Aged vinegar","ja":"黒酢","zh":"陈醋","audio":"ex_cn_q_cu_2"}]},{"id":"q_tang2","cat":"veg","hanzi":"糖","pinyin":"táng","hangul":"탕","ko":"엿/설탕 당","en":"sugar","ja":"砂糖（さとう）","zh":"糖、砂糖","examples":[{"hanzi":"糖醋里脊","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊","zh":"糖醋里脊","audio":"m_tangculiji"},{"hanzi":"白糖","ko":"흰 설탕","en":"White sugar","ja":"砂糖","zh":"白糖","audio":"ex_cn_q_tang2_2"}]},{"id":"q_tang","cat":"staple","hanzi":"汤","pinyin":"tāng","hangul":"탕","ko":"끓일/국 탕","en":"soup","ja":"スープ・汁","zh":"汤","examples":[{"hanzi":"酸辣汤","ko":"산라탕 (새콤매운 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤","audio":"m_suanlatang"},{"hanzi":"清汤锅","ko":"맑은 육수 훠궈","en":"Clear broth hot pot","ja":"あっさり火鍋","zh":"清汤锅","audio":"m_hotpot_clear"}]},{"id":"q_zhou","cat":"staple","hanzi":"粥","pinyin":"zhōu","hangul":"저우","ko":"죽 죽","en":"porridge / congee","ja":"お粥（おかゆ）","zh":"粥、稀饭","examples":[{"hanzi":"艇仔粥","ko":"팅짜이저우 (광둥식 해물 죽)","en":"Sampan congee","ja":"艇仔粥（広東風海鮮お粥）","zh":"艇仔粥","audio":"m_tingzaizhou"},{"hanzi":"白粥","ko":"흰죽","en":"Plain rice porridge","ja":"白粥","zh":"白粥","audio":"ex_cn_q_zhou_2"}]},{"id":"q_fan","cat":"staple","hanzi":"饭","pinyin":"fàn","hangul":"판","ko":"밥 반","en":"rice / meal","ja":"ご飯（ごはん）","zh":"饭、米饭","examples":[{"hanzi":"扬州炒饭","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯","zh":"扬州炒饭","audio":"m_yangzhouchaofan"},{"hanzi":"米饭","ko":"쌀밥","en":"Steamed rice","ja":"白ご飯","zh":"米饭","audio":"ex_cn_q_fan_2"}]},{"id":"q_mian","cat":"staple","hanzi":"面","pinyin":"miàn","hangul":"미엔","ko":"국수 면","en":"noodles","ja":"麺（めん）","zh":"面、面条","examples":[{"hanzi":"担担面","ko":"단단몐 (땅콩·고추 소스 비빔국수)","en":"Dan dan noodles","ja":"担々麺（タンタンメン）","zh":"担担面","audio":"m_dandanmian"},{"hanzi":"葱油拌面","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺","zh":"葱油拌面","audio":"m_congyoubanmian"}]},{"id":"q_fen","cat":"staple","hanzi":"粉","pinyin":"fěn","hangul":"펀","ko":"가루 분","en":"rice noodle / powder","ja":"粉・春雨","zh":"粉、米粉","examples":[{"hanzi":"蟹粉小笼包","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings","ja":"蟹粉小籠包（カニ入り小籠包）","zh":"蟹粉小笼包","audio":"m_xlb_crab"},{"hanzi":"蒜蓉粉丝扇贝","ko":"마늘 가리비 구이 (당면 곁들임)","en":"Garlic scallops with glass noodles","ja":"ガーリック帆立の春雨蒸し","zh":"蒜蓉粉丝扇贝","audio":"m_scallop"}]},{"id":"q_jiao3","cat":"staple","hanzi":"饺","pinyin":"jiǎo","hangul":"지아오","ko":"교자 교","en":"dumpling","ja":"餃子（ぎょうざ）","zh":"饺、饺子","examples":[{"hanzi":"虾饺","ko":"하교 (새우 교자)","en":"Shrimp dumplings","ja":"海老餃子","zh":"虾饺","audio":"m_xiagjiao"},{"hanzi":"饺子","ko":"만두","en":"Dumplings","ja":"餃子","zh":"饺子","audio":"ex_cn_q_jiao3_2"}]},{"id":"q_bao","cat":"staple","hanzi":"包","pinyin":"bāo","hangul":"바오","ko":"쌀/만두 포","en":"bun / wrap","ja":"包子・包む","zh":"包、包子","examples":[{"hanzi":"鲜肉小笼包","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings","ja":"鮮肉小籠包","zh":"鲜肉小笼包","audio":"m_xlb_pork"},{"hanzi":"生煎包","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","zh":"生煎包","audio":"m_shengjianbao"}]},{"id":"q_bing3","cat":"staple","hanzi":"饼","pinyin":"bǐng","hangul":"빙","ko":"떡/전 병","en":"flatbread / pancake","ja":"餅・パンケーキ","zh":"饼、煎饼","examples":[{"hanzi":"煎饼果子","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese crepe)","ja":"煎餅果子（中国式クレープ）","zh":"煎饼果子","audio":"m_jianbing"},{"hanzi":"葱油饼","ko":"파기름 전병","en":"Scallion pancake","ja":"葱油餅","zh":"葱油饼","audio":"ex_cn_q_bing3_2"}]},{"id":"q_mi","cat":"staple","hanzi":"米","pinyin":"mǐ","hangul":"미","ko":"쌀 미","en":"rice / grain","ja":"米（こめ）","zh":"米、大米","examples":[{"hanzi":"红米肠","ko":"홍미창 (빨간 쌀가루 바삭 롤)","en":"Red rice noodle roll","ja":"紅米腸","zh":"红米肠","audio":"m_hongmichang"},{"hanzi":"烤玉米","ko":"옥수수 구이","en":"Grilled corn","ja":"焼きとうもろこし","zh":"烤玉米","audio":"m_corn"}]},{"id":"q_nai","cat":"staple","hanzi":"奶","pinyin":"nǎi","hangul":"나이","ko":"젖/우유 내","en":"milk","ja":"乳・ミルク","zh":"奶、牛奶","examples":[{"hanzi":"奶茶","ko":"밀크티","en":"Milk tea","ja":"ミルクティー","zh":"奶茶","audio":"m_milktea"},{"hanzi":"酸奶","ko":"요구르트","en":"Yogurt","ja":"ヨーグルト","zh":"酸奶","audio":"ex_cn_q_nai_2"}]}],"menus":[{"id":"m_kungpao","cat":"classic","hanzi":"宫保鸡丁","pinyin":"gōng bǎo jī dīng","hangul":"궁보계정","ko":"궁보계정 (땅콩 닭볶음)","en":"Kung Pao chicken","ja":"宮保鶏丁（鶏肉とピーナッツの炒め物）","zh":"宫保鸡丁（花生炒鸡丁）","tokens":[{"h":"宫","p":"gōng","ko":"궁궐 궁","en":"palace","ja":"宮","zh":"宫殿"},{"h":"保","p":"bǎo","ko":"지킬 보","en":"protect","ja":"保つ","zh":"保护"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏","zh":"鸡"},{"h":"丁","p":"dīng","ko":"깍둑썰기 정","en":"diced cubes","ja":"角切り","zh":"切成小方块的肉或菜"}]},{"id":"m_mapo","cat":"classic","hanzi":"麻婆豆腐","pinyin":"má pó dòu fu","hangul":"마파두부","ko":"마파두부","en":"Mapo tofu (spicy braised tofu)","ja":"麻婆豆腐（マーボー豆腐）","zh":"麻婆豆腐（麻辣烧豆腐）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ","zh":"麻（花椒）"},{"h":"婆","p":"pó","ko":"할머니 파","en":"old woman","ja":"おばあさん","zh":"老婆婆"},{"h":"豆","p":"dòu","ko":"콩 두","en":"bean","ja":"豆","zh":"豆（豆子）"},{"h":"腐","p":"fǔ","ko":"두부 부","en":"tofu","ja":"豆腐","zh":"豆腐的腐"}]},{"id":"m_yuxiangrousi","cat":"classic","hanzi":"鱼香肉丝","pinyin":"yú xiāng ròu sī","hangul":"어향육사","ko":"어향육사 (매콤새콤 돼지고기채 볶음)","en":"Fish-fragrant shredded pork","ja":"魚香肉絲（豚肉の細切り炒め）","zh":"鱼香肉丝（酸甜辣肉丝）","tokens":[{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚","zh":"鱼"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り","zh":"细丝"}]},{"id":"m_huiguorou","cat":"classic","hanzi":"回锅肉","pinyin":"huí guō ròu","hangul":"훼이궈러우","ko":"훼이궈러우 (두 번 볶은 삼겹살)","en":"Twice-cooked pork","ja":"回鍋肉（ホイコーロー）","zh":"回锅肉（二次煸炒五花肉）","tokens":[{"h":"回","p":"huí","ko":"돌아올 회","en":"return","ja":"戻る","zh":"回（再次）"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"}]},{"id":"m_hongshaorou","cat":"classic","hanzi":"红烧肉","pinyin":"hóng shāo ròu","hangul":"홍소육","ko":"홍소육 (간장 조림 삼겹살)","en":"Red-braised pork belly","ja":"紅焼肉（豚バラの醤油煮込み）","zh":"红烧肉（酱油炖五花肉）","tokens":[{"h":"红","p":"hóng","ko":"붉을 홍","en":"red","ja":"赤","zh":"红"},{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る","zh":"烧（炖、烤）"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"}]},{"id":"m_tangculiji","cat":"classic","hanzi":"糖醋里脊","pinyin":"táng cù lǐ jǐ","hangul":"탕추리지","ko":"탕추리지 (새콤달콤 등심 튀김)","en":"Sweet and sour pork tenderloin","ja":"糖醋里脊（豚ヒレ肉の甘酢あんかけ）","zh":"糖醋里脊（糖醋猪里脊）","tokens":[{"h":"糖","p":"táng","ko":"엿 당","en":"sugar","ja":"砂糖","zh":"糖"},{"h":"醋","p":"cù","ko":"식초 초","en":"vinegar","ja":"酢","zh":"醋"},{"h":"里","p":"lǐ","ko":"안 리","en":"inside","ja":"中","zh":"里面"},{"h":"脊","p":"jǐ","ko":"등골 척","en":"loin","ja":"背","zh":"里脊肉"}]},{"id":"m_fanqiechaodan","cat":"classic","hanzi":"番茄炒蛋","pinyin":"fān qié chǎo dàn","hangul":"판치에차오단","ko":"토마토 계란 볶음","en":"Tomato and egg stir-fry","ja":"トマトと卵の炒め物","zh":"番茄炒蛋（西红柿炒鸡蛋）","tokens":[{"h":"番","p":"fān","ko":"번갈아 번","en":"foreign","ja":"番","zh":"番（番茄）"},{"h":"茄","p":"qié","ko":"가지 가","en":"eggplant","ja":"なす","zh":"茄（番茄、茄子）"},{"h":"炒","p":"chǎo","ko":"볶을 초","en":"stir-fry","ja":"炒める","zh":"炒"},{"h":"蛋","p":"dàn","ko":"알 단","en":"egg","ja":"卵","zh":"蛋"}]},{"id":"m_yangzhouchaofan","cat":"classic","hanzi":"扬州炒饭","pinyin":"yáng zhōu chǎo fàn","hangul":"양저우차오판","ko":"양주 볶음밥","en":"Yangzhou fried rice","ja":"揚州炒飯（ヤンジョウチャーハン）","zh":"扬州炒饭（扬州式蛋炒饭）","tokens":[{"h":"扬","p":"yáng","ko":"오를 양","en":"raise","ja":"揚げる","zh":"扬（扬州）"},{"h":"州","p":"zhōu","ko":"고을 주","en":"prefecture","ja":"州","zh":"州（扬州）"},{"h":"炒","p":"chǎo","ko":"볶을 초","en":"stir-fry","ja":"炒める","zh":"炒"},{"h":"饭","p":"fàn","ko":"밥 반","en":"rice","ja":"ご飯","zh":"饭"}]},{"id":"m_suanlatang","cat":"classic","hanzi":"酸辣汤","pinyin":"suān là tāng","hangul":"쏸라탕","ko":"산라탕 (새콤매운 중국식 수프)","en":"Hot and sour soup","ja":"酸辣湯（サンラータン）","zh":"酸辣汤（酸辣浓汤）","tokens":[{"h":"酸","p":"suān","ko":"실 산","en":"sour","ja":"酸っぱい","zh":"酸"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ","zh":"汤"}]},{"id":"m_dandanmian","cat":"classic","hanzi":"担担面","pinyin":"dàn dàn miàn","hangul":"단단몐","ko":"단단몐 (땅콩·고추 소스 비빔국수)","en":"Dan dan noodles","ja":"担々麺（タンタンメン）","zh":"担担面（芝麻辣酱拌面）","tokens":[{"h":"担","p":"dàn","ko":"짊어질 담","en":"carry","ja":"担ぐ","zh":"担（挑担）"},{"h":"担","p":"dàn","ko":"짊어질 담","en":"carry","ja":"担ぐ","zh":"担（挑担）"},{"h":"面","p":"miàn","ko":"국수 면","en":"noodles","ja":"麺","zh":"面（面条）"}]},{"id":"m_jingjiang","cat":"classic","hanzi":"京酱肉丝","pinyin":"jīng jiàng ròu sī","hangul":"징장러우쓰","ko":"경장육사 (달콤한 된장소스 돼지고기채 볶음)","en":"Shredded pork in sweet bean sauce","ja":"京醤肉絲（豚肉の甘味噌炒め）","zh":"京酱肉丝（甜面酱炒肉丝）","tokens":[{"h":"京","p":"jīng","ko":"서울 경","en":"capital","ja":"京","zh":"京（北京）"},{"h":"酱","p":"jiàng","ko":"장 장","en":"sauce","ja":"ソース","zh":"酱"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り","zh":"细丝"}]},{"id":"m_xlb_pork","cat":"dimsum","hanzi":"鲜肉小笼包","pinyin":"xiān ròu xiǎo lóng bāo","hangul":"시엔러우샤오롱바오","ko":"생돼지고기 샤오롱바오","en":"Pork soup dumplings (xiaolongbao)","ja":"鮮肉小籠包（豚肉の小籠包）","zh":"鲜肉小笼包（猪肉汤包）","tokens":[{"h":"鲜","p":"xiān","ko":"신선할 선","en":"fresh","ja":"新鮮","zh":"鲜"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"笼","p":"lóng","ko":"대롱 롱","en":"steamer basket","ja":"籠","zh":"蒸笼"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_xlb_crab","cat":"dimsum","hanzi":"蟹粉小笼包","pinyin":"xiè fěn xiǎo lóng bāo","hangul":"시에펀샤오롱바오","ko":"게살 샤오롱바오","en":"Crab roe soup dumplings (xiaolongbao)","ja":"蟹粉小籠包（カニ入り小籠包）","zh":"蟹粉小笼包（蟹黄汤包）","tokens":[{"h":"蟹","p":"xiè","ko":"게 해","en":"crab","ja":"カニ","zh":"蟹"},{"h":"粉","p":"fěn","ko":"가루 분","en":"rice noodle","ja":"粉","zh":"粉（粉丝、粉末）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"笼","p":"lóng","ko":"대롱 롱","en":"steamer basket","ja":"籠","zh":"蒸笼"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_shengjianbao","cat":"dimsum","hanzi":"生煎包","pinyin":"shēng jiān bāo","hangul":"성지엔바오","ko":"생선반 (바삭한 군만두)","en":"Pan-fried pork buns","ja":"生煎包（焼き小籠包）","zh":"生煎包（香煎猪肉包）","tokens":[{"h":"生","p":"shēng","ko":"날 생","en":"raw","ja":"生","zh":"生"},{"h":"煎","p":"jiān","ko":"지질 전","en":"pan-fry","ja":"焼く","zh":"煎"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_congyoubanmian","cat":"dimsum","hanzi":"葱油拌面","pinyin":"cōng yóu bàn miàn","hangul":"충요우반몐","ko":"파기름 비빔면","en":"Scallion oil noodles","ja":"葱油拌麺（ねぎ油の和え麺）","zh":"葱油拌面（葱油拌面）","tokens":[{"h":"葱","p":"cōng","ko":"파 총","en":"scallion","ja":"ねぎ","zh":"葱"},{"h":"油","p":"yóu","ko":"기름 유","en":"oil","ja":"油","zh":"油"},{"h":"拌","p":"bàn","ko":"섞을 반","en":"mix","ja":"和える","zh":"拌"},{"h":"面","p":"miàn","ko":"국수 면","en":"noodles","ja":"麺","zh":"面（面条）"}]},{"id":"m_xiagjiao","cat":"dimsum","hanzi":"虾饺","pinyin":"xiā jiǎo","hangul":"시아지아오","ko":"하교 (새우 교자)","en":"Shrimp dumplings (har gow)","ja":"海老餃子（ハーガウ）","zh":"虾饺（虾仁蒸饺）","tokens":[{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"},{"h":"饺","p":"jiǎo","ko":"만두 교","en":"dumpling","ja":"餃子","zh":"饺（饺子）"}]},{"id":"m_shaomai","cat":"dimsum","hanzi":"烧卖","pinyin":"shāo mài","hangul":"샤오마이","ko":"샤오마이 (찜만두)","en":"Siu mai (steamed pork dumplings)","ja":"焼売（シューマイ）","zh":"烧卖（猪肉烧卖）","tokens":[{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る","zh":"烧（炖、烤）"},{"h":"卖","p":"mài","ko":"팔 매","en":"sell","ja":"売る","zh":"卖（烧卖的卖）"}]},{"id":"m_hongmichang","cat":"dimsum","hanzi":"红米肠","pinyin":"hóng mǐ cháng","hangul":"홍미창","ko":"홍미창 (빨간 쌀가루 바삭 롤)","en":"Red rice noodle roll","ja":"紅米腸（赤米のライスクレープ巻き）","zh":"红米肠（红米肠粉卷）","tokens":[{"h":"红","p":"hóng","ko":"붉을 홍","en":"red","ja":"赤","zh":"红"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米","zh":"米"},{"h":"肠","p":"cháng","ko":"창자 장","en":"intestine","ja":"腸","zh":"肠（肠粉）"}]},{"id":"m_eggtart","cat":"dimsum","hanzi":"蛋挞","pinyin":"dàn tà","hangul":"에그타르트","ko":"에그타르트","en":"Egg tart","ja":"エッグタルト","zh":"蛋挞（蛋挞）","tokens":[{"h":"蛋","p":"dàn","ko":"알 단","en":"egg","ja":"卵","zh":"蛋"},{"h":"挞","p":"tà","ko":"타르트 탑","en":"tart","ja":"タルト","zh":"挞（蛋挞）"}]},{"id":"m_jianbing","cat":"dimsum","hanzi":"煎饼果子","pinyin":"jiān bǐng guǒ zi","hangul":"지엔빙궈쯔","ko":"찌엔빙궈 (중국식 계란 크레페)","en":"Jianbing (Chinese savory crepe)","ja":"煎餅果子（中国式クレープ）","zh":"煎饼果子（中式煎饼果子）","tokens":[{"h":"煎","p":"jiān","ko":"지질 전","en":"pan-fry","ja":"焼く","zh":"煎"},{"h":"饼","p":"bǐng","ko":"떡 병","en":"pancake","ja":"餅","zh":"饼"},{"h":"果","p":"guǒ","ko":"열매 과","en":"fruit","ja":"果物","zh":"果（果子）"},{"h":"子","p":"zǐ","ko":"씨 자","en":"seed","ja":"種","zh":"子（后缀）"}]},{"id":"m_chashaobao","cat":"dimsum","hanzi":"叉烧包","pinyin":"chā shāo bāo","hangul":"차샤오바오","ko":"차슈바오 (달콤한 돼지고기 찐빵)","en":"BBQ pork bun (char siu bao)","ja":"叉焼包（チャーシューまん）","zh":"叉烧包（叉烧蒸包）","tokens":[{"h":"叉","p":"chā","ko":"갈래 차","en":"fork","ja":"叉","zh":"叉（叉烧）"},{"h":"烧","p":"shāo","ko":"조릴 소","en":"braise","ja":"煮る","zh":"烧（炖、烤）"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_liushabao","cat":"dimsum","hanzi":"流沙包","pinyin":"liú shā bāo","hangul":"리우사바오","ko":"류사바오 (소금노른자 크림 찐빵)","en":"Salted egg yolk lava buns","ja":"流沙包（とろける黄身あんの蒸しパン）","zh":"流沙包（咸蛋黄流沙包）","tokens":[{"h":"流","p":"liú","ko":"흐를 류","en":"flow","ja":"流れる","zh":"流（流心）"},{"h":"沙","p":"shā","ko":"모래 사","en":"sand","ja":"砂","zh":"沙（沙状）"},{"h":"包","p":"bāo","ko":"만두 포","en":"bun","ja":"包子","zh":"包（包子）"}]},{"id":"m_nuomiji","cat":"dimsum","hanzi":"糯米鸡","pinyin":"nuò mǐ jī","hangul":"누오미지","ko":"누오미지 (연잎 찹쌀 닭고기밥)","en":"Sticky rice chicken (lo mai gai)","ja":"糯米鶏（もち米と鶏肉の葉包み蒸し）","zh":"糯米鸡（荷叶糯米鸡）","tokens":[{"h":"糯","p":"nuò","ko":"찹쌀 나","en":"glutinous","ja":"もち米","zh":"糯（糯米）"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米","zh":"米"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏","zh":"鸡"}]},{"id":"m_tingzaizhou","cat":"dimsum","hanzi":"艇仔粥","pinyin":"tǐng zǎi zhōu","hangul":"팅짜이저우","ko":"팅짜이저우 (광둥식 해물 죽)","en":"Sampan congee (Cantonese seafood porridge)","ja":"艇仔粥（広東風海鮮お粥）","zh":"艇仔粥（广式海鲜粥）","tokens":[{"h":"艇","p":"tǐng","ko":"배 정","en":"boat","ja":"艇","zh":"小艇"},{"h":"仔","p":"zǐ","ko":"아들 자","en":"small","ja":"仔","zh":"仔（小）"},{"h":"粥","p":"zhōu","ko":"죽 죽","en":"porridge","ja":"お粥","zh":"粥"}]},{"id":"m_kaoyangrouchuan","cat":"grill","hanzi":"烤羊肉串","pinyin":"kǎo yáng ròu chuàn","hangul":"카오양러우촨","ko":"양고기 꼬치구이","en":"Grilled lamb skewers","ja":"羊肉の串焼き","zh":"烤羊肉串（羊肉串）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"羊","p":"yáng","ko":"양 양","en":"lamb","ja":"羊","zh":"羊"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"串","p":"chuàn","ko":"꼬치 관","en":"skewer","ja":"串","zh":"串"}]},{"id":"m_chicken_wing","cat":"grill","hanzi":"烤鸡翅","pinyin":"kǎo jī chì","hangul":"카오지츠","ko":"닭날개 구이","en":"Grilled chicken wings","ja":"手羽先焼き","zh":"烤鸡翅（烤鸡翅）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鸡","p":"jī","ko":"닭 계","en":"chicken","ja":"鶏","zh":"鸡"},{"h":"翅","p":"chì","ko":"날개 시","en":"wing","ja":"手羽","zh":"翅膀"}]},{"id":"m_eggplant","cat":"grill","hanzi":"烤茄子","pinyin":"kǎo qié zi","hangul":"카오치에쯔","ko":"가지 구이","en":"Grilled eggplant","ja":"焼きなす","zh":"烤茄子（烤茄子）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"茄","p":"qié","ko":"가지 가","en":"eggplant","ja":"なす","zh":"茄（番茄、茄子）"},{"h":"子","p":"zǐ","ko":"씨 자","en":"seed","ja":"種","zh":"子（后缀）"}]},{"id":"m_corn","cat":"grill","hanzi":"烤玉米","pinyin":"kǎo yù mǐ","hangul":"카오위미","ko":"옥수수 구이","en":"Grilled corn","ja":"焼きとうもろこし","zh":"烤玉米（烤玉米）","tokens":[{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"玉","p":"yù","ko":"옥 옥","en":"jade","ja":"玉","zh":"玉（玉米）"},{"h":"米","p":"mǐ","ko":"쌀 미","en":"rice","ja":"米","zh":"米"}]},{"id":"m_cucumber","cat":"grill","hanzi":"拍黄瓜","pinyin":"pāi huáng guā","hangul":"파이황궈","ko":"오이 무침 (두드려 만든)","en":"Smashed cucumber salad","ja":"叩ききゅうりの和え物","zh":"拍黄瓜（凉拌拍黄瓜）","tokens":[{"h":"拍","p":"pāi","ko":"칠 박","en":"slap","ja":"叩く","zh":"拍（拍碎）"},{"h":"黄","p":"huáng","ko":"누를 황","en":"yellow","ja":"黄","zh":"黄"},{"h":"瓜","p":"guā","ko":"오이 과","en":"melon","ja":"瓜","zh":"瓜（黄瓜）"}]},{"id":"m_scallop","cat":"grill","hanzi":"蒜蓉粉丝扇贝","pinyin":"suàn róng fěn sī shàn bèi","hangul":"쏸롱펀쓰산베이","ko":"마늘 가리비 구이 (당면 곁들임)","en":"Garlic scallops with glass noodles","ja":"ガーリック帆立の春雨蒸し","zh":"蒜蓉粉丝扇贝（蒜蓉粉丝扇贝）","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜"},{"h":"蓉","p":"róng","ko":"고운 살 영","en":"minced","ja":"蓉","zh":"蓉（蒜蓉）"},{"h":"粉","p":"fěn","ko":"가루 분","en":"rice noodle","ja":"粉","zh":"粉（粉丝、粉末）"},{"h":"丝","p":"sī","ko":"가늘게 썬 것 사","en":"shredded","ja":"細切り","zh":"细丝"},{"h":"扇","p":"shàn","ko":"부채 선","en":"fan","ja":"扇","zh":"扇（扇贝）"},{"h":"贝","p":"bèi","ko":"조개 패","en":"shell","ja":"貝","zh":"贝（贝壳）"}]},{"id":"m_crayfish_mala","cat":"crayfish","hanzi":"麻辣小龙虾","pinyin":"má là xiǎo lóng xiā","hangul":"마라샤오롱샤","ko":"마라롱샤 (매운 가재)","en":"Spicy mala crawfish","ja":"麻辣ザリガニ（マーラー小龙虾）","zh":"麻辣小龙虾（麻辣小龙虾）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ","zh":"麻（花椒）"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_crayfish_garlic","cat":"crayfish","hanzi":"蒜蓉小龙虾","pinyin":"suàn róng xiǎo lóng xiā","hangul":"쏸롱샤오롱샤","ko":"마늘롱샤 (가재 마늘 볶음)","en":"Garlic crawfish","ja":"ガーリックザリガニ","zh":"蒜蓉小龙虾（蒜蓉小龙虾）","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜"},{"h":"蓉","p":"róng","ko":"고운 살 영","en":"minced","ja":"蓉","zh":"蓉（蒜蓉）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_crayfish_ice","cat":"crayfish","hanzi":"冰镇小龙虾","pinyin":"bīng zhèn xiǎo lóng xiā","hangul":"빙전샤오롱샤","ko":"아이스 롱샤 (얼음 냉각 가재)","en":"Chilled crawfish","ja":"冷やしザリガニ","zh":"冰镇小龙虾（冰镇小龙虾）","tokens":[{"h":"冰","p":"bīng","ko":"얼음 빙","en":"ice","ja":"氷","zh":"冰"},{"h":"镇","p":"zhèn","ko":"진압할 진","en":"chill","ja":"冷やす","zh":"镇（冰镇）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_crayfish_13","cat":"crayfish","hanzi":"十三香小龙虾","pinyin":"shí sān xiāng xiǎo lóng xiā","hangul":"스싼샹샤오롱샤","ko":"13가지 향신료 롱샤","en":"Thirteen-spice crawfish","ja":"十三香ザリガニ","zh":"十三香小龙虾（十三香小龙虾）","tokens":[{"h":"十","p":"shí","ko":"열 십","en":"ten","ja":"十","zh":"十"},{"h":"三","p":"sān","ko":"석 삼","en":"three","ja":"三","zh":"三"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"小","p":"xiǎo","ko":"작을 소","en":"small","ja":"小さい","zh":"小"},{"h":"龙","p":"lóng","ko":"용 룡","en":"dragon","ja":"龍","zh":"龙（龙虾）"},{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"}]},{"id":"m_fish_garlic","cat":"fish","hanzi":"蒜香烤鱼","pinyin":"suàn xiāng kǎo yú","hangul":"쏸샹카오위","ko":"마늘 향 구운 생선","en":"Garlic roasted fish","ja":"ガーリック焼き魚","zh":"蒜香烤鱼（蒜香烤鱼）","tokens":[{"h":"蒜","p":"suàn","ko":"마늘 산","en":"garlic","ja":"ニンニク","zh":"蒜"},{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚","zh":"鱼"}]},{"id":"m_fish_spicy","cat":"fish","hanzi":"香辣烤鱼","pinyin":"xiāng là kǎo yú","hangul":"샹라카오위","ko":"향신 매운 구운 생선","en":"Spicy roasted fish","ja":"辛い焼き魚","zh":"香辣烤鱼（香辣烤鱼）","tokens":[{"h":"香","p":"xiāng","ko":"향기 향","en":"fragrant","ja":"香り","zh":"香（香味）"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鱼","p":"yú","ko":"물고기 어","en":"fish","ja":"魚","zh":"鱼"}]},{"id":"m_hotpot_half","cat":"hotpot","hanzi":"鸳鸯锅","pinyin":"yuān yāng guō","hangul":"위안양궈","ko":"원앙궈 (반반 육수)","en":"Yuan-yang split hot pot (half spicy, half clear)","ja":"鴛鴦鍋（二色スープの火鍋）","zh":"鸳鸯锅（一半辣一半清汤火锅）","tokens":[{"h":"鸳","p":"yuān","ko":"원앙 원","en":"mandarin duck","ja":"おしどり","zh":"鸳（鸳鸯）"},{"h":"鸯","p":"yāng","ko":"원앙 앙","en":"mandarin duck","ja":"おしどり","zh":"鸯（鸳鸯）"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"}]},{"id":"m_hotpot_mala","cat":"hotpot","hanzi":"麻辣锅","pinyin":"má là guō","hangul":"마라궈","ko":"마라 육수 훠궈","en":"Spicy mala hot pot","ja":"麻辣火鍋（マーラー火鍋）","zh":"麻辣锅（麻辣火锅）","tokens":[{"h":"麻","p":"má","ko":"얼얼할 마","en":"numbing","ja":"痺れ","zh":"麻（花椒）"},{"h":"辣","p":"là","ko":"매울 랄","en":"spicy","ja":"辛い","zh":"辣"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"}]},{"id":"m_hotpot_clear","cat":"hotpot","hanzi":"清汤锅","pinyin":"qīng tāng guō","hangul":"칭탕궈","ko":"맑은 육수 훠궈","en":"Clear broth hot pot","ja":"あっさり火鍋","zh":"清汤锅（清汤火锅）","tokens":[{"h":"清","p":"qīng","ko":"맑을 청","en":"clear","ja":"澄んだ","zh":"清"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ","zh":"汤"},{"h":"锅","p":"guō","ko":"솥 과","en":"pot","ja":"鍋","zh":"锅"}]},{"id":"m_lamb_roll","cat":"hotpot","hanzi":"羊肉卷","pinyin":"yáng ròu juǎn","hangul":"양러우쥐안","ko":"양고기 롤","en":"Sliced lamb rolls","ja":"羊肉の薄切りロール","zh":"羊肉卷（涮羊肉片）","tokens":[{"h":"羊","p":"yáng","ko":"양 양","en":"lamb","ja":"羊","zh":"羊"},{"h":"肉","p":"ròu","ko":"고기 육","en":"meat","ja":"肉","zh":"肉"},{"h":"卷","p":"juǎn","ko":"말 권","en":"roll","ja":"巻く","zh":"卷（肉卷）"}]},{"id":"m_beef_roll","cat":"hotpot","hanzi":"肥牛卷","pinyin":"féi niú juǎn","hangul":"페이니우쥐안","ko":"소고기 롤 (마블링 소고기)","en":"Sliced fatty beef rolls","ja":"霜降り牛肉ロール","zh":"肥牛卷（肥牛肉片）","tokens":[{"h":"肥","p":"féi","ko":"살찔 비","en":"fatty","ja":"脂の多い","zh":"肥"},{"h":"牛","p":"niú","ko":"소 우","en":"beef","ja":"牛","zh":"牛"},{"h":"卷","p":"juǎn","ko":"말 권","en":"roll","ja":"巻く","zh":"卷（肉卷）"}]},{"id":"m_shrimp_paste","cat":"hotpot","hanzi":"虾滑","pinyin":"xiā huá","hangul":"샤화","ko":"새우 완자 (새우살 반죽)","en":"Shrimp paste balls","ja":"海老すり身団子","zh":"虾滑（虾滑）","tokens":[{"h":"虾","p":"xiā","ko":"새우 하","en":"shrimp","ja":"エビ","zh":"虾"},{"h":"滑","p":"huá","ko":"미끄러울 활","en":"slippery","ja":"すべすべ","zh":"滑（虾滑）"}]},{"id":"m_peking_duck","cat":"duck","hanzi":"北京烤鸭","pinyin":"běi jīng kǎo yā","hangul":"베이징카오야","ko":"베이징덕 (북경오리구이)","en":"Peking duck","ja":"北京ダック","zh":"北京烤鸭（北京烤鸭）","tokens":[{"h":"北","p":"běi","ko":"북녘 북","en":"north","ja":"北","zh":"北"},{"h":"京","p":"jīng","ko":"서울 경","en":"capital","ja":"京","zh":"京（北京）"},{"h":"烤","p":"kǎo","ko":"구울 고","en":"roast","ja":"焼く","zh":"烤"},{"h":"鸭","p":"yā","ko":"오리 압","en":"duck","ja":"アヒル","zh":"鸭"}]},{"id":"m_milktea","cat":"drink","hanzi":"奶茶","pinyin":"nǎi chá","hangul":"나이차","ko":"밀크티","en":"Milk tea","ja":"ミルクティー","zh":"奶茶（奶茶）","tokens":[{"h":"奶","p":"nǎi","ko":"우유 내","en":"milk","ja":"ミルク","zh":"奶"},{"h":"茶","p":"chá","ko":"차 차","en":"tea","ja":"茶","zh":"茶"}]},{"id":"m_plum_juice","cat":"drink","hanzi":"酸梅汤","pinyin":"suān méi tāng","hangul":"쏸메이탕","ko":"산매탕 (신매 음료)","en":"Sour plum drink","ja":"酸梅湯（甘酸っぱい梅ジュース）","zh":"酸梅汤（酸甜乌梅饮料）","tokens":[{"h":"酸","p":"suān","ko":"실 산","en":"sour","ja":"酸っぱい","zh":"酸"},{"h":"梅","p":"méi","ko":"매화 매","en":"plum","ja":"梅","zh":"梅（乌梅）"},{"h":"汤","p":"tāng","ko":"국 탕","en":"soup","ja":"スープ","zh":"汤"}]}]}}</script>
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     APP_DATA — 상하이마스터 v1.0.0
+       { meta, placeCats[], foodCats[], places[], phrases[], phraseCats[],
+         menu: { CN pack: categories[], menuCats[], words[54], menus[45] } }
+     ========================================================= */
+  var APP_DATA = JSON.parse(document.getElementById('app-data').textContent);
+  var PACK = APP_DATA.menu;
+  var PLACES = APP_DATA.places;
+  var PLACE_CATS = APP_DATA.placeCats;
+  var FOOD_CATS = APP_DATA.foodCats || [];
+  var PHRASES = APP_DATA.phrases;
+  var PHRASE_CATS = APP_DATA.phraseCats;
+  var LS = { lang: 'shm_lang', mem: 'shm_memorized', stats: 'shm_quiz_stats', custom: 'shm_custom_phrases' };
+  var SAFE_ID = /^[a-z0-9_]{1,64}$/;
+  var LANGS = ['ko', 'en', 'ja', 'zh'];
+  var SCHEME_WHITELIST = { androidamap: 1, amapuri: 1, iosamap: 1, diditaxi: 1, alipays: 1, alipay: 1, weixin: 1, dianping: 1 };
+
+  /* =========================================================
+     I18N — every visible string, 4 languages
+     ========================================================= */
+  var I18N = {
+    ko: {
+      title: '상하이마스터',
+      tab: { places: '장소', menu: '메뉴', phrases: '회화', apps: '앱' },
+      cat: { all: '전체' },
+      places: {
+        near: '📍 가까운 순', nearOn: '📍 가까운 순 정렬 중', nearOff: '📍 가까운 순으로 보기',
+        locIdle: '위치를 켜면 거리와 가까운 순을 보여 드려요',
+        locPending: '현 위치 확인 중…', locReady: '현 위치 기준 · 거리 표시 중', locFail: '위치를 확인할 수 없어요 · 목록은 그대로 볼 수 있어요',
+        tip: '대기 팁', tipSight: '방문 팁', count: '{n}곳',
+        map: '고덕지도', route: '길찾기', didi: '디디', dianping: '대중점평', wechat: '위챗',
+        empty: '표시할 장소가 없습니다', exact: '고덕지도 앱에서 핀으로 엽니다'
+      },
+      menu: {
+        subLearn: '카드', subQuiz: '퀴즈', subList: '목록·사전',
+        listen: '발음 듣기', listenShort: '듣기',
+        examples: '이 단어가 들어간 대표 메뉴', exPlay: '메뉴 발음 듣기',
+        prev: '← 이전', next: '다음 →', memorize: '암기 완료', memorized: '✓ 암기됨',
+        shuffle: '🔀 순서 섞기', pronPrefix: '한글 발음',
+        memorizedCount: '암기 {a} / {n}', empty: '표시할 단어가 없습니다',
+        typeMenu: '메뉴 맞히기', typeWord: '한자', typeMix: '섞어서',
+        promptMenu: '이 메뉴는 어떤 음식일까요?', promptWord: '이 한자의 뜻은 무엇일까요?',
+        correct: '정답입니다! 🎉', wrong: '아쉬워요! 정답은', nextQ: '다음 문제 →',
+        breakdownTitle: '한자별 뜻 풀이',
+        statCorrect: '정답', statStreak: '연속 정답', statBest: '최고 연속', statAcc: '정답률',
+        reset: '기록 초기화', resetConfirm: '한 번 더 누르면 초기화', quizEmpty: '문제를 만들 수 없습니다',
+        subWords: '한자', subMenus: '메뉴',
+        placeholder: '검색 — 한자·병음·한국어·영어·일본어·중국어',
+        hint: '탭하면 발음을 재생합니다 · 한자는 학습 카드로 이동합니다',
+        noResults: '검색 결과가 없습니다'
+      },
+      phrases: {
+        add: '➕ 새 문장 추가', save: '저장', cancel: '취소',
+        zhPh: '중국어 문장 (필수)', pinyinPh: '병음 (선택)', koPh: '뜻 (선택)',
+        bigView: '크게 보기 ↗', listen: '🔊 발음 듣기', close: '닫기',
+        prev: '◀ 이전', next: '다음 ▶', delete: '문장 삭제', deleteConfirm: '한 번 더 누르면 삭제',
+        customTag: '내 문장', noAudio: '직접 추가한 문장은 발음 파일이 없어요',
+        empty: '표시할 문장이 없습니다', yourTurn: '기사님·직원에게 이 화면을 보여 주세요'
+      },
+      apps: {
+        desc: '중국에서 자주 쓰는 다섯 앱을 한 번에 엽니다. 앱이 설치되어 있지 않으면 안내가 나와요.',
+        open: '열기', dockLabel: '빠른 실행',
+        alipay: '알리페이', wechat: '위챗', dianping: '대중점평', amap: '고덕지도', didi: '디디',
+        alipayDesc: 'QR 결제·지하철·택시 호출',
+        wechatDesc: 'QR 결제·메시지·미니프로그램',
+        dianpingDesc: '식당 리뷰·메뉴·원격 줄서기',
+        amapDesc: '중국 지도·길찾기·핀 확인',
+        didiDesc: '중국 택시 호출 (주소는 자동 복사)',
+        note: '앱이 설치되지 않은 기기에서는 토스트 안내만 나옵니다. 중국 방문 전에 설치해 두세요.'
+      },
+      toast: {
+        openingAmap: '고덕지도를 여는 중…', amapFallback: '고덕지도 앱이 없으면 아래 웹 지도로 열어요.', webMap: '웹 지도로 열기',
+        notInstalled: '{app} 앱이 설치되어 있지 않은 것 같아요.', openingApp: '{app} 여는 중…',
+        didiCopied: '주소를 복사했어요. 디디 앱에서 붙여넣기 하세요.', didiNoCopy: '디디를 여는 중… 주소를 직접 붙여넣어 주세요.',
+        nameCopied: '식당 이름을 복사했어요. 앱에서 붙여넣기 하세요.',
+        copied: '복사했어요.', copyFail: '복사하지 못했어요. 길게 눌러 복사해 주세요.',
+        locSorted: '현 위치 기준 가까운 순으로 정렬했어요.', locFail: '위치를 확인할 수 없어요. 목록은 그대로 볼 수 있어요.',
+        locAsk: '위치 권한을 허용하면 가까운 순으로 정렬해요.',
+        phraseAdded: '문장을 추가했어요.', phraseDeleted: '문장을 삭제했어요.', phraseEmpty: '중국어 문장을 입력해 주세요.'
+      },
+      pwa: {
+        installBtn: '📲 홈 화면에 설치', installTitle: '홈 화면에 추가',
+        installDesc: '홈 화면에 추가하면 인터넷 없이 앱처럼 사용할 수 있습니다.',
+        ios: '아이폰(iPhone): 공유 버튼 → "홈 화면에 추가"',
+        android: '안드로이드(Chrome): 메뉴(⋮) → "앱 설치" 또는 "홈 화면에 추가"',
+        close: '닫기'
+      }
+    },
+    en: {
+      title: 'Shanghai Master',
+      tab: { places: 'Places', menu: 'Menu', phrases: 'Phrases', apps: 'Apps' },
+      cat: { all: 'All' },
+      places: {
+        near: '📍 Nearest', nearOn: '📍 Sorted by distance', nearOff: '📍 Sort by distance',
+        locIdle: 'Turn on location to see distances and nearest first',
+        locPending: 'Finding your location…', locReady: 'Using your location · distances shown', locFail: 'Location unavailable · the list still works',
+        tip: 'Waiting tip', tipSight: 'Visitor tip', count: '{n} places',
+        map: 'Amap', route: 'Route', didi: 'DiDi', dianping: 'Dianping', wechat: 'WeChat',
+        empty: 'No places to show', exact: 'Opens a pin in Amap'
+      },
+      menu: {
+        subLearn: 'Cards', subQuiz: 'Quiz', subList: 'List',
+        listen: 'Play pronunciation', listenShort: 'Play',
+        examples: 'Popular dishes with this character', exPlay: 'Play dish name',
+        prev: '← Prev', next: 'Next →', memorize: 'Mark learned', memorized: '✓ Learned',
+        shuffle: '🔀 Shuffle', pronPrefix: 'Pronunciation',
+        memorizedCount: 'Learned {a} / {n}', empty: 'No words to show',
+        typeMenu: 'Guess the dish', typeWord: 'Characters', typeMix: 'Mixed',
+        promptMenu: 'What is this dish?', promptWord: 'What does this character mean?',
+        correct: 'Correct! 🎉', wrong: 'Not quite — the answer is', nextQ: 'Next question →',
+        breakdownTitle: 'Character-by-character breakdown',
+        statCorrect: 'Correct', statStreak: 'Streak', statBest: 'Best', statAcc: 'Accuracy',
+        reset: 'Reset stats', resetConfirm: 'Tap again to reset', quizEmpty: 'No questions available',
+        subWords: 'Characters', subMenus: 'Dishes',
+        placeholder: 'Search — characters, pinyin, Korean, English, Japanese, Chinese',
+        hint: 'Tap to play audio · Characters jump to the flashcard',
+        noResults: 'No results found'
+      },
+      phrases: {
+        add: '➕ Add a phrase', save: 'Save', cancel: 'Cancel',
+        zhPh: 'Chinese sentence (required)', pinyinPh: 'Pinyin (optional)', koPh: 'Meaning (optional)',
+        bigView: 'Show big ↗', listen: '🔊 Play pronunciation', close: 'Close',
+        prev: '◀ Prev', next: 'Next ▶', delete: 'Delete phrase', deleteConfirm: 'Tap again to delete',
+        customTag: 'My phrase', noAudio: 'Custom phrases have no audio file',
+        empty: 'No phrases to show', yourTurn: 'Show this screen to the driver or staff'
+      },
+      apps: {
+        desc: 'Open the five apps you use most in China with one tap. If an app is not installed, you get a friendly note.',
+        open: 'Open', dockLabel: 'Quick launch',
+        alipay: 'Alipay', wechat: 'WeChat', dianping: 'Dianping', amap: 'Amap', didi: 'DiDi',
+        alipayDesc: 'QR payments, metro, taxis',
+        wechatDesc: 'QR payments, messages, mini programs',
+        dianpingDesc: 'Restaurant reviews, menus, remote queue',
+        amapDesc: 'China maps, routes, pins',
+        didiDesc: 'Call a taxi in China (address copied)',
+        note: 'On devices without the app installed, only a toast message appears. Install them before your trip to China.'
+      },
+      toast: {
+        openingAmap: 'Opening Amap…', amapFallback: 'No Amap app? Open the web map below.', webMap: 'Open web map',
+        notInstalled: 'It looks like the {app} app is not installed.', openingApp: 'Opening {app}…',
+        didiCopied: 'Address copied — paste it into the DiDi app.', didiNoCopy: 'Opening DiDi… please paste the address manually.',
+        nameCopied: 'Restaurant name copied — paste it into the app.',
+        copied: 'Copied.', copyFail: 'Could not copy. Long-press to copy instead.',
+        locSorted: 'Sorted by distance from your location.', locFail: 'Location unavailable. The list still works.',
+        locAsk: 'Allow location to sort by distance.',
+        phraseAdded: 'Phrase added.', phraseDeleted: 'Phrase deleted.', phraseEmpty: 'Please enter a Chinese sentence.'
+      },
+      pwa: {
+        installBtn: '📲 Install on home screen', installTitle: 'Add to home screen',
+        installDesc: 'Add it to your home screen to use it offline like an app.',
+        ios: 'iPhone: tap Share → "Add to Home Screen"',
+        android: 'Android Chrome: tap menu (⋮) → "Install app" or "Add to Home screen"',
+        close: 'Close'
+      }
+    },
+    ja: {
+      title: '上海マスター',
+      tab: { places: 'スポット', menu: 'メニュー', phrases: '会話', apps: 'アプリ' },
+      cat: { all: 'すべて' },
+      places: {
+        near: '📍 近い順', nearOn: '📍 近い順に並べ替え中', nearOff: '📍 近い順に見る',
+        locIdle: '位置情報をオンにすると距離と近い順を表示します',
+        locPending: '現在地を確認中…', locReady: '現在地基準・距離表示中', locFail: '位置情報を取得できません・リストはそのまま使えます',
+        tip: '待ち時間のコツ', tipSight: '見どころのコツ', count: '{n}か所',
+        map: '高徳地図', route: 'ルート', didi: 'DiDi', dianping: '大衆点評', wechat: 'WeChat',
+        empty: '表示する場所がありません', exact: '高徳地図アプリでピンを開きます'
+      },
+      menu: {
+        subLearn: 'カード', subQuiz: 'クイズ', subList: '一覧・辞典',
+        listen: '発音を聞く', listenShort: '発音を聞く',
+        examples: 'この漢字が入る代表メニュー', exPlay: '料理名の発音を聞く',
+        prev: '← 前へ', next: '次へ →', memorize: '覚えた', memorized: '✓ 覚えた',
+        shuffle: '🔀 順番をシャッフル', pronPrefix: '発音',
+        memorizedCount: '覚えた {a} / {n}', empty: '表示する語がありません',
+        typeMenu: '料理当て', typeWord: '漢字', typeMix: 'ミックス',
+        promptMenu: 'この料理は何でしょう？', promptWord: 'この漢字の意味は？',
+        correct: '正解です！ 🎉', wrong: '残念！正解は', nextQ: '次の問題へ →',
+        breakdownTitle: '漢字ごとの意味',
+        statCorrect: '正解', statStreak: '連続正解', statBest: '最高連続', statAcc: '正解率',
+        reset: '記録リセット', resetConfirm: 'もう一度押すとリセット', quizEmpty: '問題がありません',
+        subWords: '漢字', subMenus: 'メニュー',
+        placeholder: '検索 — 漢字・ピンイン・韓国語・英語・日本語・中国語',
+        hint: 'タップで発音を再生 · 漢字はフラッシュカードへ移動',
+        noResults: '検索結果がありません'
+      },
+      phrases: {
+        add: '➕ フレーズを追加', save: '保存', cancel: 'キャンセル',
+        zhPh: '中国語の文（必須）', pinyinPh: 'ピンイン（任意）', koPh: '意味（任意）',
+        bigView: '大きく表示 ↗', listen: '🔊 発音を聞く', close: '閉じる',
+        prev: '◀ 前へ', next: '次へ ▶', delete: 'フレーズを削除', deleteConfirm: 'もう一度押すと削除',
+        customTag: 'マイフレーズ', noAudio: '追加したフレーズには音声ファイルがありません',
+        empty: '表示するフレーズがありません', yourTurn: '運転手や店員にこの画面を見せてください'
+      },
+      apps: {
+        desc: '中国でよく使う5つのアプリをワンタップで開きます。未インストールなら案内が出ます。',
+        open: '開く', dockLabel: 'クイック起動',
+        alipay: 'アリペイ', wechat: 'WeChat', dianping: '大衆点評', amap: '高徳地図', didi: 'DiDi',
+        alipayDesc: 'QR決済・地下鉄・タクシー',
+        wechatDesc: 'QR決済・メッセージ・ミニプログラム',
+        dianpingDesc: 'レストランの口コミ・メニュー・順番待ち',
+        amapDesc: '中国の地図・ルート・ピン',
+        didiDesc: '中国のタクシー呼び出し（住所は自動コピー）',
+        note: 'アプリがない端末ではトースト表示のみです。中国旅行前にインストールしておきましょう。'
+      },
+      toast: {
+        openingAmap: '高徳地図を開きます…', amapFallback: '高徳地図アプリがない場合は下のWeb地図で開けます。', webMap: 'Web地図で開く',
+        notInstalled: '{app}アプリがインストールされていないようです。', openingApp: '{app}を開きます…',
+        didiCopied: '住所をコピーしました。DiDiアプリに貼り付けてください。', didiNoCopy: 'DiDiを開きます…住所を貼り付けてください。',
+        nameCopied: '店名をコピーしました。アプリに貼り付けてください。',
+        copied: 'コピーしました。', copyFail: 'コピーできませんでした。長押しでコピーしてください。',
+        locSorted: '現在地から近い順に並べ替えました。', locFail: '位置情報を取得できません。リストはそのまま使えます。',
+        locAsk: '位置情報を許可すると近い順に並べ替えます。',
+        phraseAdded: 'フレーズを追加しました。', phraseDeleted: 'フレーズを削除しました。', phraseEmpty: '中国語の文を入力してください。'
+      },
+      pwa: {
+        installBtn: '📲 ホーム画面に追加', installTitle: 'ホーム画面に追加',
+        installDesc: 'ホーム画面に追加すると、オフラインでもアプリのように使えます。',
+        ios: 'iPhone：共有ボタン →「ホーム画面に追加」をタップ',
+        android: 'Android Chrome：メニュー(⋮) →「アプリをインストール」または「ホーム画面に追加」',
+        close: '閉じる'
+      }
+    },
+    zh: {
+      title: '上海大师',
+      tab: { places: '地点', menu: '菜单', phrases: '会话', apps: '应用' },
+      cat: { all: '全部' },
+      places: {
+        near: '📍 由近到远', nearOn: '📍 正在按距离排序', nearOff: '📍 按由近到远查看',
+        locIdle: '打开定位即可显示距离和由近到远排序',
+        locPending: '正在获取当前位置…', locReady: '已按当前位置显示距离', locFail: '无法获取位置 · 列表仍可正常查看',
+        tip: '等位提示', tipSight: '游览提示', count: '{n}处',
+        map: '高德地图', route: '路线', didi: '滴滴', dianping: '大众点评', wechat: '微信',
+        empty: '没有可显示的地点', exact: '在高德地图应用中打开图钉'
+      },
+      menu: {
+        subLearn: '卡片', subQuiz: '测验', subList: '列表·词典',
+        listen: '听发音', listenShort: '听发音',
+        examples: '含有这个字的代表菜', exPlay: '播放菜名发音',
+        prev: '← 上一个', next: '下一个 →', memorize: '记住了', memorized: '✓ 已记住',
+        shuffle: '🔀 随机顺序', pronPrefix: '发音',
+        memorizedCount: '已记住 {a} / {n}', empty: '没有可显示的字词',
+        typeMenu: '猜菜名', typeWord: '汉字', typeMix: '混合',
+        promptMenu: '这是什么菜？', promptWord: '这个汉字是什么意思？',
+        correct: '答对了！ 🎉', wrong: '很可惜！正确答案是', nextQ: '下一题 →',
+        breakdownTitle: '逐字释义',
+        statCorrect: '正确', statStreak: '连续答对', statBest: '最高连续', statAcc: '正确率',
+        reset: '清除记录', resetConfirm: '再按一次即清除', quizEmpty: '无法出题',
+        subWords: '汉字', subMenus: '菜品',
+        placeholder: '搜索 — 汉字·拼音·韩语·英语·日语·中文',
+        hint: '点击播放发音 · 汉字会跳到学习卡片',
+        noResults: '没有搜索结果'
+      },
+      phrases: {
+        add: '➕ 添加新句子', save: '保存', cancel: '取消',
+        zhPh: '中文句子（必填）', pinyinPh: '拼音（可选）', koPh: '意思（可选）',
+        bigView: '大字显示 ↗', listen: '🔊 听发音', close: '关闭',
+        prev: '◀ 上一个', next: '下一个 ▶', delete: '删除句子', deleteConfirm: '再按一次即删除',
+        customTag: '我的句子', noAudio: '自己添加的句子没有语音文件',
+        empty: '没有可显示的句子', yourTurn: '请把此屏幕给司机或店员看'
+      },
+      apps: {
+        desc: '一键打开在中国最常用的五个应用。未安装时会给出提示。',
+        open: '打开', dockLabel: '快捷启动',
+        alipay: '支付宝', wechat: '微信', dianping: '大众点评', amap: '高德地图', didi: '滴滴',
+        alipayDesc: '扫码支付·地铁·打车',
+        wechatDesc: '扫码支付·消息·小程序',
+        dianpingDesc: '餐厅评价·菜单·远程排队',
+        amapDesc: '中国地图·路线·图钉',
+        didiDesc: '呼叫出租车（自动复制地址）',
+        note: '未安装应用时只会显示提示。去中国前请先安装好。'
+      },
+      toast: {
+        openingAmap: '正在打开高德地图…', amapFallback: '没有高德地图应用？可用下面的网页地图打开。', webMap: '打开网页地图',
+        notInstalled: '似乎没有安装{app}应用。', openingApp: '正在打开{app}…',
+        didiCopied: '已复制地址，请在滴滴应用中粘贴。', didiNoCopy: '正在打开滴滴…请手动粘贴地址。',
+        nameCopied: '已复制店名，请在应用中粘贴。',
+        copied: '已复制。', copyFail: '复制失败，请长按复制。',
+        locSorted: '已按当前位置由近到远排序。', locFail: '无法获取位置，列表仍可正常查看。',
+        locAsk: '允许定位后将按由近到远排序。',
+        phraseAdded: '已添加句子。', phraseDeleted: '已删除句子。', phraseEmpty: '请输入中文句子。'
+      },
+      pwa: {
+        installBtn: '📲 安装到主屏幕', installTitle: '添加到主屏幕',
+        installDesc: '添加到主屏幕后，无需网络也能像应用一样使用。',
+        ios: 'iPhone：点按分享按钮 → 选择“添加到主屏幕”',
+        android: '安卓 Chrome：点按菜单(⋮) → 选择“安装应用”或“添加到主屏幕”',
+        close: '关闭'
+      }
+    }
+  };
+
+  /* =========================================================
+     helpers
+     ========================================================= */
+  function el(id){ return document.getElementById(id); }
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c];
+    });
+  }
+  function t(path, vars){
+    var parts = path.split('.');
+    var v = I18N[state.lang];
+    for (var i = 0; i < parts.length; i++){ if (v == null) break; v = v[parts[i]]; }
+    if (v === undefined) {
+      v = I18N.ko;
+      for (var j = 0; j < parts.length; j++){ if (v == null) break; v = v[parts[j]]; }
+    }
+    if (typeof v !== 'string') return path;
+    if (vars) { for (var k in vars) v = v.split('{' + k + '}').join(String(vars[k])); }
+    return v;
+  }
+  function loc(obj){
+    if (obj == null) return '';
+    if (typeof obj === 'string') return obj;
+    if (obj[state.lang] !== undefined && obj[state.lang] !== null && obj[state.lang] !== '') return obj[state.lang];
+    return obj.ko || obj.en || obj.ja || obj.zh || '';
+  }
+  function lsGet(k, def){
+    try { var v = localStorage.getItem(k); return v === null ? def : v; } catch(e){ return def; }
+  }
+  function lsSet(k, v){ try { localStorage.setItem(k, v); } catch(e){} }
+  function parseObj(s){
+    try { var o = JSON.parse(s); return (o && typeof o === 'object') ? o : {}; } catch(e){ return {}; }
+  }
+  function parseArr(s){
+    try { var o = JSON.parse(s); return (o && Object.prototype.toString.call(o) === '[object Array]') ? o : []; } catch(e){ return []; }
+  }
+  function emptyStats(){ return { total: 0, score: 0, streak: 0, bestStreak: 0 }; }
+  function parseStats(o){
+    var base = emptyStats();
+    if (o && typeof o === 'object') {
+      ['total','score','streak','bestStreak'].forEach(function(k){
+        if (typeof o[k] === 'number' && isFinite(o[k]) && o[k] >= 0) base[k] = Math.floor(o[k]);
+      });
+    }
+    return base;
+  }
+  function fold(s){
+    s = String(s == null ? '' : s).toLowerCase();
+    s = s.replace(/\u2019/g, "'");
+    try { if (s.normalize) s = s.normalize('NFD').replace(/[\u0300-\u036f]/g, ''); } catch(e){}
+    return s;
+  }
+  function shuffleArr(a){
+    var r = a.slice();
+    for (var i = r.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = r[i]; r[i] = r[j]; r[j] = tmp;
+    }
+    return r;
+  }
+
+  /* =========================================================
+     GCJ-02 coordinate conversion + distance
+     ========================================================= */
+  function outOfChina(lat, lon){
+    return !(lon > 72.004 && lon < 137.8347 && lat > 0.8293 && lat < 55.8271);
+  }
+  function transformLat(x, y){
+    var r = -100.0 + 2.0 * x + 3.0 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+    r += (20.0 * Math.sin(y * Math.PI) + 40.0 * Math.sin(y / 3.0 * Math.PI)) * 2.0 / 3.0;
+    r += (160.0 * Math.sin(y / 12.0 * Math.PI) + 320.0 * Math.sin(y * Math.PI / 30.0)) * 2.0 / 3.0;
+    return r;
+  }
+  function transformLon(x, y){
+    var r = 300.0 + x + 2.0 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20.0 * Math.sin(6.0 * x * Math.PI) + 20.0 * Math.sin(2.0 * x * Math.PI)) * 2.0 / 3.0;
+    r += (20.0 * Math.sin(x * Math.PI) + 40.0 * Math.sin(x / 3.0 * Math.PI)) * 2.0 / 3.0;
+    r += (150.0 * Math.sin(x / 12.0 * Math.PI) + 300.0 * Math.sin(x / 30.0 * Math.PI)) * 2.0 / 3.0;
+    return r;
+  }
+  function wgs2gcj(lat, lon){
+    lat = Number(lat); lon = Number(lon);
+    if (!isFinite(lat) || !isFinite(lon) || outOfChina(lat, lon)) return { lat: lat, lon: lon };
+    var a = 6378245.0, ee = 0.00669342162296594323;
+    var dLat = transformLat(lon - 105.0, lat - 35.0);
+    var dLon = transformLon(lon - 105.0, lat - 35.0);
+    var radLat = lat / 180.0 * Math.PI;
+    var magic = Math.sin(radLat);
+    magic = 1 - ee * magic * magic;
+    var sqrtMagic = Math.sqrt(magic);
+    dLat = (dLat * 180.0) / ((a * (1 - ee)) / (magic * sqrtMagic) * Math.PI);
+    dLon = (dLon * 180.0) / (a / sqrtMagic * Math.cos(radLat) * Math.PI);
+    return { lat: lat + dLat, lon: lon + dLon };
+  }
+  function haversine(lat1, lon1, lat2, lon2){
+    var R = 6371000;
+    var toRad = Math.PI / 180;
+    var dLat = (lat2 - lat1) * toRad;
+    var dLon = (lon2 - lon1) * toRad;
+    var a = Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+      Math.cos(lat1 * toRad) * Math.cos(lat2 * toRad) * Math.sin(dLon / 2) * Math.sin(dLon / 2);
+    return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+  }
+  function fmtDist(m){
+    if (m == null || !isFinite(m)) return '';
+    if (m < 1000) return Math.round(m) + 'm';
+    return (m / 1000).toFixed(1) + 'km';
+  }
+
+  /* =========================================================
+     state
+     ========================================================= */
+  var savedLang = lsGet(LS.lang, 'ko');
+  if (LANGS.indexOf(savedLang) === -1) savedLang = 'ko';
+  var savedCustom = parseArr(lsGet(LS.custom, '[]')).filter(function(p){
+    return p && typeof p.zh === 'string' && p.zh.trim() && SAFE_ID.test(String(p.id || ''));
+  });
+
+  var state = {
+    lang: savedLang,
+    tab: 'places',
+    place: { cat: 'all', sortNear: false },
+    geo: { ready: false, status: 'idle', lat: 0, lon: 0 },
+    menu: {
+      sub: 'learn', cat: 'all', pos: 0, order: [],
+      quiz: { type: 'menu', mixFlip: 0, current: null, lastId: null, resetArmed: false,
+              stats: parseStats(parseObj(lsGet(LS.stats, 'null'))) },
+      list: { sub: 'words', query: '' }
+    },
+    phrase: { cat: 'all', custom: savedCustom, overlayId: null, adding: false, deleteArmId: null },
+    memorized: parseObj(lsGet(LS.mem, '{}')),
+    ui: { showInstall: false, toast: null, fallback: null }
+  };
+  var toastTimer = 0;
+
+  function saveMemorized(){ lsSet(LS.mem, JSON.stringify(state.memorized)); }
+  function saveStats(){ lsSet(LS.stats, JSON.stringify(state.menu.quiz.stats)); }
+  function saveCustom(){ lsSet(LS.custom, JSON.stringify(state.phrase.custom)); }
+
+  /* =========================================================
+     audio bridge — AndroidAudio.play(id) (mp4 only, no TTS)
+     ========================================================= */
+  function playAudio(id){
+    if (!id || !SAFE_ID.test(String(id))) return;
+    state.audio = state.audio || { playingId: null };
+    state.audio.playingId = id;
+    updateAudioButtons();
+    if (window.AndroidAudio && typeof window.AndroidAudio.play === 'function') {
+      try { window.AndroidAudio.play(id); } catch(e){}
+      return;
+    }
+    try {
+      if (window.__shmAudio) { try { window.__shmAudio.pause(); } catch(e){} }
+      var a = new Audio('audio/' + id + '.mp4');
+      window.__shmAudio = a;
+      a.onended = function(){
+        if (state.audio.playingId === id) { state.audio.playingId = null; updateAudioButtons(); }
+      };
+      a.onerror = function(){
+        if (state.audio.playingId === id) { state.audio.playingId = null; updateAudioButtons(); }
+      };
+      var p = a.play();
+      if (p && typeof p.catch === 'function') p.catch(function(){});
+    } catch(e){}
+  }
+  function stopAudio(){
+    state.audio = state.audio || { playingId: null };
+    state.audio.playingId = null;
+    if (window.AndroidAudio && typeof window.AndroidAudio.stop === 'function') {
+      try { window.AndroidAudio.stop(); } catch(e){}
+    } else if (window.__shmAudio) {
+      try { window.__shmAudio.pause(); } catch(e){}
+    }
+    updateAudioButtons();
+  }
+  function updateAudioButtons(){
+    var nodes = document.querySelectorAll('[data-audio-id]');
+    if (!nodes || !nodes.length) return;
+    var playing = state.audio ? state.audio.playingId : null;
+    for (var i = 0; i < nodes.length; i++){
+      var n = nodes[i];
+      if (n.getAttribute('data-audio-id') === playing && playing) n.classList.add('playing');
+      else n.classList.remove('playing');
+    }
+  }
+  window.onAudioState = function(st, id){
+    state.audio = state.audio || { playingId: null };
+    if (st === 'playing') state.audio.playingId = id;
+    else if (st === 'ended' || st === 'error') {
+      if (!id || state.audio.playingId === id) state.audio.playingId = null;
+    }
+    updateAudioButtons();
+  };
+
+  /* =========================================================
+     toast
+     ========================================================= */
+  function showToast(msg, linkUrl){
+    state.ui.toast = { msg: String(msg), link: linkUrl || null };
+    renderToast();
+    try {
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(function(){
+        state.ui.toast = null;
+        toastTimer = 0;
+        renderToast();
+      }, linkUrl ? 5200 : 3200);
+    } catch(e){}
+  }
+  function renderToast(){
+    var box = el('toast');
+    if (!box) return;
+    var tt = state.ui.toast;
+    if (!tt) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    box.innerHTML = esc(tt.msg) +
+      (tt.link ? '<br><a id="toastLink" href="' + esc(tt.link) + '" target="_blank" rel="noopener">' + esc(t('toast.webMap')) + '</a>' : '');
+  }
+
+  /* =========================================================
+     platform + deep links + clipboard
+     ========================================================= */
+  function userAgent(){
+    return (typeof navigator !== 'undefined' && navigator.userAgent) ? String(navigator.userAgent) : '';
+  }
+  function platform(){
+    if (window.AndroidBridge && typeof window.AndroidBridge.openDeepLink === 'function') return 'android-app';
+    var ua = userAgent();
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Android/i.test(ua)) return 'android';
+    return 'web';
+  }
+  function schemeOf(url){
+    var m = /^([a-z][a-z0-9+.\-]*):/i.exec(String(url || ''));
+    return m ? m[1].toLowerCase() : '';
+  }
+  function isAllowedDeepLink(url){
+    var s = String(url || '');
+    if (s.indexOf('..') !== -1) return false;
+    var sep = s.indexOf('://');
+    if (sep <= 0) return false;
+    var scheme = s.substring(0, sep).toLowerCase();
+    if (!/^[a-z][a-z0-9+.\-]*$/.test(scheme)) return false;
+    return !!(scheme && SCHEME_WHITELIST[scheme]);
+  }
+  function openDeepLink(url){
+    if (!isAllowedDeepLink(url)) return false;
+    var appMode = !!(window.AndroidBridge && typeof window.AndroidBridge.openDeepLink === 'function');
+    if (appMode) {
+      try { window.AndroidBridge.openDeepLink(String(url)); return true; } catch(e){ return false; }
+    }
+    try { window.location.href = url; } catch(e){}
+    return true;
+  }
+  function openWebUrl(url){
+    // only the Amap web fallback host is allowed
+    if (!/^https:\/\/uri\.amap\.com\//.test(String(url || ''))) return false;
+    try { window.location.href = url; return true; } catch(e){ return false; }
+  }
+  function scheduleWebFallback(webUrl, msg){
+    state.ui.fallback = { url: webUrl, msg: msg };
+    try {
+      setTimeout(function(){
+        var fb = state.ui.fallback;
+        if (!fb || fb.url !== webUrl) return;
+        if (typeof document !== 'undefined' && document.hidden) return;
+        state.ui.fallback = null;
+        showToast(fb.msg, fb.url);
+      }, 1500);
+    } catch(e){}
+  }
+  function copyText(text){
+    text = String(text == null ? '' : text);
+    if (window.AndroidBridge && typeof window.AndroidBridge.copyText === 'function') {
+      try { window.AndroidBridge.copyText(text); return true; } catch(e){}
+    }
+    try {
+      if (typeof navigator !== 'undefined' && navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch(e){}
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch(e){}
+      document.body.removeChild(ta);
+      return !!ok;
+    } catch(e){ return false; }
+  }
+
+  /* ---------- URL builders (GCJ-02) ---------- */
+  function coordStr(place){
+    return { lat: Number(place.lat).toFixed(6), lon: Number(place.lon).toFixed(6) };
+  }
+  function amapPinUrl(place, plat){
+    var c = coordStr(place), name = enc(place.name.zh);
+    if (plat === 'ios') {
+      return 'iosamap://viewMap?sourceApplication=ShanghaiMaster&poiname=' + name + '&lat=' + c.lat + '&lon=' + c.lon + '&dev=0';
+    }
+    if (plat === 'android' || plat === 'android-app') {
+      return 'androidamap://viewMap?sourceApplication=ShanghaiMaster&poiname=' + name + '&lat=' + c.lat + '&lon=' + c.lon + '&dev=0';
+    }
+    return '';
+  }
+  function amapRouteUrl(place, plat){
+    var c = coordStr(place), name = enc(place.name.zh);
+    if (plat === 'ios') {
+      return 'iosamap://path?sourceApplication=ShanghaiMaster&dlat=' + c.lat + '&dlon=' + c.lon + '&dname=' + name + '&dev=0&t=0';
+    }
+    if (plat === 'android' || plat === 'android-app') {
+      return 'amapuri://route/plan/?sourceApplication=ShanghaiMaster&dlat=' + c.lat + '&dlon=' + c.lon + '&dname=' + name + '&dev=0&t=1';
+    }
+    return '';
+  }
+  function amapWebMarkerUrl(place){
+    var c = coordStr(place);
+    return 'https://uri.amap.com/marker?position=' + c.lon + ',' + c.lat + '&name=' + enc(place.name.zh) + '&coordinate=gaode&callnative=1';
+  }
+  function amapWebRouteUrl(place){
+    var c = coordStr(place);
+    return 'https://uri.amap.com/navigation?to=' + c.lon + ',' + c.lat + ',' + enc(place.name.zh) + '&mode=car&coordinate=gaode&callnative=1';
+  }
+  function buildDidiText(place){
+    return place.name.zh + ' ' + place.addr;
+  }
+  var QUICK_APPS = ['alipay', 'wechat', 'dianping', 'amap', 'didi'];
+  var QUICK_META = {
+    alipay: { icon: '💙' }, wechat: { icon: '💚' }, dianping: { icon: '🧡' }, amap: { icon: '🗺️' }, didi: { icon: '🚕' }
+  };
+  function quickUrl(app, plat){
+    if (app === 'alipay') return 'alipays://';
+    if (app === 'wechat') return 'weixin://';
+    if (app === 'dianping') return 'dianping://';
+    if (app === 'didi') return 'diditaxi://';
+    if (app === 'amap') return (plat === 'ios') ? 'iosamap://rootmap' : 'androidamap://rootmap';
+    return '';
+  }
+  function appByScheme(scheme){
+    if (scheme === 'alipays' || scheme === 'alipay') return 'alipay';
+    if (scheme === 'weixin') return 'wechat';
+    if (scheme === 'dianping') return 'dianping';
+    if (scheme === 'diditaxi') return 'didi';
+    if (scheme === 'androidamap' || scheme === 'amapuri' || scheme === 'iosamap') return 'amap';
+    return '';
+  }
+  function enc(s){ return encodeURIComponent(String(s == null ? '' : s)); }
+
+  window.onDeepLinkResult = function(scheme, ok){
+    var app = appByScheme(scheme);
+    state.ui.fallback = null;
+    if (ok === true || ok === 'true') {
+      if (state.ui.toast) { state.ui.toast = null; renderToast(); }
+      return;
+    }
+    showToast(t('toast.notInstalled', { app: app ? t('apps.' + app) : scheme }));
+  };
+
+  /* =========================================================
+     place actions
+     ========================================================= */
+  function placeById(id){
+    for (var i = 0; i < PLACES.length; i++) if (PLACES[i].id === id) return PLACES[i];
+    return null;
+  }
+  function placeCatById(id){
+    for (var i = 0; i < PLACE_CATS.length; i++) if (PLACE_CATS[i].id === id) return PLACE_CATS[i];
+    return null;
+  }
+  function actionAmapPin(id){
+    var p = placeById(id);
+    if (!p) return;
+    var plat = platform();
+    if (plat === 'web') { openWebUrl(amapWebMarkerUrl(p)); return; }
+    var url = amapPinUrl(p, plat);
+    if (url && openDeepLink(url)) {
+      showToast(t('toast.openingAmap'));
+      if (plat !== 'android-app') scheduleWebFallback(amapWebMarkerUrl(p), t('toast.amapFallback'));
+    }
+  }
+  function actionAmapRoute(id){
+    var p = placeById(id);
+    if (!p) return;
+    var plat = platform();
+    if (plat === 'web') { openWebUrl(amapWebRouteUrl(p)); return; }
+    var url = amapRouteUrl(p, plat);
+    if (url && openDeepLink(url)) {
+      showToast(t('toast.openingApp', { app: t('apps.amap') }));
+      if (plat !== 'android-app') scheduleWebFallback(amapWebRouteUrl(p), t('toast.amapFallback'));
+    }
+  }
+  function actionDidi(id){
+    var p = placeById(id);
+    if (!p) return;
+    var ok = copyText(buildDidiText(p));
+    showToast(ok ? t('toast.didiCopied') : t('toast.didiNoCopy'));
+    openDeepLink('diditaxi://');
+  }
+  function actionDianping(id){
+    var p = placeById(id);
+    if (!p) return;
+    var ok = copyText(p.name.zh);
+    showToast(ok ? t('toast.nameCopied') : t('toast.copyFail'));
+    openDeepLink('dianping://');
+  }
+  function actionWechat(id){
+    var p = placeById(id);
+    if (!p) return;
+    var ok = copyText(p.name.zh);
+    showToast(ok ? t('toast.nameCopied') : t('toast.copyFail'));
+    openDeepLink('weixin://');
+  }
+  function actionQuick(app){
+    var plat = platform();
+    var url = quickUrl(app, plat);
+    if (!url) return;
+    showToast(t('toast.openingApp', { app: t('apps.' + app) }));
+    if (!openDeepLink(url)) showToast(t('toast.notInstalled', { app: t('apps.' + app) }));
+  }
+
+  /* =========================================================
+     location (GPS -> WGS84 -> GCJ-02)
+     ========================================================= */
+  function applyDeviceLocation(lat, lon){
+    lat = Number(lat); lon = Number(lon);
+    if (!isFinite(lat) || !isFinite(lon)) { geoFailed('error'); return; }
+    var g = wgs2gcj(lat, lon);
+    state.geo = { ready: true, status: 'ok', lat: g.lat, lon: g.lon };
+    render();
+    showToast(t('toast.locSorted'));
+  }
+  function geoFailed(reason){
+    state.geo = { ready: false, status: reason || 'error', lat: 0, lon: 0 };
+    state.place.sortNear = false;
+    render();
+    showToast(t('toast.locFail'));
+  }
+  function requestLocation(){
+    state.geo.status = 'pending';
+    render();
+    if (window.AndroidBridge && typeof window.AndroidBridge.getLocation === 'function') {
+      try { window.AndroidBridge.getLocation(); return; } catch(e){}
+    }
+    if (typeof navigator !== 'undefined' && navigator.geolocation && typeof navigator.geolocation.getCurrentPosition === 'function') {
+      try {
+        navigator.geolocation.getCurrentPosition(function(pos){
+          if (!pos || !pos.coords) { geoFailed('error'); return; }
+          applyDeviceLocation(pos.coords.latitude, pos.coords.longitude);
+        }, function(err){
+          geoFailed((err && err.code === 1) ? 'denied' : 'error');
+        }, { enableHighAccuracy: true, timeout: 12000, maximumAge: 60000 });
+        return;
+      } catch(e){}
+    }
+    geoFailed('unavailable');
+  }
+  window.onDeviceLocation = function(lat, lon, err){
+    if (err) { geoFailed(String(err)); return; }
+    applyDeviceLocation(lat, lon);
+  };
+  function toggleNear(){
+    if (state.place.sortNear) { state.place.sortNear = false; render(); return; }
+    state.place.sortNear = true;
+    if (state.geo.ready) { render(); showToast(t('toast.locSorted')); return; }
+    requestLocation();
+  }
+  function setPlaceCat(cat){
+    if (cat !== 'all' && !placeCatById(cat)) return;
+    state.place.cat = cat;
+    render();
+  }
+
+  /* =========================================================
+     render: places
+     ========================================================= */
+  function visiblePlaces(){
+    var list = [];
+    for (var i = 0; i < PLACES.length; i++){
+      var p = PLACES[i];
+      if (state.place.cat !== 'all' && p.cat !== state.place.cat) continue;
+      var d = null;
+      if (state.geo.ready) d = haversine(state.geo.lat, state.geo.lon, p.lat, p.lon);
+      list.push({ p: p, d: d });
+    }
+    if (state.geo.ready && state.place.sortNear) {
+      list.sort(function(a, b){ return a.d - b.d; });
+    }
+    return list;
+  }
+
+  function placeCardHtml(entry){
+    var p = entry.p;
+    var cat = placeCatById(p.cat);
+    var isFood = FOOD_CATS.indexOf(p.cat) !== -1;
+    var distHtml = (entry.d !== null && entry.d !== undefined)
+      ? '<span class="place-dist" data-dist="' + Math.round(entry.d) + '">📍 ' + esc(fmtDist(entry.d)) + '</span>' : '';
+    var meta = [];
+    if (p.price) meta.push(p.price);
+    if (p.hours) meta.push(p.hours);
+    var tipTitle = isFood ? t('places.tip') : t('places.tipSight');
+    return '<article class="place" data-place-id="' + esc(p.id) + '">' +
+      '<div class="place-head"><span class="place-cat">' + esc(cat ? ((cat.icon || '') + ' ' + loc(cat.label)) : p.cat) + '</span>' + distHtml + '</div>' +
+      '<h3 class="place-name">' + esc(loc(p.name)) + '</h3>' +
+      '<div class="place-zh hz">' + esc(p.name.zh) + '</div>' +
+      '<div class="place-addr">' + esc(p.addr) + '</div>' +
+      (meta.length ? '<div class="place-meta">' + esc(meta.join(' · ')) + '</div>' : '') +
+      '<p class="place-desc">' + esc(loc(p.desc)) + '</p>' +
+      '<div class="place-tip"><b>💡 ' + esc(tipTitle) + '</b>' + esc(loc(p.tip)) + '</div>' +
+      '<div class="place-actions">' +
+        '<button type="button" class="pbtn primary" data-action="amap-pin" data-id="' + esc(p.id) + '">🗺️ ' + esc(t('places.map')) + '</button>' +
+        '<button type="button" class="pbtn" data-action="amap-route" data-id="' + esc(p.id) + '">🧭 ' + esc(t('places.route')) + '</button>' +
+        '<button type="button" class="pbtn" data-action="didi" data-id="' + esc(p.id) + '">🚕 ' + esc(t('places.didi')) + '</button>' +
+        (isFood ? '<button type="button" class="pbtn" data-action="dianping" data-id="' + esc(p.id) + '">📖 ' + esc(t('places.dianping')) + '</button>' : '') +
+        (isFood ? '<button type="button" class="pbtn" data-action="wechat" data-id="' + esc(p.id) + '">💬 ' + esc(t('places.wechat')) + '</button>' : '') +
+      '</div>' +
+    '</article>';
+  }
+
+  function dockHtml(){
+    var h = '<div class="dock" id="quickDock" aria-label="' + esc(t('apps.dockLabel')) + '">';
+    for (var i = 0; i < QUICK_APPS.length; i++){
+      var a = QUICK_APPS[i];
+      h += '<button type="button" class="dock-btn" data-action="quick" data-app="' + esc(a) + '">' +
+        '<span class="ico" aria-hidden="true">' + esc(QUICK_META[a].icon) + '</span><span>' + esc(t('apps.' + a)) + '</span></button>';
+    }
+    return h + '</div>';
+  }
+
+  function renderPlaces(){
+    var view = el('view-places');
+    var entries = visiblePlaces();
+    var chips = '';
+    for (var i = 0; i < PLACE_CATS.length; i++){
+      var c = PLACE_CATS[i];
+      chips += '<button type="button" class="chip' + (state.place.cat === c.id ? ' active' : '') + '" data-action="place-cat" data-cat="' + esc(c.id) + '">' +
+        esc((c.icon || '') + ' ' + loc(c.label)) + '</button>';
+    }
+    var locStatus;
+    if (state.geo.status === 'pending') locStatus = t('places.locPending');
+    else if (state.geo.ready) locStatus = t('places.locReady');
+    else if (state.geo.status === 'denied' || state.geo.status === 'error' || state.geo.status === 'unavailable') locStatus = t('places.locFail');
+    else locStatus = t('places.locIdle');
+
+    var html = dockHtml() +
+      '<div class="place-tools">' +
+        '<button type="button" class="btn-near' + (state.place.sortNear ? ' active' : '') + '" id="btnNear" data-action="near">' +
+          esc(state.place.sortNear ? t('places.nearOn') : t('places.near')) + '</button>' +
+        '<span class="loc-status" id="locStatus">' + esc(locStatus) + '</span>' +
+      '</div>' +
+      '<div class="chips" id="placeChips">' + chips + '</div>' +
+      '<div class="list-hint" id="placeCount">' + esc(t('places.count', { n: entries.length })) + '</div>' +
+      '<div id="placeList">';
+    if (!entries.length) {
+      html += '<div class="empty"><span class="big">🏙️</span>' + esc(t('places.empty')) + '</div>';
+    } else {
+      for (var j = 0; j < entries.length; j++) html += placeCardHtml(entries[j]);
+    }
+    html += '</div>' +
+      '<div class="install-box" id="installBox">' +
+        '<button type="button" class="install-btn" data-action="install">' + esc(t('pwa.installBtn')) + '</button>' +
+        (state.ui.showInstall
+          ? '<div class="install-note" id="installNote"><b>' + esc(t('pwa.installTitle')) + '</b>' +
+            '<div>' + esc(t('pwa.installDesc')) + '</div>' +
+            '<p>📱 ' + esc(t('pwa.ios')) + '</p>' +
+            '<p>🤖 ' + esc(t('pwa.android')) + '</p>' +
+            '<button type="button" class="install-close" data-action="install-close">' + esc(t('pwa.close')) + '</button></div>'
+          : '') +
+      '</div>';
+    view.innerHTML = html;
+  }
+
+  /* =========================================================
+     menu learning (CN pack: 54 hanzi + 45 menus)
+     ========================================================= */
+  function menuStats(){ return state.menu.quiz.stats; }
+  function filteredWords(){
+    if (state.menu.cat === 'all') return PACK.words.slice();
+    return PACK.words.filter(function(c){ return c.cat === state.menu.cat; });
+  }
+  function ensureMenuOrder(){
+    var arr = filteredWords();
+    var ids = arr.map(function(c){ return c.id; });
+    var order = state.menu.order;
+    var valid = order.length === ids.length;
+    if (valid) {
+      for (var i = 0; i < ids.length; i++) if (order.indexOf(ids[i]) === -1) { valid = false; break; }
+    }
+    if (!valid) state.menu.order = ids.slice();
+    if (state.menu.pos < 0) state.menu.pos = 0;
+    if (state.menu.pos >= state.menu.order.length) state.menu.pos = 0;
+  }
+  function currentMenuWord(){
+    var id = state.menu.order[state.menu.pos];
+    for (var i = 0; i < PACK.words.length; i++) if (PACK.words[i].id === id) return PACK.words[i];
+    return null;
+  }
+  function setMenuCat(cat){
+    if (cat !== 'all' && !wordCatLabel(cat, true)) return;
+    state.menu.cat = cat;
+    state.menu.pos = 0;
+    state.menu.order = [];
+    ensureMenuOrder();
+    render();
+  }
+  function menuPrev(){
+    ensureMenuOrder();
+    var n = state.menu.order.length;
+    if (!n) return;
+    state.menu.pos = (state.menu.pos - 1 + n) % n;
+    render();
+  }
+  function menuNext(){
+    ensureMenuOrder();
+    var n = state.menu.order.length;
+    if (!n) return;
+    state.menu.pos = (state.menu.pos + 1) % n;
+    render();
+  }
+  function shuffleMenu(){
+    ensureMenuOrder();
+    var curId = state.menu.order[state.menu.pos];
+    var sh = shuffleArr(state.menu.order);
+    if (sh.length > 1 && sh[0] === curId) { var tmp = sh[0]; sh[0] = sh[1]; sh[1] = tmp; }
+    state.menu.order = sh;
+    state.menu.pos = 0;
+    render();
+  }
+  function toggleMemorized(){
+    ensureMenuOrder();
+    var c = currentMenuWord();
+    if (!c) return;
+    if (state.memorized[c.id]) delete state.memorized[c.id];
+    else state.memorized[c.id] = true;
+    saveMemorized();
+    render();
+  }
+  function wordCatObj(catId){
+    var cats = PACK.categories || [];
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === catId) return cats[i];
+    return null;
+  }
+  function wordCatLabel(catId, existsOnly){
+    var c = wordCatObj(catId);
+    return c ? loc(c.label) : (existsOnly ? '' : catId);
+  }
+  function menuCatLabel(catId){
+    var cats = PACK.menuCats || [];
+    for (var i = 0; i < cats.length; i++) if (cats[i].id === catId) return loc(cats[i].label);
+    return catId;
+  }
+  function hzSizeClass(text){
+    var len = String(text || '').length;
+    if (len <= 1) return '';
+    if (len <= 3) return 'word';
+    if (len <= 12) return 'long';
+    return 'xlong';
+  }
+
+  function renderMenuLearn(){
+    var view = el('view-menu');
+    ensureMenuOrder();
+    var arr = state.menu.order;
+    var n = arr.length;
+    var html = '<div class="seg" id="menuSeg">' +
+      '<button type="button" class="seg-btn' + (state.menu.sub === 'learn' ? ' active' : '') + '" data-action="menu-sub" data-sub="learn">' + esc(t('menu.subLearn')) + '</button>' +
+      '<button type="button" class="seg-btn' + (state.menu.sub === 'quiz' ? ' active' : '') + '" data-action="menu-sub" data-sub="quiz">' + esc(t('menu.subQuiz')) + '</button>' +
+      '<button type="button" class="seg-btn' + (state.menu.sub === 'list' ? ' active' : '') + '" data-action="menu-sub" data-sub="list">' + esc(t('menu.subList')) + '</button>' +
+    '</div>';
+    if (!n) {
+      view.innerHTML = html + '<div class="empty"><span class="big">🈳</span>' + esc(t('menu.empty')) + '</div>';
+      return;
+    }
+    var c = currentMenuWord();
+    var pos = state.menu.pos;
+    var mem = !!state.memorized[c.id];
+    var memCount = 0;
+    var words = filteredWords();
+    for (var i = 0; i < words.length; i++) if (state.memorized[words[i].id]) memCount++;
+    var pct = Math.round(((pos + 1) / n) * 100);
+
+    var catChips = '<button type="button" class="chip' + (state.menu.cat === 'all' ? ' active' : '') +
+      '" data-action="menu-cat" data-cat="all">' + esc(t('cat.all')) + '</button>';
+    var cats = PACK.categories || [];
+    for (var ci = 0; ci < cats.length; ci++){
+      catChips += '<button type="button" class="chip' + (state.menu.cat === cats[ci].id ? ' active' : '') +
+        '" data-action="menu-cat" data-cat="' + esc(cats[ci].id) + '">' +
+        esc((cats[ci].icon ? cats[ci].icon + ' ' : '') + loc(cats[ci].label)) + '</button>';
+    }
+
+    var exHtml = '';
+    var exs = c.examples || [];
+    for (var ei = 0; ei < exs.length; ei++){
+      var ex = exs[ei];
+      exHtml += '<div class="ex-row">' +
+        '<span class="ex-hz hz">' + esc(ex.hanzi) + '</span>' +
+        '<span class="ex-mean">' + esc(loc(ex)) + '</span>' +
+        (ex.audio && SAFE_ID.test(ex.audio)
+          ? '<button type="button" class="ex-play" data-action="play" data-audio-id="' + esc(ex.audio) +
+            '" aria-label="' + esc(t('menu.exPlay')) + '">🔊</button>'
+          : '<span class="ex-none">·</span>') +
+        '</div>';
+    }
+
+    html += '<div class="chips" id="menuChips">' + catChips + '</div>' +
+      '<div class="progress-head"><span id="menuProgress">' + (pos + 1) + ' / ' + n + '</span>' +
+        '<span id="menuMemCount">' + esc(t('menu.memorizedCount', { a: memCount, n: words.length })) + '</span></div>' +
+      '<div class="progress"><div class="progress-fill" id="menuBar" style="width:' + pct + '%"></div></div>' +
+      '<div class="flashcard' + (mem ? ' memorized' : '') + '" id="flashcard">' +
+        (mem ? '<span class="mem-flag">' + esc(t('menu.memorized')) + '</span>' : '') +
+        '<div class="flash-hz hz ' + hzSizeClass(c.hanzi) + '" id="flashHanzi">' + esc(c.hanzi) + '</div>' +
+        '<div class="reading" id="flashReading">' + esc(c.pinyin) + '</div>' +
+        '<div class="meaning lang-' + state.lang + '" id="flashMeaning">' + esc(loc(c)) + '</div>' +
+        (state.lang === 'ko' ? '<div class="hangul" id="flashHangul">' + esc(t('menu.pronPrefix')) + ' · ' + esc(c.hangul) + '</div>' : '') +
+        '<button type="button" class="btn-audio" data-action="play" data-audio-id="' + esc(c.id) + '">' +
+          '<span class="audio-ico">🔊</span><span class="audio-label">' + esc(t('menu.listen')) + '</span></button>' +
+        '<div class="ex-title">' + esc(t('menu.examples')) + '</div>' +
+        '<div class="ex-list">' + exHtml + '</div>' +
+      '</div>' +
+      '<div class="controls">' +
+        '<button type="button" class="btn-nav" data-action="menu-prev">' + esc(t('menu.prev')) + '</button>' +
+        '<button type="button" class="btn-mem' + (mem ? ' done' : '') + '" id="btnMemorize" data-action="memorize">' +
+          esc(mem ? t('menu.memorized') : t('menu.memorize')) + '</button>' +
+        '<button type="button" class="btn-nav btn-next" data-action="menu-next">' + esc(t('menu.next')) + '</button>' +
+      '</div>' +
+      '<button type="button" class="btn-shuffle" data-action="menu-shuffle">' + esc(t('menu.shuffle')) + '</button>';
+    view.innerHTML = html;
+  }
+
+  function menuItemById(kind, id){
+    var list = kind === 'menu' ? PACK.menus : PACK.words;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+  function pickDistractors(pool, correctId, count, sameCat){
+    var others = pool.filter(function(x){ return x.id !== correctId; });
+    var preferred = sameCat ? others.filter(function(x){ return x.cat === sameCat; }) : [];
+    var rest = others.filter(function(x){ return preferred.indexOf(x) === -1; });
+    var picked = shuffleArr(preferred).slice(0, count);
+    var fill = shuffleArr(rest);
+    var fi = 0;
+    while (picked.length < count && fi < fill.length) picked.push(fill[fi++]);
+    return picked;
+  }
+  function newQuestion(){
+    var kind;
+    if (state.menu.quiz.type === 'menu') kind = 'menu';
+    else if (state.menu.quiz.type === 'word') kind = 'word';
+    else { kind = state.menu.quiz.mixFlip % 2 === 0 ? 'menu' : 'word'; state.menu.quiz.mixFlip++; }
+    var pool = kind === 'menu' ? PACK.menus : PACK.words;
+    if (!pool.length) { state.menu.quiz.current = null; return; }
+    var candidates = pool.filter(function(x){ return x.id !== state.menu.quiz.lastId; });
+    if (!candidates.length) candidates = pool;
+    var item = candidates[Math.floor(Math.random() * candidates.length)];
+    var distractors = pickDistractors(pool, item.id, 3, item.cat);
+    var options = [{ kind: kind, id: item.id }];
+    for (var i = 0; i < distractors.length; i++) options.push({ kind: kind, id: distractors[i].id });
+    options = shuffleArr(options);
+    var correctIndex = 0;
+    for (var j = 0; j < options.length; j++) if (options[j].id === item.id) correctIndex = j;
+    state.menu.quiz.current = {
+      kind: kind, id: item.id, hanzi: item.hanzi, options: options, correctIndex: correctIndex,
+      answered: false, selected: -1, isCorrect: false
+    };
+    state.menu.quiz.lastId = item.id;
+    state.menu.quiz.resetArmed = false;
+  }
+  function optionText(opt){
+    var item = menuItemById(opt.kind, opt.id);
+    return item ? loc(item) : opt.id;
+  }
+  function setQuizType(type){
+    if (type !== 'menu' && type !== 'word' && type !== 'mix') return;
+    state.menu.quiz.type = type;
+    state.menu.quiz.mixFlip = 0;
+    state.menu.quiz.current = null;
+    state.menu.quiz.lastId = null;
+    state.menu.quiz.resetArmed = false;
+    newQuestion();
+    render();
+  }
+  function answerQuiz(index){
+    var cur = state.menu.quiz.current;
+    if (!cur || cur.answered) return;
+    if (index < 0 || index >= cur.options.length) return;
+    cur.answered = true;
+    cur.selected = index;
+    cur.isCorrect = index === cur.correctIndex;
+    var st = menuStats();
+    st.total++;
+    if (cur.isCorrect) {
+      st.score++;
+      st.streak++;
+      if (st.streak > st.bestStreak) st.bestStreak = st.streak;
+    } else {
+      st.streak = 0;
+    }
+    saveStats();
+    state.menu.quiz.resetArmed = false;
+    render();
+  }
+  function nextQuestion(){
+    newQuestion();
+    render();
+  }
+  function resetMenuStats(){
+    if (!state.menu.quiz.resetArmed) {
+      state.menu.quiz.resetArmed = true;
+      render();
+      return;
+    }
+    state.menu.quiz.stats = emptyStats();
+    state.menu.quiz.resetArmed = false;
+    saveStats();
+    render();
+  }
+  function breakdownHtml(menu){
+    var out = [];
+    var tks = menu.tokens || [];
+    for (var i = 0; i < tks.length; i++){
+      var tk = tks[i];
+      out.push('<span class="tk"><span class="tk-hz hz">' + esc(tk.h) + '</span>(<span class="tk-m">' + esc(loc(tk)) + '</span>)</span>');
+    }
+    return out.join('<span class="tk-sep">·</span>');
+  }
+
+  function renderMenuQuiz(){
+    var view = el('view-menu');
+    if (!state.menu.quiz.current) newQuestion();
+    var typeChips =
+      '<button type="button" class="chip' + (state.menu.quiz.type === 'menu' ? ' active' : '') + '" data-action="quiz-type" data-qtype="menu">' + esc(t('menu.typeMenu')) + '</button>' +
+      '<button type="button" class="chip' + (state.menu.quiz.type === 'word' ? ' active' : '') + '" data-action="quiz-type" data-qtype="word">' + esc(t('menu.typeWord')) + '</button>' +
+      '<button type="button" class="chip' + (state.menu.quiz.type === 'mix' ? ' active' : '') + '" data-action="quiz-type" data-qtype="mix">' + esc(t('menu.typeMix')) + '</button>';
+    var st = menuStats();
+    var acc = st.total ? Math.round((st.score / st.total) * 100) : 0;
+    var statsHtml =
+      '<div class="stat-grid" id="quizStats">' +
+        '<div class="stat"><b id="statScore">' + st.score + '/' + st.total + '</b><span>' + esc(t('menu.statCorrect')) + '</span></div>' +
+        '<div class="stat"><b id="statStreak">' + st.streak + '</b><span>' + esc(t('menu.statStreak')) + '</span></div>' +
+        '<div class="stat"><b id="statBest">' + st.bestStreak + '</b><span>' + esc(t('menu.statBest')) + '</span></div>' +
+        '<div class="stat"><b id="statAcc">' + acc + '%</b><span>' + esc(t('menu.statAcc')) + '</span></div>' +
+      '</div>';
+    var html = '<div class="seg" id="menuSeg">' +
+      '<button type="button" class="seg-btn' + (state.menu.sub === 'learn' ? ' active' : '') + '" data-action="menu-sub" data-sub="learn">' + esc(t('menu.subLearn')) + '</button>' +
+      '<button type="button" class="seg-btn' + (state.menu.sub === 'quiz' ? ' active' : '') + '" data-action="menu-sub" data-sub="quiz">' + esc(t('menu.subQuiz')) + '</button>' +
+      '<button type="button" class="seg-btn' + (state.menu.sub === 'list' ? ' active' : '') + '" data-action="menu-sub" data-sub="list">' + esc(t('menu.subList')) + '</button>' +
+    '</div>';
+    var cur = state.menu.quiz.current;
+    if (!cur) {
+      view.innerHTML = html + '<div class="empty"><span class="big">🎯</span>' + esc(t('menu.quizEmpty')) + '</div>';
+      return;
+    }
+    var item = menuItemById(cur.kind, cur.id);
+    var qLen = String(cur.hanzi).length;
+    var qCls = cur.kind === 'menu' ? ('menu' + (qLen > 20 ? ' long' : ''))
+      : ('word' + (qLen > 1 ? ' multi' : '') + (qLen > 9 ? ' xlong' : ''));
+    html += '<div class="quiz-toprow"><div class="chips">' + typeChips + '</div>' +
+      '<button type="button" class="btn-reset' + (state.menu.quiz.resetArmed ? ' armed' : '') + '" id="btnResetStats" data-action="reset-stats">' +
+        esc(state.menu.quiz.resetArmed ? t('menu.resetConfirm') : t('menu.reset')) + '</button></div>' +
+      statsHtml +
+      '<div class="q-card">' +
+        '<div class="q-prompt" id="quizPrompt">' + esc(t(cur.kind === 'menu' ? 'menu.promptMenu' : 'menu.promptWord')) + '</div>' +
+        '<div class="q-hz hz ' + qCls + '" id="quizHanzi">' + esc(cur.hanzi) + '</div>' +
+        '<div class="q-reading" id="quizReading">' + esc(item.pinyin) + '</div>' +
+        '<button type="button" class="btn-audio btn-audio-sm" data-action="play" data-audio-id="' + esc(cur.id) + '">' +
+          '<span class="audio-ico">🔊</span><span class="audio-label">' + esc(t('menu.listenShort')) + '</span></button>' +
+      '</div>' +
+      '<div class="options" id="quizOptions">';
+    for (var i = 0; i < cur.options.length; i++){
+      var o = cur.options[i];
+      var cls = 'opt';
+      if (cur.answered) {
+        if (i === cur.correctIndex) cls += ' correct';
+        else if (i === cur.selected) cls += ' wrong';
+        else cls += ' dim';
+      }
+      html += '<button type="button" class="' + cls + '" data-action="answer" data-index="' + i + '">' +
+        '<span class="opt-key">' + 'ABCD'.charAt(i) + '</span>' +
+        '<span class="opt-text">' + esc(optionText(o)) + '</span></button>';
+    }
+    html += '</div>';
+    if (cur.answered) {
+      var ok = cur.isCorrect;
+      var pinyinLine = item.pinyin + (state.lang === 'ko' && item.hangul ? ' · ' + item.hangul : '');
+      html += '<div class="feedback ' + (ok ? 'ok' : 'bad') + '" id="quizFeedback">' +
+        '<div class="fb-title">' + esc(ok ? t('menu.correct') : t('menu.wrong')) + '</div>' +
+        '<div class="fb-answer">' +
+          '<span class="fb-hz hz' + (cur.kind === 'word' && String(item.hanzi).length === 1 ? ' single' : '') + '">' + esc(item.hanzi) + '</span>' +
+          '<span class="fb-pinyin">' + esc(pinyinLine) + '</span>' +
+        '</div>' +
+        '<div class="fb-meaning">' + esc(loc(item)) + '</div>' +
+        (cur.kind === 'menu' && item.tokens && item.tokens.length
+          ? '<div class="fb-break-title">' + esc(t('menu.breakdownTitle')) + '</div>' +
+            '<div class="fb-breakdown" id="quizBreakdown">' + breakdownHtml(item) + '</div>'
+          : '') +
+        '<button type="button" class="btn-primary" id="btnNextQuestion" data-action="quiz-next">' + esc(t('menu.nextQ')) + '</button>' +
+      '</div>';
+    }
+    view.innerHTML = html;
+  }
+
+  function wordHay(c){
+    var parts = [c.hanzi, c.pinyin, c.hangul, c.ko, c.en, c.ja, c.zh, wordCatLabel(c.cat)];
+    var exs = c.examples || [];
+    for (var i = 0; i < exs.length; i++) parts.push(exs[i].hanzi, exs[i].ko, exs[i].en, exs[i].ja, exs[i].zh);
+    var hay = fold(parts.join(' | '));
+    return { hay: hay, noSpace: hay.replace(/\s+/g, '') };
+  }
+  function menuHay(m){
+    var parts = [m.hanzi, m.pinyin, m.hangul, m.ko, m.en, m.ja, m.zh, menuCatLabel(m.cat)];
+    var tks = m.tokens || [];
+    for (var i = 0; i < tks.length; i++) parts.push(tks[i].h, tks[i].p, tks[i].ko, tks[i].en, tks[i].ja, tks[i].zh);
+    var hay = fold(parts.join(' | '));
+    return { hay: hay, noSpace: hay.replace(/\s+/g, '') };
+  }
+  function matchesHay(h, term){
+    if (h.hay.indexOf(term) !== -1) return true;
+    var squashed = term.replace(/\s+/g, '');
+    return squashed.length > 0 && h.noSpace.indexOf(squashed) !== -1;
+  }
+  function setMenuListSub(sub){
+    if (sub !== 'words' && sub !== 'menus') return;
+    state.menu.list.sub = sub;
+    render();
+  }
+  function setMenuListQuery(q){
+    state.menu.list.query = String(q == null ? '' : q);
+    renderMenuListResults();
+  }
+  function setMenuSub(sub){
+    if (sub !== 'learn' && sub !== 'quiz' && sub !== 'list') return;
+    state.menu.sub = sub;
+    if (sub === 'quiz' && !state.menu.quiz.current) newQuestion();
+    render();
+  }
+  function renderMenuList(){
+    var view = el('view-menu');
+    view.innerHTML = '<div class="seg" id="menuSeg">' +
+        '<button type="button" class="seg-btn' + (state.menu.sub === 'learn' ? ' active' : '') + '" data-action="menu-sub" data-sub="learn">' + esc(t('menu.subLearn')) + '</button>' +
+        '<button type="button" class="seg-btn' + (state.menu.sub === 'quiz' ? ' active' : '') + '" data-action="menu-sub" data-sub="quiz">' + esc(t('menu.subQuiz')) + '</button>' +
+        '<button type="button" class="seg-btn' + (state.menu.sub === 'list' ? ' active' : '') + '" data-action="menu-sub" data-sub="list">' + esc(t('menu.subList')) + '</button>' +
+      '</div>' +
+      '<div class="seg" id="listSeg">' +
+        '<button type="button" class="seg-btn' + (state.menu.list.sub === 'words' ? ' active' : '') + '" data-action="list-sub" data-sub="words">' +
+          esc(t('menu.subWords')) + ' <span class="cnt">' + PACK.words.length + '</span></button>' +
+        '<button type="button" class="seg-btn' + (state.menu.list.sub === 'menus' ? ' active' : '') + '" data-action="list-sub" data-sub="menus">' +
+          esc(t('menu.subMenus')) + ' <span class="cnt">' + PACK.menus.length + '</span></button>' +
+      '</div>' +
+      '<div class="search-wrap">' +
+        '<span class="search-ico" aria-hidden="true">🔎</span>' +
+        '<input id="listSearch" class="search-input" type="search" autocomplete="off" autocorrect="off" spellcheck="false" value="' + esc(state.menu.list.query) +
+          '" placeholder="' + esc(t('menu.placeholder')) + '">' +
+      '</div>' +
+      '<div class="list-hint">' + esc(t('menu.hint')) + '</div>' +
+      '<div id="listResults"></div>';
+    renderMenuListResults();
+  }
+  function renderMenuListResults(){
+    var box = el('listResults');
+    if (!box) return;
+    var q = String(state.menu.list.query || '').trim();
+    var terms = fold(q).split(/\s+/).filter(function(x){ return x.length > 0; });
+    var html = '';
+    var count = 0;
+    if (state.menu.list.sub === 'words') {
+      for (var i = 0; i < PACK.words.length; i++){
+        var c = PACK.words[i];
+        if (terms.length) {
+          var h = wordHay(c), ok = true;
+          for (var ti = 0; ti < terms.length; ti++) if (!matchesHay(h, terms[ti])) { ok = false; break; }
+          if (!ok) continue;
+        }
+        count++;
+        var mem = !!state.memorized[c.id];
+        html += '<div class="item" role="button" tabindex="0" data-action="list-word" data-id="' + esc(c.id) + '">' +
+          '<span class="item-hz hz word">' + esc(c.hanzi) + '</span>' +
+          '<div class="item-main">' +
+            '<span class="item-title">' + esc(loc(c)) + '</span>' +
+            '<span class="item-sub">' + esc(c.pinyin) + (state.lang === 'ko' ? ' · ' + esc(c.hangul) : '') + ' · ' + esc(wordCatLabel(c.cat)) + '</span>' +
+          '</div>' +
+          (mem ? '<span class="item-mem">✓</span>' : '') +
+          '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(c.id) + '" aria-label="' + esc(t('menu.listenShort')) + '">🔊</button>' +
+        '</div>';
+      }
+    } else {
+      for (var j = 0; j < PACK.menus.length; j++){
+        var m = PACK.menus[j];
+        if (terms.length) {
+          var hm = menuHay(m), ok2 = true;
+          for (var tj = 0; tj < terms.length; tj++) if (!matchesHay(hm, terms[tj])) { ok2 = false; break; }
+          if (!ok2) continue;
+        }
+        count++;
+        html += '<div class="item" role="button" tabindex="0" data-action="list-menu" data-id="' + esc(m.id) + '">' +
+          '<span class="item-hz hz menu">' + esc(m.hanzi) + '</span>' +
+          '<div class="item-main">' +
+            '<span class="item-title">' + esc(loc(m)) + '</span>' +
+            '<span class="item-sub">' + esc(m.pinyin) + (state.lang === 'ko' ? ' · ' + esc(m.hangul) : '') + ' · ' + esc(menuCatLabel(m.cat)) + '</span>' +
+            '<span class="item-break">' + breakdownHtml(m) + '</span>' +
+          '</div>' +
+          '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(m.id) + '" aria-label="' + esc(t('menu.listenShort')) + '">🔊</button>' +
+        '</div>';
+      }
+    }
+    if (!count) html = '<div class="empty" id="listEmpty"><span class="big">🔍</span>' + esc(t('menu.noResults')) + '</div>';
+    box.innerHTML = html;
+  }
+  function jumpToWord(id){
+    var idx = -1;
+    for (var i = 0; i < PACK.words.length; i++) if (PACK.words[i].id === id) { idx = i; break; }
+    if (idx === -1) return;
+    state.menu.cat = 'all';
+    state.menu.order = PACK.words.map(function(c){ return c.id; });
+    state.menu.pos = idx;
+    state.menu.sub = 'learn';
+    state.tab = 'menu';
+    playAudio(id);
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* =========================================================
+     phrases (big text cards + custom phrases)
+     ========================================================= */
+  function phraseCatObj(catId){
+    for (var i = 0; i < PHRASE_CATS.length; i++) if (PHRASE_CATS[i].id === catId) return PHRASE_CATS[i];
+    return null;
+  }
+  function allPhrases(){
+    var arr = PHRASES.slice();
+    for (var i = 0; i < state.phrase.custom.length; i++) arr.push(state.phrase.custom[i]);
+    return arr;
+  }
+  function phraseById(id){
+    var arr = allPhrases();
+    for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i];
+    return null;
+  }
+  function filteredPhrases(){
+    var arr = allPhrases();
+    if (state.phrase.cat === 'all') return arr;
+    return arr.filter(function(p){ return p.cat === state.phrase.cat; });
+  }
+  function setPhraseCat(cat){
+    if (cat !== 'all' && !phraseCatObj(cat)) return;
+    state.phrase.cat = cat;
+    render();
+  }
+  function phraseMeaning(p){
+    if (p.custom) {
+      if (state.lang === 'ko') return p.ko || p.en || p.ja || p.zh || '';
+      return p[state.lang] || p.ko || p.en || p.ja || '';
+    }
+    return loc(p);
+  }
+  function phraseCardHtml(p){
+    var audioBtn = (!p.custom && p.id && SAFE_ID.test(p.id))
+      ? '<button type="button" class="mini-audio" data-action="play" data-audio-id="' + esc(p.id) + '" aria-label="' + esc(t('phrases.listen')) + '">🔊</button>' : '';
+    var delBtn = p.custom
+      ? '<button type="button" class="icon-btn danger" data-action="phrase-delete" data-id="' + esc(p.id) + '">🗑</button>' : '';
+    return '<div class="pcard" data-action="phrase-open" data-id="' + esc(p.id) + '" role="button" tabindex="0">' +
+      (p.custom ? '<span class="pcard-tag">' + esc(t('phrases.customTag')) + '</span>' : '') +
+      '<div class="pcard-top"><div>' +
+        '<div class="pcard-zh hz">' + esc(p.zh) + '</div>' +
+        (p.pinyin ? '<div class="pcard-pinyin">' + esc(p.pinyin) + '</div>' : '') +
+        '<div class="pcard-ko">' + esc(phraseMeaning(p)) + '</div>' +
+      '</div></div>' +
+      '<div class="pcard-actions">' + audioBtn + delBtn +
+        '<span class="pcard-open">' + esc(t('phrases.bigView')) + '</span>' +
+      '</div>' +
+    '</div>';
+  }
+  function renderPhrases(){
+    var view = el('view-phrases');
+    var cats = PHRASE_CATS.slice();
+    // 'custom' chip only when the user has added phrases
+    var list = filteredPhrases();
+    var chips = '<button type="button" class="chip' + (state.phrase.cat === 'all' ? ' active' : '') + '" data-action="phrase-cat" data-cat="all">' + esc(t('cat.all')) + '</button>';
+    for (var i = 0; i < PHRASE_CATS.length; i++){
+      var c = PHRASE_CATS[i];
+      if (c.id === 'custom' && !state.phrase.custom.length) continue;
+      chips += '<button type="button" class="chip' + (state.phrase.cat === c.id ? ' active' : '') + '" data-action="phrase-cat" data-cat="' + esc(c.id) + '">' +
+        esc((c.icon || '') + ' ' + loc(c.label)) + '</button>';
+    }
+    var html = '<div class="chips" id="phraseCats">' + chips + '</div>' +
+      '<button type="button" class="add-toggle" id="btnAddPhrase" data-action="phrase-add-toggle">' + esc(t('phrases.add')) + '</button>';
+    if (state.phrase.adding) {
+      html += '<div class="add-form" id="phraseAddForm">' +
+        '<input id="phAddZh" type="text" autocomplete="off" placeholder="' + esc(t('phrases.zhPh')) + '">' +
+        '<input id="phAddPinyin" type="text" autocomplete="off" placeholder="' + esc(t('phrases.pinyinPh')) + '">' +
+        '<input id="phAddKo" type="text" autocomplete="off" placeholder="' + esc(t('phrases.koPh')) + '">' +
+        '<div class="add-actions">' +
+          '<button type="button" data-action="phrase-add-cancel">' + esc(t('phrases.cancel')) + '</button>' +
+          '<button type="button" class="save" id="btnSavePhrase" data-action="phrase-add-save">' + esc(t('phrases.save')) + '</button>' +
+        '</div>' +
+      '</div>';
+    }
+    html += '<div id="phraseList">';
+    if (!list.length) {
+      html += '<div class="empty"><span class="big">💬</span>' + esc(t('phrases.empty')) + '</div>';
+    } else {
+      for (var j = 0; j < list.length; j++) html += phraseCardHtml(list[j]);
+    }
+    html += '</div>';
+    view.innerHTML = html;
+  }
+  function addCustomPhrase(zh, pinyin, ko){
+    zh = String(zh == null ? '' : zh).trim();
+    if (!zh) { showToast(t('toast.phraseEmpty')); return null; }
+    pinyin = String(pinyin == null ? '' : pinyin).trim();
+    ko = String(ko == null ? '' : ko).trim() || zh;
+    var id = 'c_' + (Date.now().toString(36)) + '_' + (state.phrase.custom.length + 1);
+    if (!SAFE_ID.test(id)) id = 'c_' + (state.phrase.custom.length + 1);
+    var item = { id: id, cat: 'custom', zh: zh, pinyin: pinyin, ko: ko, en: ko, ja: ko, custom: true };
+    state.phrase.custom.push(item);
+    saveCustom();
+    state.phrase.adding = false;
+    render();
+    showToast(t('toast.phraseAdded'));
+    return item;
+  }
+  function deleteCustomPhrase(id){
+    var before = state.phrase.custom.length;
+    state.phrase.custom = state.phrase.custom.filter(function(p){ return p.id !== id; });
+    if (state.phrase.custom.length === before) return false;
+    if (state.phrase.overlayId === id) state.phrase.overlayId = null;
+    if (state.phrase.deleteArmId === id) state.phrase.deleteArmId = null;
+    saveCustom();
+    render();
+    showToast(t('toast.phraseDeleted'));
+    return true;
+  }
+  function toggleAddForm(){
+    state.phrase.adding = !state.phrase.adding;
+    render();
+  }
+  function saveAddForm(){
+    var zhEl = el('phAddZh'), pyEl = el('phAddPinyin'), koEl = el('phAddKo');
+    var zh = zhEl ? zhEl.value : '';
+    var py = pyEl ? pyEl.value : '';
+    var ko = koEl ? koEl.value : '';
+    return addCustomPhrase(zh, py, ko);
+  }
+  function openPhraseCard(id){
+    var p = phraseById(id);
+    if (!p) return;
+    state.phrase.overlayId = id;
+    state.phrase.deleteArmId = null;
+    renderOverlay();
+  }
+  function closePhraseCard(){
+    state.phrase.overlayId = null;
+    state.phrase.deleteArmId = null;
+    renderOverlay();
+  }
+  function phraseMove(delta){
+    var list = filteredPhrases();
+    if (!list.length) { closePhraseCard(); return; }
+    var idx = -1;
+    for (var i = 0; i < list.length; i++) if (list[i].id === state.phrase.overlayId) { idx = i; break; }
+    if (idx === -1) idx = 0;
+    var next = (idx + delta + list.length) % list.length;
+    state.phrase.overlayId = list[next].id;
+    state.phrase.deleteArmId = null;
+    renderOverlay();
+  }
+  function renderOverlay(){
+    var box = el('overlay');
+    if (!box) return;
+    var p = state.phrase.overlayId ? phraseById(state.phrase.overlayId) : null;
+    if (!p) { box.classList.add('hidden'); box.innerHTML = ''; return; }
+    box.classList.remove('hidden');
+    var len = String(p.zh || '').length;
+    var lenCls = len <= 6 ? '' : (len <= 10 ? ' len2' : ' len3');
+    var audioBtn = (!p.custom && SAFE_ID.test(p.id))
+      ? '<button type="button" data-action="play" data-audio-id="' + esc(p.id) + '">' + esc(t('phrases.listen')) + '</button>' : '';
+    var delBtn = p.custom
+      ? '<button type="button" class="danger" id="btnOverlayDelete" data-action="phrase-delete" data-id="' + esc(p.id) + '">' +
+        esc(state.phrase.deleteArmId === p.id ? t('phrases.deleteConfirm') : t('phrases.delete')) + '</button>' : '';
+    box.innerHTML =
+      '<span class="ov-tag">' + esc(t('phrases.yourTurn')) + '</span>' +
+      '<button type="button" class="ov-close" data-action="phrase-close" aria-label="' + esc(t('phrases.close')) + '">✕</button>' +
+      '<div class="big-zh hz' + lenCls + '" id="bigZh">' + esc(p.zh) + '</div>' +
+      (p.pinyin ? '<div class="big-pinyin" id="bigPinyin">' + esc(p.pinyin) + '</div>' : '') +
+      '<div class="big-mean" id="bigMean">' + esc(phraseMeaning(p)) + '</div>' +
+      '<div class="big-actions">' + audioBtn + delBtn + '</div>' +
+      (p.custom ? '<div class="ov-note">' + esc(t('phrases.noAudio')) + '</div>' : '') +
+      '<div class="ov-nav">' +
+        '<button type="button" data-action="phrase-prev">' + esc(t('phrases.prev')) + '</button>' +
+        '<button type="button" data-action="phrase-next">' + esc(t('phrases.next')) + '</button>' +
+      '</div>';
+  }
+
+  /* =========================================================
+     apps (quick launch tab)
+     ========================================================= */
+  function renderApps(){
+    var view = el('view-apps');
+    var html = '<p class="apps-desc">' + esc(t('apps.desc')) + '</p><div class="app-grid" id="appGrid">';
+    for (var i = 0; i < QUICK_APPS.length; i++){
+      var a = QUICK_APPS[i];
+      html += '<div class="app-card" data-app="' + esc(a) + '">' +
+        '<span class="app-ico" aria-hidden="true">' + esc(QUICK_META[a].icon) + '</span>' +
+        '<div class="app-main"><div class="app-name">' + esc(t('apps.' + a)) + '</div>' +
+          '<div class="app-desc">' + esc(t('apps.' + a + 'Desc')) + '</div></div>' +
+        '<button type="button" class="app-open" data-action="quick" data-app="' + esc(a) + '">' + esc(t('apps.open')) + '</button>' +
+      '</div>';
+    }
+    html += '</div><div class="apps-note">' + esc(t('apps.note')) + '</div>';
+    view.innerHTML = html;
+  }
+
+  /* =========================================================
+     PWA install
+     ========================================================= */
+  var deferredPrompt = null;
+  if (typeof window !== 'undefined' && window.addEventListener) {
+    window.addEventListener('beforeinstallprompt', function(e){
+      try { e.preventDefault(); } catch(err){}
+      deferredPrompt = e;
+    });
+  }
+  function handleInstall(){
+    if (deferredPrompt) {
+      try { deferredPrompt.prompt(); } catch(e){}
+      deferredPrompt = null;
+      return;
+    }
+    state.ui.showInstall = !state.ui.showInstall;
+    render();
+  }
+  function closeInstall(){
+    state.ui.showInstall = false;
+    render();
+  }
+
+  /* =========================================================
+     navigation + render
+     ========================================================= */
+  function setLang(lang){
+    if (LANGS.indexOf(lang) === -1) return;
+    state.lang = lang;
+    lsSet(LS.lang, lang);
+    render();
+  }
+  function setTab(tab){
+    if (tab !== 'places' && tab !== 'menu' && tab !== 'phrases' && tab !== 'apps') return;
+    state.tab = tab;
+    state.menu.quiz.resetArmed = false;
+    if (tab === 'menu' && state.menu.sub === 'quiz' && !state.menu.quiz.current) newQuestion();
+    render();
+    if (window.scrollTo) try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  function render(){
+    var lang = state.lang;
+    document.documentElement.lang = lang;
+    document.title = t('title');
+    var titleEl = el('appTitle');
+    if (titleEl) titleEl.textContent = t('title');
+    var tabs = { places: el('tabPlaces'), menu: el('tabMenu'), phrases: el('tabPhrases'), apps: el('tabApps') };
+    if (tabs.places) tabs.places.textContent = t('tab.places');
+    if (tabs.menu) tabs.menu.textContent = t('tab.menu');
+    if (tabs.phrases) tabs.phrases.textContent = t('tab.phrases');
+    if (tabs.apps) tabs.apps.textContent = t('tab.apps');
+    var langBtns = document.querySelectorAll('[data-action="lang"]');
+    for (var i = 0; i < langBtns.length; i++){
+      if (langBtns[i].getAttribute('data-lang') === lang) langBtns[i].classList.add('active');
+      else langBtns[i].classList.remove('active');
+    }
+    var tabBtns = document.querySelectorAll('[data-action="tab"]');
+    for (var j = 0; j < tabBtns.length; j++){
+      if (tabBtns[j].getAttribute('data-tab') === state.tab) tabBtns[j].classList.add('active');
+      else tabBtns[j].classList.remove('active');
+    }
+    var views = { places: el('view-places'), menu: el('view-menu'), phrases: el('view-phrases'), apps: el('view-apps') };
+    for (var name in views){
+      if (!views[name]) continue;
+      if (name === state.tab) views[name].classList.remove('hidden');
+      else views[name].classList.add('hidden');
+    }
+    if (state.tab === 'places') renderPlaces();
+    else if (state.tab === 'menu') {
+      if (state.menu.sub === 'quiz') renderMenuQuiz();
+      else if (state.menu.sub === 'list') renderMenuList();
+      else renderMenuLearn();
+    }
+    else if (state.tab === 'phrases') renderPhrases();
+    else if (state.tab === 'apps') renderApps();
+    renderOverlay();
+    renderToast();
+    updateAudioButtons();
+  }
+
+  document.addEventListener('click', function(ev){
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    var node = target.closest('[data-action]');
+    if (!node) return;
+    var action = node.getAttribute('data-action');
+    if (action === 'lang') setLang(node.getAttribute('data-lang'));
+    else if (action === 'tab') setTab(node.getAttribute('data-tab'));
+    else if (action === 'place-cat') setPlaceCat(node.getAttribute('data-cat'));
+    else if (action === 'near') toggleNear();
+    else if (action === 'amap-pin') actionAmapPin(node.getAttribute('data-id'));
+    else if (action === 'amap-route') actionAmapRoute(node.getAttribute('data-id'));
+    else if (action === 'didi') actionDidi(node.getAttribute('data-id'));
+    else if (action === 'dianping') actionDianping(node.getAttribute('data-id'));
+    else if (action === 'wechat') actionWechat(node.getAttribute('data-id'));
+    else if (action === 'quick') actionQuick(node.getAttribute('data-app'));
+    else if (action === 'play') playAudio(node.getAttribute('data-audio-id'));
+    else if (action === 'menu-sub') setMenuSub(node.getAttribute('data-sub'));
+    else if (action === 'menu-cat') setMenuCat(node.getAttribute('data-cat'));
+    else if (action === 'menu-prev') menuPrev();
+    else if (action === 'menu-next') menuNext();
+    else if (action === 'menu-shuffle') shuffleMenu();
+    else if (action === 'memorize') toggleMemorized();
+    else if (action === 'quiz-type') setQuizType(node.getAttribute('data-qtype'));
+    else if (action === 'answer') answerQuiz(parseInt(node.getAttribute('data-index'), 10));
+    else if (action === 'quiz-next') nextQuestion();
+    else if (action === 'reset-stats') resetMenuStats();
+    else if (action === 'list-sub') setMenuListSub(node.getAttribute('data-sub'));
+    else if (action === 'list-word') jumpToWord(node.getAttribute('data-id'));
+    else if (action === 'list-menu') playAudio(node.getAttribute('data-id'));
+    else if (action === 'phrase-cat') setPhraseCat(node.getAttribute('data-cat'));
+    else if (action === 'phrase-add-toggle') toggleAddForm();
+    else if (action === 'phrase-add-cancel') { state.phrase.adding = false; render(); }
+    else if (action === 'phrase-add-save') saveAddForm();
+    else if (action === 'phrase-open') openPhraseCard(node.getAttribute('data-id'));
+    else if (action === 'phrase-close') closePhraseCard();
+    else if (action === 'phrase-prev') phraseMove(-1);
+    else if (action === 'phrase-next') phraseMove(1);
+    else if (action === 'phrase-delete') {
+      var did = node.getAttribute('data-id');
+      if (state.phrase.deleteArmId !== did) {
+        state.phrase.deleteArmId = did;
+        render();
+      } else {
+        deleteCustomPhrase(did);
+      }
+    }
+    else if (action === 'install') handleInstall();
+    else if (action === 'install-close') closeInstall();
+  });
+
+  document.addEventListener('input', function(ev){
+    if (ev.target && ev.target.id === 'listSearch') setMenuListQuery(ev.target.value);
+  });
+
+  document.addEventListener('visibilitychange', function(){
+    if (typeof document !== 'undefined' && !document.hidden) {
+      state.ui.fallback = null;
+    }
+  });
+
+  window.handleBack = function(){
+    if (state.phrase.overlayId) { closePhraseCard(); return true; }
+    if (state.tab !== 'places') { setTab('places'); return true; }
+    stopAudio();
+    return false;
+  };
+
+  /* register the offline service worker on https / localhost (PWA) only */
+  try {
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator &&
+        typeof location !== 'undefined' && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      navigator.serviceWorker.register('sw.js');
+    }
+  } catch(e){}
+
+  /* public hooks (used by automated tests / debugging) */
+  window.__shm = {
+    state: state, APP_DATA: APP_DATA, PACK: PACK, PLACES: PLACES, PHRASES: PHRASES,
+    PLACE_CATS: PLACE_CATS, FOOD_CATS: FOOD_CATS, PHRASE_CATS: PHRASE_CATS,
+    I18N: I18N, t: t, loc: loc, esc: esc,
+    setLang: setLang, setTab: setTab, render: render,
+    setPlaceCat: setPlaceCat, toggleNear: toggleNear, visiblePlaces: visiblePlaces,
+    requestLocation: requestLocation, applyDeviceLocation: applyDeviceLocation, geoFailed: geoFailed,
+    wgs2gcj: wgs2gcj, haversine: haversine, fmtDist: fmtDist,
+    placeById: placeById, buildDidiText: buildDidiText, coordStr: coordStr,
+    amapPinUrl: amapPinUrl, amapRouteUrl: amapRouteUrl, amapWebMarkerUrl: amapWebMarkerUrl, amapWebRouteUrl: amapWebRouteUrl,
+    schemeOf: schemeOf, isAllowedDeepLink: isAllowedDeepLink, openDeepLink: openDeepLink, openWebUrl: openWebUrl,
+    quickUrl: quickUrl, QUICK_APPS: QUICK_APPS, actionQuick: actionQuick, actionAmapPin: actionAmapPin,
+    actionAmapRoute: actionAmapRoute, actionDidi: actionDidi, actionDianping: actionDianping, actionWechat: actionWechat,
+    copyText: copyText, platform: platform,
+    playAudio: playAudio, stopAudio: stopAudio,
+    setMenuSub: setMenuSub, setMenuCat: setMenuCat, menuPrev: menuPrev, menuNext: menuNext, shuffleMenu: shuffleMenu,
+    toggleMemorized: toggleMemorized, setQuizType: setQuizType, newQuestion: newQuestion, answerQuiz: answerQuiz,
+    nextQuestion: nextQuestion, resetMenuStats: resetMenuStats, setMenuListSub: setMenuListSub,
+    setMenuListQuery: setMenuListQuery, jumpToWord: jumpToWord, menuStats: menuStats,
+    filteredPhrases: filteredPhrases, phraseById: phraseById, setPhraseCat: setPhraseCat,
+    openPhraseCard: openPhraseCard, closePhraseCard: closePhraseCard, phraseMove: phraseMove,
+    addCustomPhrase: addCustomPhrase, deleteCustomPhrase: deleteCustomPhrase, toggleAddForm: toggleAddForm,
+    saveAddForm: saveAddForm, showToast: showToast, renderToast: renderToast,
+    handleInstall: handleInstall, closeInstall: closeInstall
+  };
+
+  render();
+})();
+</script>
+</body>
+</html>

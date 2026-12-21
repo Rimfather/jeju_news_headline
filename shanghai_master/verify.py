@@ -1,0 +1,322 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""Static integrity + security checks for the 상하이마스터 bundle."""
+import json
+import os
+import re
+import subprocess
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, ".."))
+APP = HERE
+WEB = os.path.join(APP, "web")
+PAGES = os.path.join(REPO, "shanghai-master")
+ANDROID = os.path.join(APP, "android")
+ASSETS = os.path.join(ANDROID, "app", "src", "main", "assets")
+AUDIO_AND = os.path.join(ASSETS, "audio")
+INDEX = os.path.join(WEB, "index.html")
+LANGS = ("ko", "en", "ja", "zh")
+
+errors = []
+
+
+def check(cond, msg):
+    if not cond:
+        errors.append(msg)
+        print("FAIL:", msg)
+
+
+def audio_files(d):
+    return sorted(f for f in os.listdir(d) if f.endswith(".mp4"))
+
+
+# ---------- index.html copies identical ----------
+html_web = open(INDEX, encoding="utf-8").read()
+for p in (os.path.join(ASSETS, "index.html"), os.path.join(PAGES, "index.html")):
+    check(os.path.exists(p), "missing " + p)
+    if os.path.exists(p):
+        check(open(p, encoding="utf-8").read() == html_web, "index.html differs: " + p)
+
+m = re.search(r'<script id="app-data" type="application/json">(.*?)</script>', html_web, re.S)
+check(bool(m), "app-data JSON not found")
+data = json.loads(m.group(1))
+check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.0.0", "meta wrong")
+
+# ---------- places ----------
+places = data["places"]
+place_cats = data["placeCats"]
+food_cats = data["foodCats"]
+cat_ids = [c["id"] for c in place_cats]
+EXPECT_CATS = ["all", "hotpot", "skewer", "duck", "dimsum", "braised", "crayfish", "cafe", "sight"]
+check(cat_ids == EXPECT_CATS, "place categories/order wrong: %s" % cat_ids)
+check(len(places) >= 35, "places < 35: %d" % len(places))
+print("places: %d | categories: %s" % (len(places), cat_ids))
+place_ids = set()
+per_cat = {}
+for c in place_cats:
+    for l in LANGS:
+        check(bool((c["label"].get(l) or "").strip()), "placeCat %s missing %s" % (c["id"], l))
+for p in places:
+    pid = p["id"]
+    check(bool(re.match(r"^[a-z0-9_]{1,64}$", pid)), "bad place id %s" % pid)
+    check(pid not in place_ids, "duplicate place id %s" % pid)
+    place_ids.add(pid)
+    check(p["cat"] in food_cats or p["cat"] == "sight", "place %s bad cat %s" % (pid, p["cat"]))
+    check((p["cat"] in food_cats) == (p["cat"] != "sight"), "foodCats mismatch %s" % pid)
+    per_cat[p["cat"]] = per_cat.get(p["cat"], 0) + 1
+    for l in LANGS:
+        for f in ("name", "desc", "tip"):
+            check(bool((p[f].get(l) or "").strip()), "place %s %s missing %s" % (pid, f, l))
+    check(bool(p["addr"].strip()), "place %s addr empty" % pid)
+    check(("区" in p["addr"]) or ("路" in p["addr"]) or ("镇" in p["addr"]), "place %s addr not Chinese: %s" % (pid, p["addr"]))
+    check(31.0 < p["lat"] < 31.4 and 120.9 < p["lon"] < 121.8, "place %s coord not Shanghai: %s,%s" % (pid, p["lat"], p["lon"]))
+    # GCJ-02 sanity: GCJ is shifted (~+0.0045 lon at Shanghai's lat) from WGS84.
+    # Known landmark GCJ north of 31.2 / east of 121.4; only range check + precision check here.
+    check(abs(round(p["lat"], 5) - p["lat"]) < 1e-9 and abs(round(p["lon"], 5) - p["lon"]) < 1e-6, "place %s coord precision" % pid)
+for c in EXPECT_CATS[1:]:
+    check(per_cat.get(c, 0) >= 2, "category %s has < 2 places (%d)" % (c, per_cat.get(c, 0)))
+print("per-category:", per_cat)
+# known Chinese names required by the brief
+REQ_NAMES = ["朱光玉火锅馆", "很久以前羊肉串", "红盔甲", "沪小胖", "点都德", "星巴克臻选上海烘焙工坊",
+             "豫园", "外滩", "天安千树", "兴业太古汇", "武康大楼", "新天地", "第一食品商店", "上海城市规划展示馆",
+             "朱家角古镇", "上海迪士尼乐园", "南翔馒头店", "小杨生煎", "京云华烤鸭点心", "全聚德", "大董",
+             "小大董", "左庭右院", "海底捞", "苏小柳点心", "多几谷", "老吉士", "兰心餐厅", "上海老饭店", "海金滋",
+             "复茂小龙虾", "老麦咖啡馆", "Manner Coffee", "霸王茶姬", "% Arabica", "山东杂粮煎饼"]
+all_names = json.dumps(places, ensure_ascii=False)
+for nm in REQ_NAMES:
+    check(nm in all_names, "required place missing: " + nm)
+# never any personal itinerary / schedule / exchange-rate / cart data
+for bad in ("일정", "환율", "장바구니", "주문 메모", "즐겨찾기"):
+    check(bad not in html_web, "forbidden feature word in index.html: " + bad)
+
+# ---------- phrases ----------
+phrases = data["phrases"]
+phrase_cats = data["phraseCats"]
+check(len(phrases) == 30, "phrases != 30: %d" % len(phrases))
+ref_audio = set()
+ph_ids = set()
+for ph in phrases:
+    pid = ph["id"]
+    check(bool(re.match(r"^[a-z0-9_]{1,64}$", pid)), "bad phrase id " + pid)
+    check(pid not in ph_ids, "dup phrase id " + pid)
+    ph_ids.add(pid)
+    ref_audio.add(pid)
+    check(ph["cat"] in [c["id"] for c in phrase_cats], "phrase %s bad cat %s" % (pid, ph["cat"]))
+    for k in ("zh", "pinyin", "ko", "en", "ja"):
+        check(bool((ph.get(k) or "").strip()), "phrase %s missing %s" % (pid, k))
+pcat_ids = [c["id"] for c in phrase_cats]
+for cid in ("rest", "pay", "trans", "shop", "hotel", "emg"):
+    check(cid in pcat_ids, "phrase category missing " + cid)
+    check(sum(1 for p in phrases if p["cat"] == cid) >= 4, "phrase category too small: " + cid)
+print("phrases: %d | phrase cats: %s" % (len(phrases), pcat_ids))
+
+# ---------- menu pack (copied CN from asia_menu_app) ----------
+pack = data["menu"]
+words, menus = pack["words"], pack["menus"]
+print("menu pack: words=%d menus=%d wordCats=%d menuCats=%d" % (len(words), len(menus), len(pack["categories"]), len(pack["menuCats"])))
+check(len(words) == 54, "CN words != 54")
+check(len(menus) == 45, "CN menus != 45")
+check(len(pack["categories"]) == 5 and len(pack["menuCats"]) == 8, "CN pack categories wrong")
+menu_ids = set()
+for kind, arr in (("word", words), ("menu", menus)):
+    for it in arr:
+        iid = it["id"]
+        check(bool(re.match(r"^[a-z0-9_]{1,64}$", iid)), "bad menu id " + iid)
+        check(iid not in menu_ids, "dup menu id " + iid)
+        menu_ids.add(iid)
+        ref_audio.add(iid)
+        for k in ("hanzi", "pinyin", "hangul", "ko", "en", "ja", "zh"):
+            check(bool((it.get(k) or "").strip()), "%s %s missing %s" % (kind, iid, k))
+        if kind == "word":
+            check(len(it.get("examples", [])) == 2, "word %s examples != 2" % iid)
+            for ex in it["examples"]:
+                ex_id = ex.get("audio")
+                check(bool(ex_id) and bool(re.match(r"^[a-z0-9_]{1,64}$", ex_id)), "word %s example audio id bad" % iid)
+                if ex_id:
+                    ref_audio.add(ex_id)
+        else:
+            joined = "".join(tk["h"] for tk in it["tokens"])
+            check(re.sub(r"\s+", "", joined) == re.sub(r"\s+", "", it["hanzi"]), "menu %s token concat mismatch" % iid)
+# must match the source CN pack exactly (reused, not regenerated)
+src_html = open(os.path.join(REPO, "asia_menu_app", "web", "index.html"), encoding="utf-8").read()
+src_json = json.loads(re.search(r'<script id="app-data" type="application/json">(.*?)</script>', src_html, re.S).group(1))["CN"]
+check(pack == src_json, "menu pack differs from asia_menu_app CN pack (must be reused as-is)")
+
+# ---------- audio (3 folders equal, 1:1 with ids, ffprobe) ----------
+ref_dirs = (os.path.join(WEB, "audio"), os.path.join(PAGES, "audio"), AUDIO_AND)
+ids_ref = set()
+for d in ref_dirs:
+    files = audio_files(d)
+    ids = {f[:-4] for f in files}
+    other = [f for f in os.listdir(d) if not f.endswith(".mp4")]
+    check(not other, "non-mp4 in %s: %s" % (d, other[:5]))
+    check(ids == ref_audio, "%s audio mismatch missing=%s extra=%s" %
+          (d, sorted(ref_audio - ids)[:5], sorted(ids - ref_audio)[:5]))
+    ids_ref.add(len(files))
+print("referenced audio ids: %d | files per dir: %s" % (len(ref_audio), sorted(ids_ref)))
+check(len(ref_audio) == 181, "expected 181 referenced audio ids, got %d" % len(ref_audio))
+check(len(audio_files(AUDIO_AND)) == 181, "expected 181 audio files, got %d" % len(audio_files(AUDIO_AND)))
+# phrase audio must be the freshly generated AAC mp4 (30); CN audio reused from asia pack (151)
+ph_ids_audio = {f[:-4] for f in audio_files(os.path.join(WEB, "audio")) if f.startswith("ph_")}
+check(ph_ids_audio == ph_ids, "phrase audio files mismatch")
+
+bad = []
+dur_min, dur_max = 99, 0
+for f in audio_files(AUDIO_AND):
+    p = os.path.join(AUDIO_AND, f)
+    r = subprocess.run(["ffprobe", "-v", "error", "-show_entries",
+                        "format=duration,bit_rate:stream=codec_name,sample_rate,channels",
+                        "-of", "json", p], capture_output=True, text=True)
+    try:
+        j = json.loads(r.stdout)
+        st = j["streams"][0]
+        dur = float(j["format"]["duration"])
+        br = int(j["format"].get("bit_rate", 0))
+    except Exception:
+        bad.append((f, "ffprobe failed"))
+        continue
+    dur_min, dur_max = min(dur_min, dur), max(dur_max, dur)
+    with open(p, "rb") as fh:
+        head = fh.read(min(os.path.getsize(p), 200000))
+    moov, mdat = head.find(b"moov"), head.find(b"mdat")
+    faststart = moov != -1 and (mdat == -1 or moov < mdat)
+    ok = (st.get("codec_name") == "aac" and st.get("channels") == 1
+          and str(st.get("sample_rate")) == "24000" and dur > 0.25 and faststart
+          and 16000 <= br <= 100000)
+    if not ok:
+        bad.append((f, st, dur, br, faststart))
+check(not bad, "bad audio files: %s" % bad[:5])
+print("audio durations: %.2f ~ %.2f s | bad: %d" % (dur_min, dur_max, len(bad)))
+
+# ---------- PWA ----------
+man = json.load(open(os.path.join(WEB, "manifest.webmanifest"), encoding="utf-8"))
+check(man.get("name") == "상하이마스터", "manifest name wrong")
+check(man.get("short_name") == "상하이마스터", "manifest short_name wrong")
+check(man.get("display") == "standalone", "manifest display not standalone")
+icon_sizes = {i["sizes"] for i in man.get("icons", [])}
+check("192x192" in icon_sizes and "512x512" in icon_sizes, "manifest icons missing 192/512")
+for out_dir in (WEB, PAGES):
+    for a in ("index.html", "manifest.webmanifest", "sw.js", "icon-192.png", "icon-512.png",
+              "icon-maskable-512.png", "apple-touch-icon.png"):
+        check(os.path.exists(os.path.join(out_dir, a)), "missing %s/%s" % (out_dir, a))
+    sw = open(os.path.join(out_dir, "sw.js"), encoding="utf-8").read()
+    check("./index.html" in sw and "./audio/ph_rest_two.mp4" in sw and "./audio/m_kungpao.mp4" in sw
+          and "./audio/q_chao.mp4" in sw and "./audio/ex_cn_q_ban_2.mp4" in sw,
+          "sw.js precache list incomplete: " + out_dir)
+    check("shanghai-master-v1-" in sw, "sw.js cache name wrong: " + out_dir)
+    check(sw.count("./audio/") == 181, "sw.js audio precache count != 181: " + out_dir)
+for tag in ("apple-mobile-web-app-capable", "apple-touch-icon", "theme-color", "manifest"):
+    check(tag in html_web, "PWA meta missing: " + tag)
+for title in ("상하이마스터", "Shanghai Master", "上海マスター", "上海大师"):
+    check(title in html_web, "4-language title missing in index.html: " + title)
+for stale in ("유럽", "Europe Menu", "asia-menu", "amh_", "emh_", "europe_menu", "AsiaMenu", "유럽메뉴"):
+    check(stale not in html_web, "stale leftover in index.html: " + stale)
+from PIL import Image
+im192 = Image.open(os.path.join(WEB, "icon-192.png")); check(im192.size == (192, 192), "icon-192 size wrong")
+im512 = Image.open(os.path.join(WEB, "icon-512.png")); check(im512.size == (512, 512), "icon-512 size wrong")
+
+# ---------- security static checks ----------
+mf = open(os.path.join(ANDROID, "app", "src", "main", "AndroidManifest.xml"), encoding="utf-8").read()
+check("android.permission.INTERNET" not in mf, "INTERNET permission present!")
+perms = re.findall(r'<uses-permission\s+android:name="([^"]+)"', mf)
+check(sorted(perms) == ["android.permission.ACCESS_COARSE_LOCATION", "android.permission.ACCESS_FINE_LOCATION"],
+      "declared permissions should be only FINE+COARSE location: %s" % perms)
+for pkg in ("com.autonavi.minimap", "com.sdu.didi.psnger", "com.eg.android.AlipayGphone",
+            "com.tencent.mm", "com.dianping.v1"):
+    check('<package android:name="%s" />' % pkg in mf, "queries missing package " + pkg)
+check(mf.count("<package ") == 5, "queries package count should be 5")
+check('android:allowBackup="false"' in mf, "allowBackup not false")
+check('android:fullBackupContent="false"' in mf, "fullBackupContent not false")
+check('android:usesCleartextTraffic="false"' in mf, "usesCleartextTraffic not false")
+check('android:networkSecurityConfig="@xml/network_security_config"' in mf, "networkSecurityConfig missing")
+check('android:dataExtractionRules="@xml/data_extraction_rules"' in mf, "dataExtractionRules missing")
+check('android:debuggable' not in mf, "debuggable declared in manifest")
+exp = re.findall(r'android:exported="(\w+)"', mf)
+check(exp == ["true"], "exported should be true only once (launcher activity): %s" % exp)
+
+nsc = open(os.path.join(ANDROID, "app", "src", "main", "res", "xml", "network_security_config.xml"), encoding="utf-8").read()
+check('cleartextTrafficPermitted="false"' in nsc, "network_security_config cleartext not false")
+der = open(os.path.join(ANDROID, "app", "src", "main", "res", "xml", "data_extraction_rules.xml"), encoding="utf-8").read()
+check(der.count("<exclude") >= 8, "data_extraction_rules excludes missing")
+
+java = open(os.path.join(ANDROID, "app", "src", "main", "java", "com", "rimfather", "shanghaimaster", "MainActivity.java"), encoding="utf-8").read()
+check("package com.rimfather.shanghaimaster;" in java, "java package wrong")
+check("TextToSpeech" not in java, "TextToSpeech referenced!")
+check("android.speech" not in java, "android.speech referenced!")
+check("setWebContentsDebuggingEnabled(false)" in java, "setWebContentsDebuggingEnabled(false) missing")
+check("setAllowFileAccessFromFileURLs(false)" in java, "setAllowFileAccessFromFileURLs(false) missing")
+check("setAllowUniversalAccessFromFileURLs(false)" in java, "setAllowUniversalAccessFromFileURLs(false) missing")
+check("setAllowFileAccess(false)" in java, "setAllowFileAccess(false) missing")
+check("setAllowContentAccess(false)" in java, "setAllowContentAccess(false) missing")
+check("setBlockNetworkLoads(true)" in java, "setBlockNetworkLoads(true) missing")
+check("setSaveFormData(false)" in java, "setSaveFormData(false) missing")
+check("setGeolocationEnabled(false)" in java, "setGeolocationEnabled(false) missing")
+check("MIXED_CONTENT_NEVER_ALLOW" in java, "MIXED_CONTENT_NEVER_ALLOW missing")
+check('Pattern.compile("^[a-z0-9_]{1,64}$")' in java, "id whitelist regex missing")
+check("shouldInterceptRequest" in java and "shouldOverrideUrlLoading" in java, "URL blocking overrides missing")
+check("file:///android_asset/index.html" in java, "HOME_URL mismatch")
+check(re.search(r"https?://", java) is None, "external URL literal in MainActivity.java")
+for scheme in ("androidamap", "amapuri", "iosamap", "diditaxi", "alipays", "alipay", "weixin", "dianping"):
+    check('"%s"' % scheme in java, "scheme whitelist missing in java: " + scheme)
+check("openDeepLink" in java and "copyText" in java and "getLocation" in java, "AppBridge methods missing")
+check("requestPermissions" in java and "ACCESS_FINE_LOCATION" in java and "ACCESS_COARSE_LOCATION" in java,
+      "runtime location permission flow missing in java")
+check("addJavascriptInterface(new AudioBridge(), \"AndroidAudio\")" in java, "AndroidAudio bridge missing")
+check("addJavascriptInterface(new AppBridge(), \"AndroidBridge\")" in java, "AndroidBridge bridge missing")
+check("removeJavascriptInterface(\"AndroidAudio\")" in java and "removeJavascriptInterface(\"AndroidBridge\")" in java,
+      "bridge removal on destroy missing")
+check("onDeepLinkResult" in java and "onDeviceLocation" in java, "JS callbacks missing in java")
+
+check(re.search(r"<script[^>]+src=", html_web) is None, "external script tag in index.html")
+check(re.search(r"<link[^>]+href=[\"']https?://", html_web) is None, "external link element in index.html")
+urls = re.findall(r"https?://[A-Za-z0-9./_%?&=+,:;~()\-]+", html_web)
+bad_urls = [u for u in urls if not u.startswith("https://uri.amap.com/")]
+check(not bad_urls, "unexpected external URL literal in index.html: %s" % sorted(set(bad_urls))[:5])
+check("http://" not in html_web, "plain http URL in index.html")
+for frag in ("androidamap://viewMap?sourceApplication=ShanghaiMaster&poiname=",
+             "amapuri://route/plan/?sourceApplication=ShanghaiMaster&dlat=",
+             "iosamap://viewMap?sourceApplication=ShanghaiMaster&poiname=",
+             "iosamap://path?sourceApplication=ShanghaiMaster&dlat=",
+             "https://uri.amap.com/marker?position=", "&coordinate=gaode&callnative=1",
+             "diditaxi://", "alipays://", "weixin://", "dianping://",
+             "androidamap://rootmap", "iosamap://rootmap"):
+    check(frag in html_web, "deep-link fragment missing in index.html: " + frag)
+check("SAFE_ID = /^[a-z0-9_]{1,64}$/" in html_web, "JS SAFE_ID regex missing")
+check("SCHEME_WHITELIST" in html_web and "isAllowedDeepLink" in html_web, "JS scheme whitelist missing")
+check("wgs2gcj" in html_web and "haversine" in html_web, "JS geo conversion missing")
+
+bg = open(os.path.join(ANDROID, "app", "build.gradle"), encoding="utf-8").read()
+check("minifyEnabled true" in bg, "release minifyEnabled true missing")
+check("shrinkResources true" in bg, "release shrinkResources true missing")
+check("proguard-rules.pro" in bg, "proguardFiles missing")
+check('applicationId "com.rimfather.shanghaimaster"' in bg and "namespace 'com.rimfather.shanghaimaster'" in bg, "applicationId/namespace wrong")
+check("versionCode 1" in bg and 'versionName "1.0.0"' in bg, "version wrong")
+check("minSdk 24" in bg and "compileSdk 34" in bg and "targetSdk 34" in bg, "sdk versions wrong")
+pg = open(os.path.join(ANDROID, "app", "proguard-rules.pro"), encoding="utf-8").read()
+check("JavascriptInterface" in pg and "AudioBridge" in pg and "AppBridge" in pg, "proguard bridge keep rules missing")
+check("shanghaimaster" in pg, "proguard package path wrong")
+strings = open(os.path.join(ANDROID, "app", "src", "main", "res", "values", "strings.xml"), encoding="utf-8").read()
+check("상하이마스터" in strings, "app_name wrong")
+
+# docs + workflow + scripts
+for d in ("PRIVACY_POLICY.md", "SECURITY.md", "build-shanghai-master-apk.yml"):
+    p = os.path.join(APP, "docs", d)
+    check(os.path.exists(p), "missing docs/" + d)
+wf = open(os.path.join(APP, "docs", "build-shanghai-master-apk.yml"), encoding="utf-8").read()
+check("workflow_dispatch:" in wf and 'test "$n" -ge 181' in wf, "workflow yml checks missing")
+check("build-shanghai-master-apk.yml" not in os.listdir(os.path.join(REPO, ".github", "workflows")),
+      "workflow should stay in docs/ until the user adds it")
+for s in ("verify.py", "test_js.py"):
+    check(os.path.exists(os.path.join(APP, s)), "missing shanghai_master/" + s)
+
+# untouched legacy files
+for legacy in ("server.py", "index.html", "android/app/build.gradle", "china_menu_android/app/build.gradle",
+               "asia_menu_app/android/app/build.gradle", "europe_menu_app/android/app/build.gradle",
+               "asia-menu/index.html", "europe-menu/index.html"):
+    check(os.path.exists(os.path.join(REPO, legacy)), "legacy file missing: " + legacy)
+
+if errors:
+    print("\n%d ERROR(S)" % len(errors))
+    sys.exit(1)
+print("\nALL STATIC CHECKS PASSED")
