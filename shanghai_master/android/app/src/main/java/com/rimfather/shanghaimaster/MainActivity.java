@@ -40,11 +40,15 @@ import java.util.regex.Pattern;
 /**
  * 상하이마스터 — 100% 오프라인 WebView 앱.
  *
- * - assets/index.html 만 로드하며 외부 URL·네트워크 요청을 모두 막는다 (INTERNET 권한 없음).
+ * - assets/index.html 만 로드하며 WebView 자체의 네트워크 요청은 모두 막는다 (INTERNET 권한 없음).
  * - 안드로이드 음성합성(TTS)은 쓰지 않는다. 미리 만든 assets/audio/&lt;id&gt;.mp4 만
  *   MediaPlayer 로 재생한다 (window.AndroidAudio 브리지).
- * - window.AndroidBridge: 외부 앱 딥링크(허용 스킴만), 클립보드 복사, 현재 위치(GPS) 조회.
+ * - window.AndroidBridge: 외부 앱 딥링크(허용 스킴만), 클립보드 복사, 현재 위치(GPS) 조회,
+ *   블로그 후기 등 허용 호스트의 https 외부 링크를 시스템 기본 브라우저로 열기(openExternal).
  * - 브리지로 들어오는 오디오 id 는 ^[a-z0-9_]{1,64}$, 딥링크는 화이트리스트 스킴만 허용한다.
+ * - https 외부 링크는 화이트리스트 호스트(blog.naver.com, m.blog.naver.com, m.search.naver.com,
+ *   search.naver.com, *.tistory.com, uri.amap.com)만 ACTION_VIEW+CATEGORY_BROWSABLE 로
+ *   시스템 브라우저에 넘긴다. 그 밖의 URL 은 열지 않는다.
  */
 public class MainActivity extends Activity {
 
@@ -56,6 +60,10 @@ public class MainActivity extends Activity {
     /** 허용된 외부 앱 딥링크 스킴 (그 밖의 스킴은 모두 거부). */
     private static final Set<String> ALLOWED_SCHEMES = new HashSet<String>(Arrays.asList(
             "androidamap", "amapuri", "iosamap", "diditaxi", "alipays", "alipay", "weixin", "dianping"));
+
+    /** 시스템 브라우저로만 열 수 있는 https 외부 링크 호스트 화이트리스트. */
+    private static final Set<String> ALLOWED_WEB_HOSTS = new HashSet<String>(Arrays.asList(
+            "blog.naver.com", "m.blog.naver.com", "m.search.naver.com", "search.naver.com", "uri.amap.com"));
 
     /**
      * 딥링크(ACTION_VIEW)가 실패했을 때 패키지 직접 실행(getLaunchIntentForPackage)으로
@@ -130,9 +138,13 @@ public class MainActivity extends Activity {
                 if (request == null || request.getUrl() == null) {
                     return true;
                 }
-                String url = request.getUrl().toString();
-                // Allow only local bundled assets; block every external URL.
-                return !url.startsWith(ASSET_PREFIX);
+                return handleUrlLoading(request.getUrl().toString());
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleUrlLoading(url);
             }
 
             @Override
@@ -149,6 +161,66 @@ public class MainActivity extends Activity {
         });
         webView.addJavascriptInterface(new AudioBridge(), "AndroidAudio");
         webView.addJavascriptInterface(new AppBridge(), "AndroidBridge");
+    }
+
+    /**
+     * WebView 안에서 링크를 누르면: 번들 자산(file:///android_asset/)만 WebView 에서 열고,
+     * 허용 호스트의 https 링크는 시스템 기본 브라우저로 넘긴다. 나머지는 모두 차단.
+     */
+    private boolean handleUrlLoading(String url) {
+        if (url == null) {
+            return true;
+        }
+        if (url.startsWith(ASSET_PREFIX)) {
+            return false;
+        }
+        if (isAllowedExternalUrl(url)) {
+            tryOpenExternal(url);
+        }
+        return true;
+    }
+
+    /** https 스킴 + 화이트리스트 호스트(*.tistory.com 포함)만 허용. 경로 조작 문자·userinfo 거부. */
+    private boolean isAllowedExternalUrl(String url) {
+        if (url == null || url.contains("..")) {
+            return false;
+        }
+        Uri uri = Uri.parse(url);
+        if (uri == null || uri.getUserInfo() != null) {
+            return false;
+        }
+        if (!"https".equalsIgnoreCase(uri.getScheme())) {
+            return false;
+        }
+        String host = uri.getHost();
+        if (host == null) {
+            return false;
+        }
+        host = host.toLowerCase(Locale.ROOT);
+        if (ALLOWED_WEB_HOSTS.contains(host)) {
+            return true;
+        }
+        return host.endsWith(".tistory.com") && host.length() > ".tistory.com".length();
+    }
+
+    /** 허용된 https 링크를 시스템 기본 브라우저(ACTION_VIEW + BROWSABLE)로 연다. */
+    private boolean tryOpenExternal(String url) {
+        if (!isAllowedExternalUrl(url)) {
+            return false;
+        }
+        try {
+            Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            intent.addCategory(Intent.CATEGORY_BROWSABLE);
+            intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            startActivity(intent);
+            return true;
+        } catch (ActivityNotFoundException e) {
+            return false;
+        } catch (SecurityException e) {
+            return false;
+        } catch (Exception e) {
+            return false;
+        }
     }
 
     private WebResourceResponse blockedResponse() {
@@ -226,6 +298,19 @@ public class MainActivity extends Activity {
                         }
                     } catch (Exception ignored) {
                     }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openExternal(final String url) {
+            if (url == null) {
+                return;
+            }
+            mainHandler.post(new Runnable() {
+                @Override
+                public void run() {
+                    tryOpenExternal(url);
                 }
             });
         }

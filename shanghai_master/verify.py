@@ -41,7 +41,7 @@ for p in (os.path.join(ASSETS, "index.html"), os.path.join(PAGES, "index.html"))
 m = re.search(r'<script id="app-data" type="application/json">(.*?)</script>', html_web, re.S)
 check(bool(m), "app-data JSON not found")
 data = json.loads(m.group(1))
-check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.2.0" and data["meta"]["versionCode"] == 3, "meta wrong")
+check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.3.0" and data["meta"]["versionCode"] == 4, "meta wrong")
 
 # ---------- places ----------
 places = data["places"]
@@ -78,6 +78,53 @@ for c in EXPECT_CATS[1:]:
     want = 11 if c == "sight" else 15
     check(per_cat.get(c, 0) == want, "category %s has %d places (want %d)" % (c, per_cat.get(c, 0), want))
 print("per-category:", per_cat)
+
+# ---------- v1.3.0: 블로그 후기 링크 (음식·카페 105곳) ----------
+from urllib.parse import quote_plus, unquote
+WEB_HOSTS = ("blog.naver.com", "m.blog.naver.com", "m.search.naver.com", "search.naver.com", "uri.amap.com")
+BLOG_DIRECT_HOSTS = ("blog.naver.com", "m.blog.naver.com")
+direct_posts = 0
+fallback_posts = 0
+direct_hosts = {}
+for p in places:
+    if p["cat"] not in food_cats:
+        continue
+    burl = p.get("blogUrl") or ""
+    check(isinstance(burl, str) and burl.startswith("https://"), "place %s blogUrl missing/not https" % p["id"])
+    check(".." not in burl and "http://" not in burl, "place %s blogUrl unsafe: %s" % (p["id"], burl))
+    host = burl.split("/")[2].lower() if burl.startswith("https://") else ""
+    check(host in WEB_HOSTS or host.endswith(".tistory.com"), "place %s blog host not whitelisted: %s" % (p["id"], host))
+    if p.get("blogDirect") is True:
+        direct_posts += 1
+        check(host in BLOG_DIRECT_HOSTS or host.endswith(".tistory.com"),
+              "place %s direct blog must be naver/tistory: %s" % (p["id"], host))
+        check(bool((p.get("blogTitle") or "").strip()), "place %s direct blogTitle empty" % p["id"])
+        check(len(p.get("blogTitle") or "") >= 6, "place %s blogTitle too short" % p["id"])
+        direct_hosts[host] = direct_hosts.get(host, 0) + 1
+        # 실제 게시글 경로 (숫자 글번호 또는 tistory 글 경로) 확인
+        if host.endswith("tistory.com"):
+            check(bool(re.search(r"\.tistory\.com/(entry/)?[A-Za-z0-9%_-]+", burl)), "place %s tistory url odd" % p["id"])
+        else:
+            check(bool(re.search(r"/(?:[A-Za-z0-9_-]+/)?\d{6,}(?:[?#].*)?$", burl)), "place %s naver post url odd: %s" % (p["id"], burl))
+    elif p.get("blogDirect") is False:
+        fallback_posts += 1
+        check(burl.startswith("https://m.search.naver.com/search.naver?where=blog&query="),
+              "place %s fallback blogUrl wrong: %s" % (p["id"], burl))
+        q = unquote(burl.split("query=", 1)[1]).replace("+", " ")
+        check(q == "상하이 " + p["name"]["ko"], "place %s search query wrong: %s" % (p["id"], q))
+        check((p.get("blogTitle") or "") == "", "place %s fallback blogTitle should be empty" % p["id"])
+    else:
+        check(False, "place %s blogDirect must be bool" % p["id"])
+food_total = sum(1 for p in places if p["cat"] in food_cats)
+check(food_total == 105, "food/cafe places != 105: %d" % food_total)
+check(direct_posts + fallback_posts == food_total, "blog links != food places: %d + %d" % (direct_posts, fallback_posts))
+check(direct_posts >= 35, "direct blog posts too few: %d (want >= 35)" % direct_posts)
+check(direct_posts == 40, "direct blog posts expected 40, got %d" % direct_posts)
+for p in places:
+    if p["cat"] == "sight":
+        check("blogUrl" not in p, "sight %s must not have blogUrl" % p["id"])
+print("blog links: direct=%d fallback=%d hosts=%s" % (direct_posts, fallback_posts, direct_hosts))
+
 # known Chinese names required by the brief
 REQ_NAMES = ["朱光玉火锅馆", "很久以前羊肉串", "红盔甲", "沪小胖", "点都德", "星巴克臻选上海烘焙工坊",
              "豫园", "外滩", "天安千树", "兴业太古汇", "武康大楼", "新天地", "第一食品商店", "上海城市规划展示馆",
@@ -233,7 +280,7 @@ for out_dir in (WEB, PAGES):
     check("./index.html" in sw and "./audio/ph_rest_two.mp4" in sw and "./audio/m_kungpao.mp4" in sw
           and "./audio/q_chao.mp4" in sw and "./audio/ex_cn_q_ban_2.mp4" in sw,
           "sw.js precache list incomplete: " + out_dir)
-    check("shanghai-master-v1.2.0-" in sw, "sw.js cache name wrong: " + out_dir)
+    check("shanghai-master-v1.3.0-" in sw, "sw.js cache name wrong: " + out_dir)
     check(sw.count("./audio/") == 241, "sw.js audio precache count != 241: " + out_dir)
 for tag in ("apple-mobile-web-app-capable", "apple-touch-icon", "theme-color", "manifest"):
     check(tag in html_web, "PWA meta missing: " + tag)
@@ -252,6 +299,23 @@ check("dianping://" in html_web, "dianping deep link must stay")
 check("dianping://home" in html_web, "dianping quick-launch URL dianping://home missing")
 check("dianping://searchshoplist?keyword=" in html_web, "dianping search deep link missing")
 check("data-phrase-section" in html_web and "phraseSectionTitle" in html_web, "phrase section grouping missing")
+# ---------- v1.3.0 UI features ----------
+for frag in ("📋 ", "주소 복사", "data-action=\"copy-addr\"", "actionCopyAddress", "buildAddrText",
+             "📝 ", "블로그 후기", "직접 후기 열기", "data-action=\"blog\"", "actionBlog",
+             "한국인 TOP 15", "한국인 추천 11", "titleFood", "titleSight", "catTitleHtml", "place-section"):
+    check(frag in html_web, "v1.3.0 UI fragment missing in index.html: " + frag)
+for lbl in ("주소를 복사했어요! 고덕지도에 붙여넣으세요", "Address copied! Paste it into Amap.",
+            "住所をコピーしました！高徳地図に貼り付けてください。", "已复制地址！请粘贴到高德地图。"):
+    check(lbl in html_web, "addrCopied toast missing: " + lbl)
+for lbl in ("한국인 TOP 15", "Korean Top 15", "韓国人TOP 15", "韩国人TOP 15",
+            "한국인 추천 11", "Korean Picks 11", "韓国人おすすめ 11", "韩国人推荐 11"):
+    check(lbl in html_web, "category title missing: " + lbl)
+for lbl in ("블로그 후기", "Blog reviews", "ブログ口コミ", "博客评价",
+            "직접 후기 열기", "Open review post", "口コミ記事を開く", "打开原帖",
+            "주소 복사", "Copy address", "住所コピー", "复制地址"):
+    check(lbl in html_web, "places label missing: " + lbl)
+for frag in ("isAllowedWebUrl", "openWebExternal", "WEB_HOST_WHITELIST", "openExternal"):
+    check(frag in html_web, "web external link guard missing: " + frag)
 for stale in ("유럽", "Europe Menu", "asia-menu", "amh_", "emh_", "europe_menu", "AsiaMenu", "유럽메뉴"):
     check(stale not in html_web, "stale leftover in index.html: " + stale)
 from PIL import Image
@@ -270,8 +334,9 @@ for pkg in ("com.autonavi.minimap", "com.sdu.didi.psnger", "com.didiglobal.passe
 check(mf.count("<package ") == 7, "queries package count should be 7")
 for sc in ("dianping", "alipays", "alipay", "weixin", "diditaxi", "androidamap", "amapuri", "iosamap"):
     check('<data android:scheme="%s" />' % sc in mf, "queries intent scheme missing: " + sc)
-check(mf.count("<intent>") == 8, "queries intent count should be 8")
-check(mf.count('android.intent.action.VIEW') >= 8 and mf.count('android.intent.category.BROWSABLE') >= 8,
+check('<data android:scheme="https" />' in mf, "queries https scheme intent missing")
+check(mf.count("<intent>") == 9, "queries intent count should be 9")
+check(mf.count('android.intent.action.VIEW') >= 9 and mf.count('android.intent.category.BROWSABLE') >= 9,
       "queries intent action/category missing")
 check('android:allowBackup="false"' in mf, "allowBackup not false")
 check('android:fullBackupContent="false"' in mf, "fullBackupContent not false")
@@ -324,12 +389,36 @@ check("addJavascriptInterface(new AppBridge(), \"AndroidBridge\")" in java, "And
 check("removeJavascriptInterface(\"AndroidAudio\")" in java and "removeJavascriptInterface(\"AndroidBridge\")" in java,
       "bridge removal on destroy missing")
 check("onDeepLinkResult" in java and "onDeviceLocation" in java, "JS callbacks missing in java")
+# ---------- v1.3.0: https 외부 링크 → 시스템 브라우저(화이트리스트 호스트만) ----------
+check("ALLOWED_WEB_HOSTS" in java and "isAllowedExternalUrl" in java and "tryOpenExternal" in java,
+      "external web link whitelist helpers missing in java")
+check("handleUrlLoading" in java and "openExternal" in java, "external web link JS bridge missing in java")
+for host in ("blog.naver.com", "m.blog.naver.com", "m.search.naver.com", "search.naver.com", "uri.amap.com"):
+    check('"%s"' % host in java, "java web host whitelist missing: " + host)
+check(".tistory.com" in java, "java tistory wildcard host missing")
+check("Intent.ACTION_VIEW" in java and "Intent.CATEGORY_BROWSABLE" in java and "FLAG_ACTIVITY_NEW_TASK" in java,
+      "system browser ACTION_VIEW+BROWSABLE intent missing in java")
+check('"https".equalsIgnoreCase(uri.getScheme())' in java, "https-only check missing in java")
+check("uri.getUserInfo() != null" in java, "userinfo rejection missing in java")
+check("openExternal" in java and "copyText" in java and "getLocation" in java, "AppBridge methods incomplete")
 
 check(re.search(r"<script[^>]+src=", html_web) is None, "external script tag in index.html")
 check(re.search(r"<link[^>]+href=[\"']https?://", html_web) is None, "external link element in index.html")
 urls = re.findall(r"https?://[A-Za-z0-9./_%?&=+,:;~()\-]+", html_web)
-bad_urls = [u for u in urls if not u.startswith("https://uri.amap.com/")]
+def _url_allowed(u):
+    if not u.startswith("https://"):
+        return False
+    host = u.split("/")[2].lower()
+    return host in WEB_HOSTS or host.endswith(".tistory.com")
+bad_urls = [u for u in urls if not _url_allowed(u)]
 check(not bad_urls, "unexpected external URL literal in index.html: %s" % sorted(set(bad_urls))[:5])
+allowed_literals = [u for u in urls if _url_allowed(u)]
+check(any(u.startswith("https://m.search.naver.com/search.naver?where=blog&query=") for u in allowed_literals),
+      "naver blog search fallback URL literal missing in index.html")
+check(any(u.startswith("https://m.blog.naver.com/") or u.startswith("https://blog.naver.com/") for u in allowed_literals),
+      "direct naver blog URL literal missing in index.html")
+check(sum(1 for u in urls if "m.blog.naver.com/" in u and re.search(r"m\.blog\.naver\.com/[A-Za-z0-9_-]+/\d{6,}", u)) >= 35,
+      "direct blog post URL literals < 35 in index.html")
 check("http://" not in html_web, "plain http URL in index.html")
 for frag in ("androidamap://viewMap?sourceApplication=ShanghaiMaster&poiname=",
              "amapuri://route/plan/?sourceApplication=ShanghaiMaster&dlat=",
@@ -348,7 +437,7 @@ check("minifyEnabled true" in bg, "release minifyEnabled true missing")
 check("shrinkResources true" in bg, "release shrinkResources true missing")
 check("proguard-rules.pro" in bg, "proguardFiles missing")
 check('applicationId "com.rimfather.shanghaimaster"' in bg and "namespace 'com.rimfather.shanghaimaster'" in bg, "applicationId/namespace wrong")
-check("versionCode 3" in bg and 'versionName "1.2.0"' in bg, "version wrong")
+check("versionCode 4" in bg and 'versionName "1.3.0"' in bg, "version wrong")
 check("minSdk 24" in bg and "compileSdk 34" in bg and "targetSdk 34" in bg, "sdk versions wrong")
 pg = open(os.path.join(ANDROID, "app", "proguard-rules.pro"), encoding="utf-8").read()
 check("JavascriptInterface" in pg and "AudioBridge" in pg and "AppBridge" in pg, "proguard bridge keep rules missing")

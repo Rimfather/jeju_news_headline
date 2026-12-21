@@ -61,6 +61,8 @@ SHIM = r"""
   globalThis.__winListeners = {};
   globalThis.addEventListener = function(type, fn){ (globalThis.__winListeners[type] = globalThis.__winListeners[type] || []).push(fn); };
   globalThis.__clipboardText = null;
+  globalThis.__openedUrl = null;
+  globalThis.open = function(u){ globalThis.__openedUrl = String(u); return null; };
   globalThis.navigator = {
     userAgent: 'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/120 Mobile',
     clipboard: { writeText: function(s){ globalThis.__clipboardText = String(s); return { then: function(){}, catch: function(){} }; } }
@@ -212,6 +214,7 @@ def make_ctx(preload=None, with_bridge=False, with_audio=False, geo=None):
           globalThis.AndroidBridge = {
             openDeepLink: function(url){ __bridgeCalls.push(['openDeepLink', url]); },
             copyText: function(t){ __bridgeCalls.push(['copyText', t]); globalThis.__clipboardText = t; },
+            openExternal: function(url){ __bridgeCalls.push(['openExternal', url]); },
             getLocation: function(){ __bridgeCalls.push(['getLocation']); }
           };
         })();
@@ -250,6 +253,31 @@ def main():
     check('data-action="amap-pin"' in ph and 'data-action="amap-route"' in ph, "amap buttons missing")
     check('data-action="didi"' in ph, "didi button missing")
     check('data-action="dianping"' in ph and 'data-action="wechat"' in ph, "dianping/wechat buttons missing")
+    # v1.3.0: 주소 복사(116곳) + 블로그 후기(음식·카페 105곳) + 카테고리 타이틀
+    check(ph.count('data-action="copy-addr"') == 116, "copy-addr buttons != 116: %d" % ph.count('data-action="copy-addr"'))
+    check(ph.count('📋 주소 복사') == 116, "주소 복사 label != 116")
+    food_places = [p for p in PLACES if p["cat"] in data["foodCats"]]
+    check(len(food_places) == 105, "food/cafe places != 105")
+    check(ph.count('data-action="blog"') == 105, "blog buttons != 105: %d" % ph.count('data-action="blog"'))
+    check(ph.count('📝 블로그 후기') == 105, "blog button label != 105")
+    check(ph.count('class="cat-title"') == 8, "category titles in all view != 8: %d" % ph.count('class="cat-title"'))
+    check(ph.count('한국인 TOP 15') == 7, "한국인 TOP 15 titles != 7: %d" % ph.count('한국인 TOP 15'))
+    check(ph.count('한국인 추천 11') == 1, "한국인 추천 11 title != 1")
+    check(ph.count('class="place-section"') == 8, "place sections != 8")
+    direct = [p for p in PLACES if p.get("blogDirect")]
+    fallback = [p for p in food_places if not p.get("blogDirect")]
+    check(len(direct) >= 35, "direct blog posts < 35: %d" % len(direct))
+    check(len(direct) + len(fallback) == 105, "blog link coverage != 105")
+    for p in direct:
+        check(p["blogUrl"].startswith("https://m.blog.naver.com/") or p["blogUrl"].startswith("https://blog.naver.com/")
+              or ".tistory.com/" in p["blogUrl"], "direct blog url host odd: %s" % p["blogUrl"])
+        check(bool(p["blogTitle"].strip()), "direct blog title empty: " + p["id"])
+    for p in fallback:
+        check(p["blogUrl"].startswith("https://m.search.naver.com/search.naver?where=blog&query="),
+              "fallback blog url wrong: " + p["blogUrl"])
+        check("상하이 " + p["name"]["ko"] in urllib.parse.unquote_plus(p["blogUrl"].split("query=", 1)[1]),
+              "fallback query wrong: " + p["blogUrl"])
+    check(ph.count('· 직접 후기 열기') == len(direct), "direct blog markers != direct count")
     check('class="place-dist"' not in ph, "distance should not show before location")
     check(qj("__shm.state.place.sortNear") is False, "sortNear should start false")
     check(q("document.getElementById('view-menu').classList.contains('hidden')") is True, "menu hidden initially")
@@ -278,6 +306,11 @@ def main():
         cnt = sum(1 for p in PLACES if p["cat"] == c)
         lh = q("document.getElementById('view-places').innerHTML")
         check(lh.count('class="place"') == cnt, "category %s cards %d != %d" % (c, lh.count('class="place"'), cnt))
+        catobj = [x for x in data["placeCats"] if x["id"] == c][0]
+        want_title = (catobj["icon"] + " " + catobj["label"]["ko"]
+                      + (" · 한국인 추천 11" if c == "sight" else " · 한국인 TOP 15"))
+        check(('data-cat-title="%s"' % c) in lh and want_title in lh, "category title missing/wrong for %s: %s" % (c, want_title))
+        check(lh.count('class="cat-title"') == 1, "category view title count != 1 for " + c)
     q("__dispatchClick({'data-action':'place-cat','data-cat':'all'})")
     check(q("document.getElementById('view-places').innerHTML").count('class="place"') == 116, "all places != 116")
 
@@ -387,6 +420,53 @@ def main():
     check(["openDeepLink", "diditaxi://"] in calls, "diditaxi:// not opened")
     check("주소를 복사했어요" in q("document.getElementById('toast').innerHTML"), "didi copy toast missing")
 
+    # v1.3.0: 📋 주소 복사 — <중국어 상호> <중국어 주소> + 고덕지도 안내 토스트
+    q("__bridgeCalls.length = 0")
+    q("__dispatchClick({'data-action':'copy-addr','data-id':%s})" % json.dumps(p0["id"]))
+    calls = qj("__bridgeCalls")
+    copied = [c for c in calls if c[0] == "copyText"]
+    check(len(copied) == 1 and copied[0][1] == p0["name"]["zh"] + " " + p0["addr"],
+          "copy-addr text must be '<중국어 상호> <중국어 주소>': %s" % copied)
+    check(["copyText", p0["name"]["zh"] + " " + p0["addr"]] in calls, "copy-addr bridge text wrong")
+    check("주소를 복사했어요! 고덕지도에 붙여넣으세요" in q("document.getElementById('toast').innerHTML"),
+          "copy-addr toast missing")
+    check(q("__shm.buildAddrText(__shm.placeById(%s))" % json.dumps(p0["id"])) == p0["name"]["zh"] + " " + p0["addr"],
+          "buildAddrText wrong")
+    # 주소 복사는 관광지 카드에도 있어야 한다 (모든 장소 116곳)
+    sight_id = [p for p in PLACES if p["cat"] == "sight"][0]["id"]
+    q("__bridgeCalls.length = 0")
+    q("__dispatchClick({'data-action':'copy-addr','data-id':%s})" % json.dumps(sight_id))
+    scalls = [c for c in qj("__bridgeCalls") if c[0] == "copyText"]
+    sight_p = [p for p in PLACES if p["id"] == sight_id][0]
+    check(len(scalls) == 1 and scalls[0][1] == sight_p["name"]["zh"] + " " + sight_p["addr"], "sight copy-addr wrong")
+
+    # v1.3.0: 📝 블로그 후기 — 직접 게시글(blogDirect) / 네이버 블로그 검색 URL
+    dpost = [p for p in PLACES if p.get("blogDirect")][0]
+    q("__bridgeCalls.length = 0")
+    q("__dispatchClick({'data-action':'blog','data-id':%s})" % json.dumps(dpost["id"]))
+    check(["openExternal", dpost["blogUrl"]] in qj("__bridgeCalls"), "direct blog openExternal not called: %s" % dpost["blogUrl"])
+    fpost = [p for p in PLACES if p.get("blogUrl") and not p.get("blogDirect")][0]
+    q("__bridgeCalls.length = 0")
+    q("__dispatchClick({'data-action':'blog','data-id':%s})" % json.dumps(fpost["id"]))
+    check(["openExternal", fpost["blogUrl"]] in qj("__bridgeCalls"), "fallback blog openExternal not called")
+    check(fpost["blogUrl"].startswith("https://m.search.naver.com/search.naver?where=blog&query="), "fallback search url wrong")
+    # 화이트리스트 밖 URL 은 브리지로도 열지 않는다
+    for badweb in ("https://evil.example/x", "http://m.blog.naver.com/a/1", "https://m.blog.naver.com@evil.com/a/1",
+                   "javascript:alert(1)", "https://tistory.com/x", "https://blog.naver.com/../x",
+                   "https://m.blog.naver.com.evil.com/a/1", "https://evil.tistory.com.evil.com/1", ""):
+        check(q("__shm.isAllowedWebUrl(%s)" % json.dumps(badweb)) is False, "bad web url allowed: " + badweb)
+        q("__bridgeCalls.length = 0")
+        check(q("__shm.openWebExternal(%s)" % json.dumps(badweb)) is False, "openWebExternal accepted bad url: " + badweb)
+        check(qj("__bridgeCalls") == [], "bridge called for bad web url: " + badweb)
+    for goodweb in ("https://m.blog.naver.com/abc/123456789", "https://blog.naver.com/PostView.naver?blogId=abc&logNo=123456",
+                    "https://m.search.naver.com/search.naver?where=blog&query=%EC%83%81%ED%95%98%EC%9D%B4",
+                    "https://search.naver.com/search.naver?where=blog&query=x",
+                    "https://foo.tistory.com/entry/hello", "https://a-b.tistory.com/123", "https://uri.amap.com/marker?position=1,2"):
+        check(q("__shm.isAllowedWebUrl(%s)" % json.dumps(goodweb)) is True, "good web url rejected: " + goodweb)
+    q("__bridgeCalls.length = 0")
+    check(q("__shm.openWebExternal('https://foo.tistory.com/entry/x')") is True, "openWebExternal good url false")
+    check(["openExternal", "https://foo.tistory.com/entry/x"] in qj("__bridgeCalls"), "openWebExternal bridge not called")
+
     q("__bridgeCalls.length = 0")
     q("__dispatchClick({'data-action':'dianping','data-id':%s})" % json.dumps(p0["id"]))
     calls = qj("__bridgeCalls")
@@ -482,6 +562,20 @@ def main():
     q("__dispatchClick({'data-action':'didi','data-id':%s})" % json.dumps(p0["id"]))
     check(p0["name"]["zh"] in q("__clipboardText") and p0["addr"] in q("__clipboardText"), "didi clipboard wrong")
     check(q("location.href") == "diditaxi://", "diditaxi browser deep link wrong")
+    # v1.3.0 web/PWA: 블로그 후기는 새 탭(window.open), 주소 복사는 클립보드
+    fp_web = [p for p in PLACES if p.get("blogUrl") and not p.get("blogDirect")][0]
+    q("__openedUrl = null")
+    q("__dispatchClick({'data-action':'blog','data-id':%s})" % json.dumps(fp_web["id"]))
+    check(q("__openedUrl") == fp_web["blogUrl"], "web blog did not window.open: " + str(q("__openedUrl")))
+    dp_web = [p for p in PLACES if p.get("blogDirect")][0]
+    q("__openedUrl = null")
+    q("__dispatchClick({'data-action':'blog','data-id':%s})" % json.dumps(dp_web["id"]))
+    check(q("__openedUrl") == dp_web["blogUrl"], "web direct blog did not window.open")
+    q("__clipboardText = null")
+    q("__dispatchClick({'data-action':'copy-addr','data-id':%s})" % json.dumps(p0["id"]))
+    check(q("__clipboardText") == p0["name"]["zh"] + " " + p0["addr"], "web copy-addr clipboard wrong")
+    check("주소를 복사했어요! 고덕지도에 붙여넣으세요" in q("document.getElementById('toast').innerHTML"),
+          "web copy-addr toast missing")
 
     # ============ 8. 4-language switches ============
     ctx = make_ctx(with_bridge=True, with_audio=True)
@@ -500,6 +594,10 @@ def main():
         check(q("__store['shm_lang']") == lang, "lang not saved " + lang)
         ph = q("document.getElementById('view-places').innerHTML")
         check(q("__shm.esc(__shm.loc(__shm.placeById('p_waitan').desc))") in ph, "localized place desc missing for " + lang)
+        check(q("__shm.t('places.titleFood', { name: __shm.loc(__shm.PLACE_CATS[1].label) })")
+              in ph, "localized category title missing for " + lang)
+        check(q("__shm.t('places.copyAddr')") in ph and q("__shm.t('places.blog')") in ph,
+              "localized copy/blog labels missing for " + lang)
     # i18n parity
     def keys(lang, prefix=""):
         out = []

@@ -2,8 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <!--
-      100% 오프라인 앱: INTERNET 권한 없음 (네트워크 접근·트래킹 원천 차단).
+      100% 오프라인 앱: INTERNET 권한 없음 (WebView 네트워크 요청·트래킹 원천 차단).
       위치 권한은 '현 위치 거리순 정렬'에만 쓰며, 좌표는 기기 밖으로 나가지 않는다.
+      블로그 후기 등 https 외부 링크는 WebView 가 아니라 시스템 기본 브라우저(ACTION_VIEW)로만 연다.
     -->
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
@@ -58,6 +59,12 @@
             <action android:name="android.intent.action.VIEW" />
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="iosamap" />
+        </intent>
+        <!-- https 외부 링크(블로그 후기·고덕지도 주소 검색)를 시스템 기본 브라우저로 열기 위한 가시성 -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <category android:name="android.intent.category.BROWSABLE" />
+            <data android:scheme="https" />
         </intent>
     </queries>
 
