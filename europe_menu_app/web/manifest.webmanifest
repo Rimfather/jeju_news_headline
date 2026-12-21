@@ -1,0 +1,37 @@
+{
+  "name": "유럽메뉴학습",
+  "short_name": "유럽메뉴",
+  "description": "유럽 9개국(프랑스·영국·독일·스페인·네덜란드·이탈리아·체코·벨기에·크로아티아) 메뉴를 4개 국어로 익히는 오프라인 학습 앱",
+  "lang": "ko",
+  "id": "./",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3F7FF",
+  "theme_color": "#1D4ED8",
+  "categories": [
+    "education",
+    "food"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
