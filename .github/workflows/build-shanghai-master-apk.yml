@@ -1,0 +1,59 @@
+name: Build Shanghai Master APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "shanghai_master/android/**"
+      - ".github/workflows/build-shanghai-master-apk.yml"
+
+jobs:
+  build:
+    name: Build debug APK
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: shanghai_master/android
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify bundled assets (181 audio / no INTERNET permission / no TTS)
+        working-directory: .
+        run: |
+          set -e
+          n=$(ls shanghai_master/android/app/src/main/assets/audio/*.mp4 | wc -l)
+          echo "audio files: $n"
+          test "$n" -ge 181
+          test -f shanghai_master/android/app/src/main/assets/index.html
+          ! grep -q "android.permission.INTERNET" shanghai_master/android/app/src/main/AndroidManifest.xml
+          ! grep -rq "TextToSpeech" shanghai_master/android/app/src/main/java/
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: "platform-tools platforms;android-34 build-tools;34.0.0"
+          accept-android-sdk-licenses: true
+          log-accepted-android-sdk-licenses: false
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
+
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: shanghai-master-debug-apk
+          path: shanghai_master/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
