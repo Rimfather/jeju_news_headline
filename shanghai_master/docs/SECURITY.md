@@ -1,6 +1,6 @@
 # 상하이마스터 — 보안 적용 내역 · 검증 요약
 
-앱 패키지: `com.rimfather.shanghaimaster` · 앱 이름: **상하이마스터** · versionCode `1`, versionName `"1.0.0"`
+앱 패키지: `com.rimfather.shanghaimaster` · 앱 이름: **상하이마스터** · versionCode `2`, versionName `"1.1.0"`
 대상: Android (minSdk 24 / compileSdk 34 / targetSdk 34) + iPhone PWA
 
 ---
@@ -38,13 +38,13 @@
 ### 웹 / PWA (iPhone)
 - 100% 정적 파일(외부 CDN·폰트·스크립트·분석 없음). 외부 URL 은 고덕지도 웹 fallback(`https://uri.amap.com/...`)만 허용.
 - JS 에서도 딥링크 스킴 화이트리스트(`isAllowedDeepLink`)와 오디오 id 정규식(`SAFE_ID`)을 이중 검증.
-- `serviceWorker` 는 https/localhost 에서만 등록, 오프라인 캐시 우선(cache-first), 전체 오디오 181개 프리캐시.
+- `serviceWorker` 는 https/localhost 에서만 등록, 오프라인 캐시 우선(cache-first), 전체 오디오 196개 프리캐시.
 - `localStorage` 에는 언어·암기·퀴즈 기록·직접 추가한 회화 문장만 저장(개인식별 정보 없음).
 
 ---
 
 ## 2. 검증 (로컬 실행)
 
-- `shanghai_master/verify.py` — 장소 42곳/카테고리 8종/문장 30개/메뉴 54+45/오디오 181개 1:1·ffprobe(AAC mono 24kHz 48kbps faststart), 4개 언어 I18N 키 일치, index.html 3개 사본 동일, manifest/sw.js, manifest·권한 정적 검사, 금지 기능(일정·주문 메모·장바구니·환율 계산기·TextToSpeech·INTERNET) 미포함 검사.
+- `shanghai_master/verify.py` — 장소 116곳(음식·카페 7종 각 15곳 + 관광지 11곳)/카테고리 8종/문장 45개(7종)/메뉴 54+45/오디오 196개 1:1·ffprobe(AAC mono 24kHz 48kbps faststart), 4개 언어 I18N 키 일치, index.html 3개 사본 동일, manifest/sw.js, manifest·권한 정적 검사, 금지 기능(일정·주문 메모·장바구니·환율 계산기·TextToSpeech·INTERNET) 미포함 검사.
 - `shanghai_master/test_js.py` — quickjs 기능 테스트: 4개 언어 전환, 장소 카테고리 필터, WGS84→GCJ-02 변환(서울·상하이·디즈니), 하버사인 거리·정렬, GPS 콜백→자동 정렬, 권한 거부 시 수동 모드 유지, 고덕지도 핀/길찾기 URL(Android/iOS/웹 fallback), 디디 텍스트 복사, 딥링크 화이트리스트·Path Traversal 거부, 메뉴 학습·퀴즈·목록·검색, 회화 카드·큰 글씨 오버레이·직접 문장 추가/삭제·localStorage 영구 저장, 빠른 실행.
 - 실제 브라우저(Chromium/Playwright) 검증: 페이지 로드·탭 전환·콘솔 오류 0.

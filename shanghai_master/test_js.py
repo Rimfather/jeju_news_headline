@@ -2,13 +2,13 @@
 # -*- coding: utf-8 -*-
 """Functional tests for 상하이마스터 (shanghai_master/web/index.html) on quickjs.
 
-Covers: 4-language UI, place category filters (8 categories / 42 places),
+Covers: 4-language UI, place category filters (8 categories / 116 places),
 WGS84→GCJ-02 conversion, haversine distance + nearest-first sort, GPS
 success/denied flows, Amap pin/route deep links (Android / iOS / web
 fallback), DiDi/Dianping/WeChat copy + deep link, scheme whitelist,
 quick-launch apps, mp4 audio bridge + path traversal rejection, CN menu
 learning (54 hanzi / 45 menus) flashcards + quiz + search, phrase cards +
-fullscreen big-text card + custom phrase add/delete with localStorage,
+fullscreen big-text card + category sections (45 phrases / 7 cats) + custom add/delete with localStorage,
 back handling, i18n parity.
 """
 import json
@@ -236,11 +236,11 @@ def main():
 
     check(q("document.getElementById('appTitle').textContent") == "상하이마스터", "initial title wrong")
     check(q("document.getElementById('tabPlaces').textContent") == "장소", "tab places wrong")
-    check(q("document.getElementById('tabMenu').textContent") == "메뉴", "tab menu wrong")
+    check(q("document.getElementById('tabMenu').textContent") == "메뉴학습", "tab menu wrong")
     check(q("document.getElementById('tabPhrases').textContent") == "회화", "tab phrases wrong")
     check(q("document.getElementById('tabApps').textContent") == "앱", "tab apps wrong")
     ph = q("document.getElementById('view-places').innerHTML")
-    check(ph.count('class="place"') == len(PLACES) == 42, "initial place cards != 42")
+    check(ph.count('class="place"') == len(PLACES) == 116, "initial place cards != 116")
     check(ph.count('data-action="place-cat"') == 9, "place category chips != 9")
     check(ph.count('data-action="quick"') == 5, "quick dock != 5 apps")
     for app in ("alipay", "wechat", "dianping", "amap", "didi"):
@@ -262,12 +262,13 @@ def main():
         check(bool(p["addr"].strip()) and "区" in p["addr"] or "路" in p["addr"], "place %s addr odd" % p["id"])
         check(31.0 < p["lat"] < 31.4 and 120.9 < p["lon"] < 121.8, "place %s coord out of Shanghai" % p["id"])
 
-    # category counts >= 2 (brief: 2~4+ each)
+    # category counts: 7 food/cafe categories x 15 + 11 sights
     cats = [c["id"] for c in data["placeCats"] if c["id"] != "all"]
     check(len(cats) == 8, "8 food/sight categories expected")
     for c in cats:
         n = sum(1 for p in PLACES if p["cat"] == c)
-        check(n >= 2, "category %s has only %d places" % (c, n))
+        want = 11 if c == "sight" else 15
+        check(n == want, "category %s has %d places (want %d)" % (c, n, want))
 
     # ============ 2. category filters ============
     for c in cats:
@@ -277,7 +278,7 @@ def main():
         lh = q("document.getElementById('view-places').innerHTML")
         check(lh.count('class="place"') == cnt, "category %s cards %d != %d" % (c, lh.count('class="place"'), cnt))
     q("__dispatchClick({'data-action':'place-cat','data-cat':'all'})")
-    check(q("document.getElementById('view-places').innerHTML").count('class="place"') == 42, "all places != 42")
+    check(q("document.getElementById('view-places').innerHTML").count('class="place"') == 116, "all places != 116")
 
     # ============ 3. coordinate conversion + distance ============
     g = qj("__shm.wgs2gcj(31.2333709, 121.4708818)")
@@ -303,12 +304,12 @@ def main():
           "device location not converted to GCJ-02")
     check(qj("__shm.state.place.sortNear") is True, "sortNear not enabled after location")
     vis = qj("__shm.visiblePlaces()")
-    check(len(vis) == 42, "visible places != 42 after geo")
+    check(len(vis) == 116, "visible places != 116 after geo")
     dists = [v["d"] for v in vis]
     check(dists == sorted(dists), "places not sorted by distance")
     check(all(v["d"] is not None and v["d"] >= 0 for v in vis), "distances missing")
     ph = q("document.getElementById('view-places').innerHTML")
-    check(ph.count('class="place-dist"') == 42, "distance labels != 42")
+    check(ph.count('class="place-dist"') == 116, "distance labels != 116")
     check('📍' in ph and ('km' in ph or 'm' in ph), "distance text missing")
     nearest = vis[0]["p"]["id"]
     check(('data-place-id="%s"' % nearest) in ph, "nearest place missing in html")
@@ -330,10 +331,10 @@ def main():
     check(gs["ready"] is False and gs["status"] == "denied", "denied state wrong: %s" % gs)
     check(qj("__shm.state.place.sortNear") is False, "sortNear must reset on denial")
     ph = q("document.getElementById('view-places').innerHTML")
-    check(ph.count('class="place"') == 42, "list broken after denied location")
+    check(ph.count('class="place"') == 116, "list broken after denied location")
     check("위치를 확인할 수 없어요" in q("document.getElementById('toast').innerHTML"), "denied toast missing")
     q("__dispatchClick({'data-action':'place-cat','data-cat':'hotpot'})")
-    check(q("document.getElementById('view-places').innerHTML").count('class="place"') == 4, "filter broken after denial")
+    check(q("document.getElementById('view-places').innerHTML").count('class="place"') == 15, "filter broken after denial")
 
     # ============ 6. Android app bridge: location + deep links + copy ============
     ctx = make_ctx(with_bridge=True, with_audio=True)
@@ -397,7 +398,8 @@ def main():
 
     # deep link result -> toast when app missing
     q("window.onDeepLinkResult('dianping', false)")
-    check("대중점평" in q("document.getElementById('toast').innerHTML"), "not-installed toast missing")
+    check("디엔핑" in q("document.getElementById('toast').innerHTML"), "not-installed toast missing")
+    check("대중점평" not in q("document.getElementById('toast').innerHTML"), "old dianping label in toast")
     q("window.onDeepLinkResult('dianping', true)")
     check("설치되어 있지 않은 것 같아요" not in q("document.getElementById('toast').innerHTML"), "ok result must not show failure toast")
 
@@ -606,14 +608,22 @@ def main():
     q("__dispatchClick({'data-action':'tab','data-tab':'phrases'})")
     check(qj("__shm.state.tab") == "phrases", "phrases tab not set")
     phh = q("document.getElementById('view-phrases').innerHTML")
-    check(phh.count('class="pcard"') == 30, "phrase cards != 30")
-    check(phh.count('data-action="phrase-cat"') == 7, "phrase category chips != 7 (all + 6 food.. no custom yet)")
+    check(phh.count('class="pcard"') == 45, "phrase cards != 45")
+    check(phh.count('data-action="phrase-cat"') == 7, "phrase category chips != 7 (all + 6 cats, no custom yet)")
+    secs = [m for m in re.findall(r'data-phrase-section="([a-z]+)"', phh)]
+    check(secs == ["rest", "shop", "hotel", "didi", "metro", "emg"], "phrase section order wrong: %s" % secs)
+    check(phh.find('data-phrase-section="rest"') < phh.find('data-phrase-section="shop"') < phh.find('data-phrase-section="hotel"')
+          < phh.find('data-phrase-section="didi"') < phh.find('data-phrase-section="metro"'), "phrase sections not ordered in html")
+    check("디디택시" in phh and "지하철" in phh and "쇼핑" in phh and "호텔" in phh, "phrase category labels missing")
     p0 = PHRASES[0]
     check(p0["zh"] in phh and p0["pinyin"] in phh and p0["ko"] in phh, "first phrase text missing")
     check('data-audio-id="%s"' % p0["id"] in phh, "phrase audio button missing")
-    q("__dispatchClick({'data-action':'phrase-cat','data-cat':'emg'})")
-    emg = [p for p in PHRASES if p["cat"] == "emg"]
-    check(q("document.getElementById('view-phrases').innerHTML").count('class="pcard"') == len(emg), "phrase cat filter wrong")
+    for cid, want in (("rest", 10), ("shop", 7), ("hotel", 8), ("didi", 8), ("metro", 7), ("emg", 5)):
+        q("__dispatchClick({'data-action':'phrase-cat','data-cat':%s})" % json.dumps(cid))
+        ch = q("document.getElementById('view-phrases').innerHTML")
+        check(ch.count('class="pcard"') == want, "phrase cat %s cards != %d" % (cid, want))
+        check(ch.count('data-phrase-section=') == 1, "phrase cat %s section title != 1" % cid)
+        check(sum(1 for p in PHRASES if p["cat"] == cid) == want, "phrase cat %s data count wrong" % cid)
     q("__dispatchClick({'data-action':'phrase-cat','data-cat':'all'})")
     # overlay big card
     q("__dispatchClick({'data-action':'phrase-open','data-id':%s})" % json.dumps(p0["id"]))
@@ -648,8 +658,9 @@ def main():
     check(len(saved) == 1 and saved[0]["zh"] == "请给我一杯热水。", "custom phrase not persisted to localStorage")
     phh = q("document.getElementById('view-phrases').innerHTML")
     check("请给我一杯热水。" in phh and "따뜻한 물 한 잔 주세요." in phh, "custom phrase not rendered")
-    check(phh.count('class="pcard"') == 31, "phrase cards after add != 31")
+    check(phh.count('class="pcard"') == 46, "phrase cards after add != 46")
     check(phh.count('data-action="phrase-cat"') == 8, "custom cat chip missing after add")
+    check('data-phrase-section="custom"' in phh and 'data-psec="custom"' in phh, "custom phrase section missing after add")
     q("__dispatchClick({'data-action':'phrase-cat','data-cat':'custom'})")
     check(q("document.getElementById('view-phrases').innerHTML").count('class="pcard"') == 1, "custom cat filter wrong")
     q("__dispatchClick({'data-action':'phrase-open','data-id':%s})" % json.dumps(cid))
@@ -665,7 +676,7 @@ def main():
     check(q("__shm.state.phrase.overlayId") is None, "overlay should close after deleting its phrase")
     check(json.loads(q("__store['shm_custom_phrases']")) == [], "deletion not persisted")
     q("__dispatchClick({'data-action':'phrase-cat','data-cat':'all'})")
-    check(q("document.getElementById('view-phrases').innerHTML").count('class="pcard"') == 30, "cards after delete != 30")
+    check(q("document.getElementById('view-phrases').innerHTML").count('class="pcard"') == 45, "cards after delete != 45")
 
     # persistence across reloads: preload custom phrases + memorized
     ctx2 = make_ctx(preload={

@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
     <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
 
-    <!-- 외부 앱(고덕지도·디디·알리페이·위챗·대중점평) 딥링크용 패키지 가시성 선언 -->
+    <!-- 외부 앱(고덕지도·디디·알리페이·위챗·디엔핑) 딥링크용 패키지 가시성 선언 -->
     <queries>
         <package android:name="com.autonavi.minimap" />
         <package android:name="com.sdu.didi.psnger" />

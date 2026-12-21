@@ -41,7 +41,7 @@ for p in (os.path.join(ASSETS, "index.html"), os.path.join(PAGES, "index.html"))
 m = re.search(r'<script id="app-data" type="application/json">(.*?)</script>', html_web, re.S)
 check(bool(m), "app-data JSON not found")
 data = json.loads(m.group(1))
-check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.0.0", "meta wrong")
+check(data["meta"]["app"] == "상하이마스터" and data["meta"]["version"] == "1.1.0" and data["meta"]["versionCode"] == 2, "meta wrong")
 
 # ---------- places ----------
 places = data["places"]
@@ -50,7 +50,7 @@ food_cats = data["foodCats"]
 cat_ids = [c["id"] for c in place_cats]
 EXPECT_CATS = ["all", "hotpot", "skewer", "duck", "dimsum", "braised", "crayfish", "cafe", "sight"]
 check(cat_ids == EXPECT_CATS, "place categories/order wrong: %s" % cat_ids)
-check(len(places) >= 35, "places < 35: %d" % len(places))
+check(len(places) == 116, "places != 116: %d" % len(places))
 print("places: %d | categories: %s" % (len(places), cat_ids))
 place_ids = set()
 per_cat = {}
@@ -75,14 +75,25 @@ for p in places:
     # Known landmark GCJ north of 31.2 / east of 121.4; only range check + precision check here.
     check(abs(round(p["lat"], 5) - p["lat"]) < 1e-9 and abs(round(p["lon"], 5) - p["lon"]) < 1e-6, "place %s coord precision" % pid)
 for c in EXPECT_CATS[1:]:
-    check(per_cat.get(c, 0) >= 2, "category %s has < 2 places (%d)" % (c, per_cat.get(c, 0)))
+    want = 11 if c == "sight" else 15
+    check(per_cat.get(c, 0) == want, "category %s has %d places (want %d)" % (c, per_cat.get(c, 0), want))
 print("per-category:", per_cat)
 # known Chinese names required by the brief
 REQ_NAMES = ["朱光玉火锅馆", "很久以前羊肉串", "红盔甲", "沪小胖", "点都德", "星巴克臻选上海烘焙工坊",
              "豫园", "外滩", "天安千树", "兴业太古汇", "武康大楼", "新天地", "第一食品商店", "上海城市规划展示馆",
              "朱家角古镇", "上海迪士尼乐园", "南翔馒头店", "小杨生煎", "京云华烤鸭点心", "全聚德", "大董",
              "小大董", "左庭右院", "海底捞", "苏小柳点心", "多几谷", "老吉士", "兰心餐厅", "上海老饭店", "海金滋",
-             "复茂小龙虾", "老麦咖啡馆", "Manner Coffee", "霸王茶姬", "% Arabica", "山东杂粮煎饼"]
+             "复茂小龙虾", "老麦咖啡馆", "Manner Coffee", "霸王茶姬", "% Arabica", "山东杂粮煎饼",
+             # v1.1.0 신규 7개 카테고리 15곳씩
+             "电台巷火锅", "哥老官重庆美蛙鱼头", "蜀大侠火锅", "大龙燚火锅", "湊湊火锅", "捞王锅物料理", "东来顺",
+             "谭鸭血老火锅", "王富贵火锅", "左庭右院鲜牛肉火锅(环球港店)", "丰茂烤串", "耶里夏丽", "塔哈尔",
+             "楼兰新疆主题餐厅", "二雷烧烤", "南门涮肉", "新疆帕米尔餐厅", "撸啊撸铁签小肉", "怡妮新疆风味",
+             "全聚德烤鸭店(浦东店)", "大董(国金中心店)", "小大董(凯德晶萃店)", "羲和雅苑烤鸭坊", "鸭王(静安店)",
+             "燕云楼", "汉舍中国菜馆", "老北京前门烤鸭", "大壶春", "佳家汤包", "富春小笼", "绿波廊", "王家沙点心店",
+             "沈大成", "莱莱小笼", "鼎泰丰", "茂隆餐厅", "春餐厅", "兰亭餐厅", "瑞福园", "老正兴菜馆", "光明邨大酒家",
+             "圆苑", "人和馆", "王宝和酒家", "德兴馆", "小绍兴", "聚红尚龙虾", "靓靓蒸虾", "段氏龙虾", "虾乐园",
+             "乾隆美食", "蓝瓶咖啡", "铁手咖啡制造局", "皮爷咖啡", "M Stand", "Seesaw Coffee", "明谦咖啡",
+             "% Arabica(外滩源店)"]
 all_names = json.dumps(places, ensure_ascii=False)
 for nm in REQ_NAMES:
     check(nm in all_names, "required place missing: " + nm)
@@ -93,7 +104,7 @@ for bad in ("일정", "환율", "장바구니", "주문 메모", "즐겨찾기")
 # ---------- phrases ----------
 phrases = data["phrases"]
 phrase_cats = data["phraseCats"]
-check(len(phrases) == 30, "phrases != 30: %d" % len(phrases))
+check(len(phrases) == 45, "phrases != 45: %d" % len(phrases))
 ref_audio = set()
 ph_ids = set()
 for ph in phrases:
@@ -106,9 +117,13 @@ for ph in phrases:
     for k in ("zh", "pinyin", "ko", "en", "ja"):
         check(bool((ph.get(k) or "").strip()), "phrase %s missing %s" % (pid, k))
 pcat_ids = [c["id"] for c in phrase_cats]
-for cid in ("rest", "pay", "trans", "shop", "hotel", "emg"):
-    check(cid in pcat_ids, "phrase category missing " + cid)
-    check(sum(1 for p in phrases if p["cat"] == cid) >= 4, "phrase category too small: " + cid)
+check(pcat_ids == ["rest", "shop", "hotel", "didi", "metro", "emg", "custom"],
+      "phrase categories/order wrong: %s" % pcat_ids)
+for cid, want in (("rest", 10), ("shop", 7), ("hotel", 8), ("didi", 8), ("metro", 7), ("emg", 5)):
+    check(sum(1 for p in phrases if p["cat"] == cid) == want, "phrase category %s count != %d" % (cid, want))
+pcat_ko = {c["id"]: c["label"]["ko"] for c in phrase_cats}
+check(pcat_ko.get("didi") == "디디택시" and pcat_ko.get("metro") == "지하철" and pcat_ko.get("custom") == "내 문장",
+      "phrase category Korean labels wrong: %s" % pcat_ko)
 print("phrases: %d | phrase cats: %s" % (len(phrases), pcat_ids))
 
 # ---------- menu pack (copied CN from asia_menu_app) ----------
@@ -155,11 +170,12 @@ for d in ref_dirs:
           (d, sorted(ref_audio - ids)[:5], sorted(ids - ref_audio)[:5]))
     ids_ref.add(len(files))
 print("referenced audio ids: %d | files per dir: %s" % (len(ref_audio), sorted(ids_ref)))
-check(len(ref_audio) == 181, "expected 181 referenced audio ids, got %d" % len(ref_audio))
-check(len(audio_files(AUDIO_AND)) == 181, "expected 181 audio files, got %d" % len(audio_files(AUDIO_AND)))
-# phrase audio must be the freshly generated AAC mp4 (30); CN audio reused from asia pack (151)
+check(len(ref_audio) == 196, "expected 196 referenced audio ids, got %d" % len(ref_audio))
+check(len(audio_files(AUDIO_AND)) == 196, "expected 196 audio files, got %d" % len(audio_files(AUDIO_AND)))
+# phrase audio must be the freshly generated AAC mp4 (45); CN audio reused from asia pack (151)
 ph_ids_audio = {f[:-4] for f in audio_files(os.path.join(WEB, "audio")) if f.startswith("ph_")}
 check(ph_ids_audio == ph_ids, "phrase audio files mismatch")
+check(len(ph_ids_audio) == 45, "phrase audio files != 45: %d" % len(ph_ids_audio))
 
 bad = []
 dur_min, dur_max = 99, 0
@@ -204,12 +220,21 @@ for out_dir in (WEB, PAGES):
     check("./index.html" in sw and "./audio/ph_rest_two.mp4" in sw and "./audio/m_kungpao.mp4" in sw
           and "./audio/q_chao.mp4" in sw and "./audio/ex_cn_q_ban_2.mp4" in sw,
           "sw.js precache list incomplete: " + out_dir)
-    check("shanghai-master-v1-" in sw, "sw.js cache name wrong: " + out_dir)
-    check(sw.count("./audio/") == 181, "sw.js audio precache count != 181: " + out_dir)
+    check("shanghai-master-v1.1.0-" in sw, "sw.js cache name wrong: " + out_dir)
+    check(sw.count("./audio/") == 196, "sw.js audio precache count != 196: " + out_dir)
 for tag in ("apple-mobile-web-app-capable", "apple-touch-icon", "theme-color", "manifest"):
     check(tag in html_web, "PWA meta missing: " + tag)
 for title in ("상하이마스터", "Shanghai Master", "上海マスター", "上海大师"):
     check(title in html_web, "4-language title missing in index.html: " + title)
+check("tab: { places: '장소', menu: '메뉴학습', phrases: '회화', apps: '앱' }" in html_web, "ko tab label 메뉴학습 missing")
+check("tab: { places: 'Places', menu: 'Learn Menu', phrases: 'Phrases', apps: 'Apps' }" in html_web, "en tab label missing")
+check("tab: { places: 'スポット', menu: 'メニュー学習', phrases: '会話', apps: 'アプリ' }" in html_web, "ja tab label missing")
+check("tab: { places: '地点', menu: '菜单学习', phrases: '会话', apps: '应用' }" in html_web, "zh tab label missing")
+for old_term in ("대중점평", "대중점덕", "따종디엔핑"):
+    check(old_term not in html_web, "old dianping label remains: " + old_term)
+check("dianping: '디엔핑'" in html_web, "디엔핑 label missing")
+check('dianping://' in html_web, "dianping deep link must stay")
+check("data-phrase-section" in html_web and "phraseSectionTitle" in html_web, "phrase section grouping missing")
 for stale in ("유럽", "Europe Menu", "asia-menu", "amh_", "emh_", "europe_menu", "AsiaMenu", "유럽메뉴"):
     check(stale not in html_web, "stale leftover in index.html: " + stale)
 from PIL import Image
@@ -291,7 +316,7 @@ check("minifyEnabled true" in bg, "release minifyEnabled true missing")
 check("shrinkResources true" in bg, "release shrinkResources true missing")
 check("proguard-rules.pro" in bg, "proguardFiles missing")
 check('applicationId "com.rimfather.shanghaimaster"' in bg and "namespace 'com.rimfather.shanghaimaster'" in bg, "applicationId/namespace wrong")
-check("versionCode 1" in bg and 'versionName "1.0.0"' in bg, "version wrong")
+check("versionCode 2" in bg and 'versionName "1.1.0"' in bg, "version wrong")
 check("minSdk 24" in bg and "compileSdk 34" in bg and "targetSdk 34" in bg, "sdk versions wrong")
 pg = open(os.path.join(ANDROID, "app", "proguard-rules.pro"), encoding="utf-8").read()
 check("JavascriptInterface" in pg and "AudioBridge" in pg and "AppBridge" in pg, "proguard bridge keep rules missing")
@@ -305,8 +330,10 @@ for d in ("PRIVACY_POLICY.md", "SECURITY.md", "build-shanghai-master-apk.yml"):
     check(os.path.exists(p), "missing docs/" + d)
 wf = open(os.path.join(APP, "docs", "build-shanghai-master-apk.yml"), encoding="utf-8").read()
 check("workflow_dispatch:" in wf and 'test "$n" -ge 181' in wf, "workflow yml checks missing")
-check("build-shanghai-master-apk.yml" not in os.listdir(os.path.join(REPO, ".github", "workflows")),
-      "workflow should stay in docs/ until the user adds it")
+live_wf = os.path.join(REPO, ".github", "workflows", "build-shanghai-master-apk.yml")
+check(os.path.exists(live_wf), "live workflow build-shanghai-master-apk.yml missing")
+if os.path.exists(live_wf):
+    check(open(live_wf, encoding="utf-8").read() == wf, "docs workflow copy differs from .github/workflows")
 for s in ("verify.py", "test_js.py"):
     check(os.path.exists(os.path.join(APP, s)), "missing shanghai_master/" + s)
 
