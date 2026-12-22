@@ -1,0 +1,51 @@
+plugins {
+    id 'com.android.application'
+}
+
+def ksFileEnv = System.getenv("KEYSTORE_FILE")
+
+android {
+    namespace 'com.rimfather.smartnav'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "com.rimfather.smartnav"
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        release {
+            if (ksFileEnv) {
+                storeFile file(ksFileEnv)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (ksFileEnv) {
+                signingConfig signingConfigs.release
+            }
+        }
+        debug {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+}

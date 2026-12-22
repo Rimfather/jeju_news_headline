@@ -1,0 +1,1116 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#1167D8">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="스마트길찾기">
+<meta name="description" content="스마트길찾기 — 현 위치에서 지명·주소로 길찾기. 한국(구글지도·카카오맵·네이버지도), 중국(고덕지도), 그 밖의 나라(구글지도). 한국어·English·日本語·中文">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>스마트길찾기</title>
+<style>
+:root{
+  --bg:#F2F6FB; --card:#FFFFFF; --card-2:#F7FAFE; --text:#10243E; --muted:#5F7590;
+  --primary:#1167D8; --primary-d:#0B4EA2; --primary-soft:#E3EEFD; --on-primary:#FFFFFF;
+  --go-a:#1B76E8; --go-b:#0B4EA2;
+  --accent:#F59E0B; --border:#D6E2F2; --chip:#EAF1FB; --field:#F5F9FE;
+  --ok:#15803D; --ok-bg:#E3F5E9; --bad:#B91C1C; --bad-bg:#FDECEC;
+  --kr-bg:#E1EDFF; --kr-fg:#0B4EA2; --kr-bd:#B8D3FB;
+  --cn-bg:#FFEBDD; --cn-fg:#B4440C; --cn-bd:#F6C7A6;
+  --ot-bg:#DFF5E7; --ot-fg:#136C3C; --ot-bd:#B2E0C4;
+  --shadow:0 4px 18px rgba(17,60,120,.08);
+  --toast-bg:#10243E; --toast-fg:#FFFFFF;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B1522; --card:#132235; --card-2:#17293F; --text:#E9F1FB; --muted:#93A8C0;
+    --primary:#4C9AFF; --primary-d:#8CC0FF; --primary-soft:#17304F; --on-primary:#08111D;
+    --go-a:#3B8BF0; --go-b:#1A5DBB;
+    --accent:#FBBF24; --border:#243A56; --chip:#1A2C43; --field:#101F31;
+    --ok:#4ADE80; --ok-bg:#12301F; --bad:#F87171; --bad-bg:#3A1818;
+    --kr-bg:#17304F; --kr-fg:#9CC6FF; --kr-bd:#274B75;
+    --cn-bg:#3B2414; --cn-fg:#FFB27A; --cn-bd:#5C3A22;
+    --ot-bg:#12301F; --ot-fg:#7BE0A2; --ot-bd:#1F4A32;
+    --shadow:0 4px 18px rgba(0,0,0,.45);
+    --toast-bg:#E9F1FB; --toast-fg:#10243E;
+  }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text)}
+body{min-height:100vh;font-size:16px;line-height:1.45;font-family:-apple-system,"Noto Sans KR","Noto Sans CJK KR","Malgun Gothic",system-ui,sans-serif;touch-action:manipulation;-webkit-text-size-adjust:100%}
+button,input{font-family:inherit;color:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+
+/* ---------- top bar ---------- */
+.headwrap{position:sticky;top:0;z-index:20;background:var(--bg);background:color-mix(in srgb, var(--bg) 90%, transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid var(--border)}
+.topbar{max-width:560px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:calc(10px + var(--safe-t)) 12px 8px}
+.brand{display:flex;align-items:center;gap:6px;min-width:0}
+.brand-mark{font-size:20px;line-height:1}
+.app-title{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lang-switch{display:flex;gap:2px;padding:3px;border-radius:999px;background:var(--chip);border:1px solid var(--border);flex:none}
+.lang-switch button{border:none;background:transparent;color:var(--muted);font-size:12px;font-weight:700;padding:6px 8px;border-radius:999px;line-height:1;white-space:nowrap}
+.lang-switch button.active{background:var(--primary);color:var(--on-primary)}
+
+/* ---------- layout ---------- */
+.main{max-width:560px;margin:0 auto;padding:12px 12px calc(28px + var(--safe-b))}
+.card{background:var(--card);border:1px solid var(--border);border-radius:22px;padding:14px 14px 13px;margin:0 0 12px;box-shadow:var(--shadow);animation:fade .18s ease}
+@keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
+.card-kicker{font-size:12px;font-weight:800;letter-spacing:.02em;color:var(--muted);margin:0 0 7px}
+.divider{height:1px;background:var(--border);margin:13px 0 12px}
+
+/* ---------- location card ---------- */
+.loc-top{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:9px}
+.loc-titles{min-width:0}
+.loc-status{font-size:14.5px;font-weight:700;color:var(--text);line-height:1.35}
+.loc-coords{font-size:12px;font-weight:600;color:var(--muted);margin-top:2px;font-variant-numeric:tabular-nums}
+.country-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 9px;border-radius:999px;font-size:11.5px;font-weight:800;border:1px solid var(--border);white-space:nowrap;flex:none}
+.country-badge .badge-flag{font-size:13px;line-height:1}
+.country-badge .badge-mode{font-weight:700;font-size:10.5px;opacity:.8}
+.country-badge.kr{background:var(--kr-bg);color:var(--kr-fg);border-color:var(--kr-bd)}
+.country-badge.cn{background:var(--cn-bg);color:var(--cn-fg);border-color:var(--cn-bd)}
+.country-badge.other{background:var(--ot-bg);color:var(--ot-fg);border-color:var(--ot-bd)}
+.btn-locate{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1.5px solid var(--primary);background:var(--card);color:var(--primary-d);font-size:13.5px;font-weight:800;padding:9px 14px;border-radius:999px;line-height:1.2;margin:0 0 11px}
+.btn-locate .ico{font-size:14px;line-height:1}
+.btn-locate:active{transform:scale(.97)}
+.btn-locate.loading{opacity:.65}
+.region-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.mini-label{font-size:12px;font-weight:800;color:var(--muted);flex:none}
+
+/* ---------- chips ---------- */
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.chip{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--chip);color:var(--text);font-size:13px;font-weight:700;padding:7px 12px;border-radius:999px;line-height:1.2}
+.chip .chip-ico{font-size:14px;line-height:1}
+.chip.active{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+
+/* ---------- search card ---------- */
+.search-row{display:flex;align-items:center;gap:6px;background:var(--field);border:1.5px solid var(--border);border-radius:17px;padding:4px 6px 4px 12px;margin:0 0 9px;transition:border-color .15s, box-shadow .15s}
+.search-row:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft)}
+.search-ico{font-size:17px;line-height:1;flex:none;opacity:.9}
+.search-input{flex:1;min-width:0;border:none;outline:none;background:transparent;font-size:17px;font-weight:600;padding:11px 2px;line-height:1.3}
+.search-input::placeholder{color:var(--muted);font-weight:500;opacity:.85}
+.icon-btn{border:none;background:var(--chip);color:var(--muted);width:36px;height:36px;border-radius:50%;font-size:14px;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.search-tools{display:flex;gap:6px;flex-wrap:wrap}
+.tool-btn{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12.5px;font-weight:800;padding:8px 12px;border-radius:999px;line-height:1.2}
+.tool-btn:active{transform:scale(.97)}
+
+/* ---------- map app picker ---------- */
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.seg-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1.5px solid var(--border);background:var(--card);color:var(--text);border-radius:15px;padding:10px 4px;font-size:12.5px;font-weight:800;line-height:1.2;min-width:0}
+.seg-btn span:last-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.seg-btn.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-d);box-shadow:inset 0 0 0 1px var(--primary)}
+.seg-btn:active{transform:scale(.98)}
+.app-dot{display:inline-flex;align-items:center;justify-content:center;width:25px;height:25px;border-radius:8px;font-size:13px;font-weight:900;line-height:1;flex:none;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.app-dot.google{background:#1A73E8;color:#fff}
+.app-dot.kakao{background:#FEE500;color:#3C1E1E}
+.app-dot.naver{background:#03C75A;color:#fff}
+.app-dot.amap{background:#1677FF;color:#fff;font-size:13px}
+.fixed-app{display:flex;align-items:center;gap:8px;border:1.5px solid var(--border);background:var(--card-2);border-radius:15px;padding:11px 13px}
+.fixed-app-name{font-size:15px;font-weight:800}
+.app-note{font-size:12px;font-weight:600;color:var(--muted);margin:7px 2px 12px;line-height:1.4}
+.btn-go{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;border:none;border-radius:18px;padding:16px 12px;font-size:17px;font-weight:800;line-height:1.2;color:#fff;background:linear-gradient(135deg,var(--go-a),var(--go-b));box-shadow:0 6px 16px rgba(17,103,216,.28)}
+.btn-go .ico{font-size:19px;line-height:1}
+.btn-go:active{transform:scale(.985)}
+.alt-title{font-size:12px;font-weight:800;color:var(--muted);margin:13px 2px 6px}
+.alt-row{display:flex;gap:6px;flex-wrap:wrap}
+.alt-btn{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--border);background:var(--card);color:var(--text);font-size:12.5px;font-weight:800;padding:7px 11px 7px 8px;border-radius:999px;line-height:1.2}
+.alt-btn .app-dot{width:21px;height:21px;font-size:11px;border-radius:7px}
+.alt-btn:active{transform:scale(.97)}
+
+/* ---------- recent ---------- */
+.recent-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:2px}
+.recent-head .card-kicker{margin:0}
+.link-btn{border:none;background:transparent;color:var(--primary-d);font-size:12px;font-weight:800;padding:4px 6px;border-radius:8px;line-height:1.2}
+.recent-empty{font-size:13px;color:var(--muted);font-weight:600;padding:8px 2px 4px}
+.recent-item{display:flex;align-items:center;gap:4px;border-bottom:1px solid var(--border)}
+.recent-item:last-child{border-bottom:none}
+.recent-main{flex:1;min-width:0;display:flex;align-items:center;gap:8px;border:none;background:transparent;text-align:left;padding:11px 4px;font-size:14.5px;font-weight:700;line-height:1.3}
+.recent-ico{font-size:14px;line-height:1;flex:none}
+.recent-q{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-del{flex:none;border:none;background:transparent;color:var(--muted);font-size:13px;font-weight:800;width:38px;height:38px;border-radius:50%}
+.recent-del:active{background:var(--chip)}
+
+/* ---------- footer / toast ---------- */
+.footer-note{font-size:11.5px;font-weight:600;color:var(--muted);text-align:center;margin:14px 8px 0;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(26px + var(--safe-b));transform:translateX(-50%);background:var(--toast-bg);color:var(--toast-fg);padding:11px 18px;border-radius:999px;font-size:13.5px;font-weight:700;line-height:1.35;box-shadow:0 8px 24px rgba(0,0,0,.28);z-index:50;max-width:calc(100vw - 32px);text-align:center}
+</style>
+</head>
+<body>
+<header class="headwrap">
+  <div class="topbar">
+    <div class="brand">
+      <span class="brand-mark">🧭</span>
+      <h1 class="app-title" id="appTitle">스마트길찾기</h1>
+    </div>
+    <div class="lang-switch" id="langSwitch">
+      <button type="button" data-action="lang" data-lang="ko" class="active">한국어</button>
+      <button type="button" data-action="lang" data-lang="en">EN</button>
+      <button type="button" data-action="lang" data-lang="ja">日本語</button>
+      <button type="button" data-action="lang" data-lang="zh">中文</button>
+    </div>
+  </div>
+</header>
+
+<main class="main">
+  <section class="card loc-card">
+    <div class="loc-top">
+      <div class="loc-titles">
+        <div class="card-kicker" id="locTitle">현재 위치</div>
+        <div class="loc-status" id="locStatus"></div>
+        <div class="loc-coords" id="locCoords"></div>
+      </div>
+      <div class="country-badge kr" id="countryBadge"></div>
+    </div>
+    <button type="button" class="btn-locate" id="btnLocate" data-action="locate"><span class="ico">📍</span><span id="btnLocateLabel">내 위치 찾기</span></button>
+    <div class="region-row">
+      <span class="mini-label" id="regionLabel">지역</span>
+      <div class="chips" id="regionChips"></div>
+    </div>
+  </section>
+
+  <section class="card search-card">
+    <div class="card-kicker" id="destTitle">목적지 검색</div>
+    <div class="search-row">
+      <span class="search-ico">🔍</span>
+      <input id="searchInput" class="search-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="search" placeholder="지명이나 주소를 입력하세요">
+      <button type="button" class="icon-btn" id="btnClear" data-action="clear" aria-label="지우기">✕</button>
+    </div>
+    <div class="search-tools">
+      <button type="button" class="tool-btn" data-action="paste">📋 <span id="pasteLabel">붙여넣기</span></button>
+      <button type="button" class="tool-btn" data-action="copy">📄 <span id="copyLabel">주소 복사</span></button>
+    </div>
+    <div class="divider"></div>
+    <div class="card-kicker" id="modeTitle">이동 수단</div>
+    <div class="chips mode-chips" id="modeChips"></div>
+    <div class="card-kicker" id="appTitleLabel" style="margin-top:12px">지도 앱</div>
+    <div id="appPicker"></div>
+    <div class="app-note" id="appNote"></div>
+    <button type="button" class="btn-go" id="btnGo" data-action="go"><span class="ico">🧭</span><span id="btnGoLabel">길찾기</span></button>
+    <div id="altApps"></div>
+  </section>
+
+  <section class="card recent-card">
+    <div class="recent-head">
+      <div class="card-kicker" id="recentTitle">최근 검색</div>
+      <button type="button" class="link-btn hidden" id="btnClearRecent" data-action="clear-recent">전체 삭제</button>
+    </div>
+    <div id="recentList"></div>
+  </section>
+  <p class="footer-note" id="footerNote"></p>
+</main>
+<div class="toast hidden" id="toast" role="status" aria-live="polite"></div>
+
+<script id="i18n-data" type="application/json">{"ko":{"appTitle":"스마트길찾기","locTitle":"현재 위치","btnLocate":"내 위치 찾기","regionTitle":"지역","gpsIdle":"내 위치를 확인하려면 아래 버튼을 눌러 주세요","gpsLoading":"위치를 확인하는 중…","gpsOk":"현재 위치를 찾았어요","gpsDenied":"위치 권한이 거부됐어요. 아래에서 지역을 직접 골라 주세요.","gpsTimeout":"위치 확인 시간이 초과됐어요. 다시 시도하거나 아래에서 지역을 골라 주세요.","gpsUnavailable":"이 기기에서는 위치 기능을 사용할 수 없어요. 아래에서 지역을 골라 주세요.","gpsError":"위치를 확인할 수 없어요. 아래에서 지역을 직접 골라 주세요.","coordsFmt":"위도 {lat} · 경도 {lon}","badgeManual":"수동 선택","badgeAuto":"자동 감지","regionAuto":"자동 감지","regionKR":"한국","regionCN":"중국","regionOTHER":"기타 해외","destTitle":"목적지 검색","searchPlaceholder":"지명이나 주소를 입력하세요","btnClear":"지우기","btnPaste":"붙여넣기","btnCopy":"주소 복사","copyDone":"주소를 복사했어요! 지도 앱에 붙여넣으세요.","copyEmpty":"복사할 목적지가 없어요","pasteDone":"붙여넣었어요","pasteEmpty":"붙여넣을 내용이 없어요","pasteDenied":"붙여넣을 수 없어요. 검색창을 길게 눌러 직접 붙여넣어 주세요.","modeTitle":"이동 수단","modeTransit":"대중교통","modeDriving":"자동차","modeWalking":"도보","appTitleLabel":"지도 앱","appGoogle":"구글지도","appKakao":"카카오맵","appNaver":"네이버지도","appAmap":"고덕지도","noteKR":"한국에서는 구글지도·카카오맵·네이버지도 중 골라요.","noteCN":"중국에서는 고덕지도(高德地图)를 이용해요.","noteOTHER":"그 밖의 나라에서는 구글지도를 이용해요.","btnGoFmt":"{app} 길찾기","altTitle":"다른 앱으로 바로 열기","recentTitle":"최근 검색","recentEmpty":"최근 검색 기록이 없어요","recentPicked":"검색창에 채웠어요. 길찾기를 눌러 주세요.","btnClearAll":"전체 삭제","btnDelete":"삭제","emptyQuery":"목적지를 입력해 주세요","toastOpenedAppFmt":"{app}에서 열었어요","toastOpenedBrowserFmt":"{app} 앱이 없어 브라우저로 열었어요","toastOpenFailed":"지도를 열 수 없어요","footer":"인터넷 없이도 동작해요 · 위치는 기기 안에서만 사용해요"},"en":{"appTitle":"Smart Navigator","locTitle":"Current location","btnLocate":"Find my location","regionTitle":"Region","gpsIdle":"Tap the button below to check your location","gpsLoading":"Checking your location…","gpsOk":"Location found","gpsDenied":"Location permission was denied. Choose your region below.","gpsTimeout":"Location request timed out. Try again or choose your region below.","gpsUnavailable":"Location isn't available on this device. Choose your region below.","gpsError":"Couldn't determine your location. Choose your region below.","coordsFmt":"Lat {lat} · Lng {lon}","badgeManual":"Manual","badgeAuto":"Auto","regionAuto":"Auto detect","regionKR":"South Korea","regionCN":"China","regionOTHER":"Other countries","destTitle":"Search destination","searchPlaceholder":"Enter a place or address","btnClear":"Clear","btnPaste":"Paste","btnCopy":"Copy address","copyDone":"Address copied! Paste it into a map app.","copyEmpty":"There's no destination to copy","pasteDone":"Pasted","pasteEmpty":"Nothing to paste","pasteDenied":"Couldn't paste. Long-press the search box to paste manually.","modeTitle":"Travel mode","modeTransit":"Transit","modeDriving":"Car","modeWalking":"Walk","appTitleLabel":"Map app","appGoogle":"Google Maps","appKakao":"KakaoMap","appNaver":"Naver Map","appAmap":"Amap (Gaode)","noteKR":"In Korea, choose Google Maps, KakaoMap, or Naver Map.","noteCN":"In China, this uses Amap (Gaode).","noteOTHER":"In other countries, this uses Google Maps.","btnGoFmt":"Directions with {app}","altTitle":"Open in another app","recentTitle":"Recent searches","recentEmpty":"No recent searches yet","recentPicked":"Filled in the search box — tap Directions.","btnClearAll":"Clear all","btnDelete":"Delete","emptyQuery":"Please enter a destination","toastOpenedAppFmt":"Opened in {app}","toastOpenedBrowserFmt":"{app} isn't installed — opened in the browser","toastOpenFailed":"Couldn't open a map app","footer":"Works offline · Your location stays on this device"},"ja":{"appTitle":"スマートナビ","locTitle":"現在地","btnLocate":"現在地を取得","regionTitle":"地域","gpsIdle":"下のボタンを押して現在地を確認してください","gpsLoading":"位置を確認しています…","gpsOk":"現在地を取得しました","gpsDenied":"位置情報の許可が拒否されました。下から地域を選んでください。","gpsTimeout":"位置情報の取得がタイムアウトしました。再試行するか、下から地域を選んでください。","gpsUnavailable":"この端末では位置情報を利用できません。下から地域を選んでください。","gpsError":"現在地を確認できませんでした。下から地域を選んでください。","coordsFmt":"緯度 {lat} · 経度 {lon}","badgeManual":"手動","badgeAuto":"自動","regionAuto":"自動検出","regionKR":"韓国","regionCN":"中国","regionOTHER":"その他の国","destTitle":"目的地を検索","searchPlaceholder":"地名や住所を入力してください","btnClear":"クリア","btnPaste":"貼り付け","btnCopy":"住所をコピー","copyDone":"住所をコピーしました！地図アプリに貼り付けてください。","copyEmpty":"コピーする目的地がありません","pasteDone":"貼り付けました","pasteEmpty":"貼り付ける内容がありません","pasteDenied":"貼り付けできません。検索ボックスを長押しして貼り付けてください。","modeTitle":"移動手段","modeTransit":"公共交通","modeDriving":"車","modeWalking":"徒歩","appTitleLabel":"地図アプリ","appGoogle":"Googleマップ","appKakao":"カカオマップ","appNaver":"ネイバー地図","appAmap":"高徳地図","noteKR":"韓国ではGoogleマップ・カカオマップ・ネイバー地図から選べます。","noteCN":"中国では高徳地図を利用します。","noteOTHER":"その他の国ではGoogleマップを利用します。","btnGoFmt":"{app}でルート検索","altTitle":"他のアプリで開く","recentTitle":"最近の検索","recentEmpty":"最近の検索履歴はありません","recentPicked":"検索ボックスに入力しました。ルート検索を押してください。","btnClearAll":"すべて削除","btnDelete":"削除","emptyQuery":"目的地を入力してください","toastOpenedAppFmt":"{app}で開きました","toastOpenedBrowserFmt":"{app}アプリがないためブラウザで開きました","toastOpenFailed":"地図を開けませんでした","footer":"オフラインでも動作 · 位置情報は端末内だけで使用"},"zh":{"appTitle":"智能导航","locTitle":"当前位置","btnLocate":"定位我的位置","regionTitle":"地区","gpsIdle":"点击下方按钮确认您的位置","gpsLoading":"正在确认位置…","gpsOk":"已找到当前位置","gpsDenied":"位置权限被拒绝。请在下方手动选择地区。","gpsTimeout":"定位超时。请重试或在下方选择地区。","gpsUnavailable":"此设备无法使用定位功能。请在下方选择地区。","gpsError":"无法确认当前位置。请在下方手动选择地区。","coordsFmt":"纬度 {lat} · 经度 {lon}","badgeManual":"手动","badgeAuto":"自动","regionAuto":"自动检测","regionKR":"韩国","regionCN":"中国","regionOTHER":"其他海外","destTitle":"搜索目的地","searchPlaceholder":"请输入地名或地址","btnClear":"清除","btnPaste":"粘贴","btnCopy":"复制地址","copyDone":"已复制地址！请粘贴到地图应用。","copyEmpty":"没有可复制的目的地","pasteDone":"已粘贴","pasteEmpty":"剪贴板是空的","pasteDenied":"无法粘贴。请长按搜索框手动粘贴。","modeTitle":"出行方式","modeTransit":"公共交通","modeDriving":"驾车","modeWalking":"步行","appTitleLabel":"地图应用","appGoogle":"谷歌地图","appKakao":"Kakao地图","appNaver":"Naver地图","appAmap":"高德地图","noteKR":"在韩国可选择谷歌地图、Kakao地图或Naver地图。","noteCN":"在中国使用高德地图。","noteOTHER":"在其他国家使用谷歌地图。","btnGoFmt":"用{app}导航","altTitle":"用其他应用打开","recentTitle":"最近搜索","recentEmpty":"暂无最近搜索记录","recentPicked":"已填入搜索框，请点击导航。","btnClearAll":"全部删除","btnDelete":"删除","emptyQuery":"请输入目的地","toastOpenedAppFmt":"已在{app}中打开","toastOpenedBrowserFmt":"未安装{app}，已用浏览器打开","toastOpenFailed":"无法打开地图应用","footer":"离线也能使用 · 位置信息仅在设备内使用"}}</script>
+<script id="app-meta" type="application/json">{"app":"스마트길찾기","appEn":"Smart Navigator","version":"1.0.0","versionCode":1,"package":"com.rimfather.smartnav"}</script>
+<script>
+(function(){
+  'use strict';
+
+  var LANGS = ['ko', 'en', 'ja', 'zh'];
+  var REGIONS = ['KR', 'CN', 'OTHER'];
+  var MODES = ['transit', 'driving', 'walking'];
+  var KO_APPS = ['google', 'kakao', 'naver'];
+  var ALL_APPS = ['google', 'kakao', 'naver', 'amap'];
+  var APP_DOT = { google: 'G', kakao: 'K', naver: 'N', amap: '高' };
+  var REGION_FLAG = { KR: '🇰🇷', CN: '🇨🇳', OTHER: '🌍' };
+  var APP_KEY = { google: 'appGoogle', kakao: 'appKakao', naver: 'appNaver', amap: 'appAmap' };
+  var STORE = {
+    lang: 'smartnav.lang',
+    mode: 'smartnav.mode',
+    koApp: 'smartnav.koApp',
+    region: 'smartnav.region',
+    recent: 'smartnav.recent'
+  };
+  var MAX_RECENT = 20;
+  var MAX_QUERY = 200;
+  var AMAP_T = { driving: 0, transit: 1, walking: 2 };
+
+  // Geographic bounding boxes: [latMin, latMax, lonMin, lonMax]
+  var BOX = {
+    KR: [33.0, 38.65, 124.5, 131.95],
+    CN: [18.0, 53.6, 73.5, 135.1],
+    HK: [22.15, 22.58, 113.82, 114.45],
+    MO: [22.10, 22.22, 113.52, 113.60],
+    TW: [21.8, 25.4, 119.3, 122.1]
+  };
+
+  var I18N = {};
+  try {
+    I18N = JSON.parse(document.getElementById('i18n-data').textContent);
+  } catch (e) {
+    I18N = {};
+  }
+
+  var state = {
+    lang: 'ko',
+    query: '',
+    mode: 'transit',
+    koApp: 'google',
+    regionOverride: null,
+    geo: { status: 'idle', lat: null, lon: null, acc: null, country: null, err: '', src: '' },
+    recent: [],
+    toast: null
+  };
+  var toastTimer = null;
+
+  /* ---------------- storage ---------------- */
+
+  function readStore(key) {
+    try { return localStorage.getItem(key); } catch (e) { return null; }
+  }
+
+  function writeStore(key, val) {
+    try {
+      if (val === null || val === undefined) {
+        localStorage.removeItem(key);
+      } else {
+        localStorage.setItem(key, String(val));
+      }
+    } catch (e) {}
+  }
+
+  /* ---------------- i18n ---------------- */
+
+  function t(key) {
+    var d = I18N[state.lang] || I18N.ko || {};
+    if (Object.prototype.hasOwnProperty.call(d, key)) return d[key];
+    var k = I18N.ko || {};
+    return Object.prototype.hasOwnProperty.call(k, key) ? k[key] : key;
+  }
+
+  function tf(key, vars) {
+    var s = t(key);
+    for (var name in vars) {
+      if (Object.prototype.hasOwnProperty.call(vars, name)) {
+        s = s.split('{' + name + '}').join(String(vars[name]));
+      }
+    }
+    return s;
+  }
+
+  function appName(app) {
+    return t(APP_KEY[app] || 'appGoogle');
+  }
+
+  function regionName(region) {
+    return t('region' + region);
+  }
+
+  /* ---------------- helpers ---------------- */
+
+  function esc(s) {
+    return String(s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function getBridge() {
+    try {
+      if (typeof AndroidBridge !== 'undefined' && AndroidBridge) return AndroidBridge;
+    } catch (e) {}
+    return null;
+  }
+
+  function sanitizeQuery(raw) {
+    var s = (raw === null || raw === undefined) ? '' : String(raw);
+    s = s.replace(/[\u0000-\u001f\u007f]+/g, ' ');
+    s = s.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    if (s.length > MAX_QUERY) s = s.slice(0, MAX_QUERY).replace(/\s+$/, '');
+    return s;
+  }
+
+  function isValidCoord(lat, lon) {
+    if (typeof lat !== 'number' || typeof lon !== 'number') return false;
+    if (!isFinite(lat) || !isFinite(lon)) return false;
+    if (lat === 0 && lon === 0) return false;
+    return lat >= -90 && lat <= 90 && lon >= -180 && lon <= 180;
+  }
+
+  function inBox(lat, lon, b) {
+    return lat >= b[0] && lat <= b[1] && lon >= b[2] && lon <= b[3];
+  }
+
+  /** WGS84 좌표로 국가 구분: KR(휴전선 이남) / CN(중국 본토) / OTHER(그 밖). 홍콩·마카오·대만은 OTHER. */
+  function detectCountry(lat, lon) {
+    if (!isValidCoord(lat, lon)) return null;
+    if (inBox(lat, lon, BOX.KR)) return 'KR';
+    if (inBox(lat, lon, BOX.CN)) {
+      if (inBox(lat, lon, BOX.HK) || inBox(lat, lon, BOX.MO) || inBox(lat, lon, BOX.TW)) return 'OTHER';
+      return 'CN';
+    }
+    return 'OTHER';
+  }
+
+  function effectiveRegion() {
+    if (state.regionOverride) return state.regionOverride;
+    if (state.geo && state.geo.status === 'ok' && state.geo.country) return state.geo.country;
+    return 'KR';
+  }
+
+  function activeApp() {
+    var region = effectiveRegion();
+    if (region === 'KR') return state.koApp;
+    if (region === 'CN') return 'amap';
+    return 'google';
+  }
+
+  function detectPlatform() {
+    var ua = (typeof navigator !== 'undefined' && navigator && navigator.userAgent) ? String(navigator.userAgent) : '';
+    if (/Android/i.test(ua)) return 'android';
+    if (/iPhone|iPad|iPod/i.test(ua)) return 'ios';
+    if (/Macintosh/i.test(ua) && navigator && navigator.maxTouchPoints && navigator.maxTouchPoints > 1) return 'ios';
+    return 'web';
+  }
+
+  /* ---------------- deep link / web URL builders ---------------- */
+
+  /**
+   * 지도 앱별 링크 묶음 { primary, fallback, web } 을 만든다.
+   *  - google: 구글지도 길찾기 URL(출발지 좌표가 있으면 origin 포함)
+   *  - kakao : kakaomap://search?q=... → kakaomap://open → https://map.kakao.com/link/search/{q}
+   *  - naver : nmap://search?query=...&appname=com.rimfather.smartnav → https://map.naver.com/p/search/{q}
+   *  - amap  : (android) androidamap://keywordNavi?... → amapuri://route/plan/?dname=...&t=0|1|2 → https://uri.amap.com/search?keyword={q}
+   *            (ios)     iosamap://path?sourceApplication=smartnav&dname=...&t=0|1|2 → web
+   */
+  function buildLinks(app, rawQuery, mode, pos, platform) {
+    var q = sanitizeQuery(rawQuery);
+    if (!q) return null;
+    var enc = encodeURIComponent(q);
+    var m = (mode === 'driving' || mode === 'walking' || mode === 'transit') ? mode : 'transit';
+    if (app === 'google') {
+      var googleUrl = 'https://www.google.com/maps/dir/?api=1&destination=' + enc + '&travelmode=' + m;
+      if (pos && isValidCoord(pos.lat, pos.lon)) {
+        googleUrl += '&origin=' + Number(pos.lat).toFixed(6) + ',' + Number(pos.lon).toFixed(6);
+      }
+      return { primary: googleUrl, fallback: '', web: googleUrl };
+    }
+    if (app === 'kakao') {
+      return {
+        primary: 'kakaomap://search?q=' + enc,
+        fallback: 'kakaomap://open',
+        web: 'https://map.kakao.com/link/search/' + enc
+      };
+    }
+    if (app === 'naver') {
+      return {
+        primary: 'nmap://search?query=' + enc + '&appname=com.rimfather.smartnav',
+        fallback: '',
+        web: 'https://map.naver.com/p/search/' + enc
+      };
+    }
+    if (app === 'amap') {
+      var tval = AMAP_T[m];
+      var web = 'https://uri.amap.com/search?keyword=' + enc;
+      if (platform === 'ios') {
+        return {
+          primary: 'iosamap://path?sourceApplication=smartnav&dname=' + enc + '&dev=0&t=' + tval,
+          fallback: '',
+          web: web
+        };
+      }
+      if (platform === 'android') {
+        return {
+          primary: 'androidamap://keywordNavi?sourceApplication=smartnav&keyword=' + enc + '&style=2',
+          fallback: 'amapuri://route/plan/?dname=' + enc + '&dev=0&t=' + tval,
+          web: web
+        };
+      }
+      return { primary: '', fallback: '', web: web };
+    }
+    return null;
+  }
+
+  /* ---------------- toast ---------------- */
+
+  function showToast(msg) {
+    state.toast = msg;
+    var el = document.getElementById('toast');
+    if (el) {
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+    if (toastTimer !== null) {
+      try { clearTimeout(toastTimer); } catch (e) {}
+    }
+    toastTimer = setTimeout(function() { hideToast(); }, 2600);
+  }
+
+  function hideToast() {
+    state.toast = null;
+    toastTimer = null;
+    var el = document.getElementById('toast');
+    if (el) el.classList.add('hidden');
+  }
+
+  /* ---------------- state mutations ---------------- */
+
+  function loadState() {
+    var lang = readStore(STORE.lang);
+    var mode = readStore(STORE.mode);
+    var app = readStore(STORE.koApp);
+    var region = readStore(STORE.region);
+    var recentRaw = readStore(STORE.recent);
+    state.lang = LANGS.indexOf(lang) >= 0 ? lang : 'ko';
+    state.mode = MODES.indexOf(mode) >= 0 ? mode : 'transit';
+    state.koApp = KO_APPS.indexOf(app) >= 0 ? app : 'google';
+    state.regionOverride = REGIONS.indexOf(region) >= 0 ? region : null;
+    state.recent = [];
+    if (recentRaw) {
+      try {
+        var arr = JSON.parse(recentRaw);
+        if (Object.prototype.toString.call(arr) === '[object Array]') {
+          for (var i = 0; i < arr.length; i++) {
+            var q = sanitizeQuery(arr[i]);
+            if (q && state.recent.indexOf(q) < 0) state.recent.push(q);
+            if (state.recent.length >= MAX_RECENT) break;
+          }
+        }
+      } catch (e) {}
+    }
+  }
+
+  function setLang(lang) {
+    if (LANGS.indexOf(lang) < 0) return;
+    state.lang = lang;
+    writeStore(STORE.lang, lang);
+    renderHeader();
+    renderLocation();
+    renderControls();
+    renderRecent();
+  }
+
+  function setMode(mode) {
+    if (MODES.indexOf(mode) < 0) return;
+    state.mode = mode;
+    writeStore(STORE.mode, mode);
+    renderControls();
+  }
+
+  function setKoApp(app) {
+    if (KO_APPS.indexOf(app) < 0) return;
+    state.koApp = app;
+    writeStore(STORE.koApp, app);
+    renderControls();
+  }
+
+  function setRegion(value) {
+    if (value === 'auto' || value === null || value === undefined || value === '') {
+      state.regionOverride = null;
+      writeStore(STORE.region, null);
+    } else if (REGIONS.indexOf(value) >= 0) {
+      state.regionOverride = value;
+      writeStore(STORE.region, value);
+    } else {
+      return;
+    }
+    renderLocation();
+    renderControls();
+  }
+
+  /* ---------------- location ---------------- */
+
+  function onGeoError(kind) {
+    var k = (kind === 'denied' || kind === 'timeout' || kind === 'unavailable') ? kind : 'error';
+    state.geo.status = k;
+    state.geo.err = k;
+    renderLocation();
+  }
+
+  function applyFix(lat, lon, acc, src) {
+    state.geo = {
+      status: 'ok',
+      lat: Number(lat),
+      lon: Number(lon),
+      acc: (typeof acc === 'number' && isFinite(acc)) ? acc : null,
+      country: detectCountry(Number(lat), Number(lon)),
+      err: '',
+      src: src || ''
+    };
+    renderLocation();
+    renderControls();
+  }
+
+  function locate() {
+    state.geo.status = 'loading';
+    state.geo.err = '';
+    renderLocation();
+    var bridge = getBridge();
+    if (bridge && typeof bridge.getLocation === 'function') {
+      try { bridge.getLocation(); } catch (e) { onGeoError('error'); }
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator && navigator.geolocation &&
+        typeof navigator.geolocation.getCurrentPosition === 'function') {
+      try {
+        navigator.geolocation.getCurrentPosition(function(pos) {
+          var c = pos && pos.coords ? pos.coords : null;
+          if (!c || !isValidCoord(c.latitude, c.longitude)) {
+            onGeoError('error');
+            return;
+          }
+          applyFix(c.latitude, c.longitude, c.accuracy, 'geolocation');
+        }, function(err) {
+          var code = (err && typeof err.code === 'number') ? err.code : 2;
+          if (code === 1) onGeoError('denied');
+          else if (code === 3) onGeoError('timeout');
+          else onGeoError('unavailable');
+        }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 });
+      } catch (e) {
+        onGeoError('error');
+      }
+      return;
+    }
+    onGeoError('unavailable');
+  }
+
+  window.onDeviceLocation = function(lat, lon, err) {
+    if (err) {
+      onGeoError(err);
+      return;
+    }
+    if (!isValidCoord(lat, lon)) {
+      onGeoError('error');
+      return;
+    }
+    applyFix(lat, lon, null, 'bridge');
+  };
+
+  /* ---------------- opening maps ---------------- */
+
+  function openWeb(url) {
+    if (!url) return;
+    var w = null;
+    try { w = window.open(url, '_blank'); } catch (e) { w = null; }
+    if (!w) {
+      try { window.location.href = url; } catch (e2) {}
+    }
+  }
+
+  /** 브라우저/PWA(iPhone 등): 딥링크를 먼저 시도하고, 앱이 안 열리면 웹으로 폴백. */
+  function launchFromBrowser(app, links) {
+    if (!links) return;
+    var hasDeep = !!links.primary && app !== 'google';
+    if (!hasDeep) {
+      openWeb(links.web);
+      return;
+    }
+    var fellBack = false;
+    var timerId = null;
+    function cancelTimer() {
+      if (timerId !== null) {
+        try { clearTimeout(timerId); } catch (e) {}
+        timerId = null;
+      }
+      if (document.removeEventListener) {
+        try { document.removeEventListener('visibilitychange', onVis); } catch (e2) {}
+      }
+    }
+    function onVis() {
+      if (document.hidden) cancelTimer();
+    }
+    if (document.addEventListener) document.addEventListener('visibilitychange', onVis);
+    timerId = setTimeout(function() {
+      timerId = null;
+      if (document.hidden) return;
+      if (!fellBack) {
+        fellBack = true;
+        openWeb(links.web);
+      }
+    }, 1400);
+    try {
+      window.location.href = links.primary;
+    } catch (e) {
+      if (!fellBack) { fellBack = true; openWeb(links.web); }
+    }
+  }
+
+  function openMapFor(app, q) {
+    var pos = null;
+    if (state.geo && state.geo.status === 'ok' && isValidCoord(state.geo.lat, state.geo.lon)) {
+      pos = { lat: state.geo.lat, lon: state.geo.lon };
+    }
+    var links = buildLinks(app, q, state.mode, pos, detectPlatform());
+    if (!links) {
+      showToast(t('toastOpenFailed'));
+      return;
+    }
+    var bridge = getBridge();
+    if (bridge && typeof bridge.openMap === 'function') {
+      try {
+        bridge.openMap(app, links.primary || '', links.fallback || '', links.web || '');
+      } catch (e) {
+        showToast(t('toastOpenFailed'));
+      }
+      return;
+    }
+    launchFromBrowser(app, links);
+  }
+
+  window.onMapOpenResult = function(app, via) {
+    var name = appName(app);
+    if (via === 'deeplink' || via === 'package' || via === 'app') {
+      showToast(tf('toastOpenedAppFmt', { app: name }));
+    } else if (via === 'browser') {
+      showToast(tf('toastOpenedBrowserFmt', { app: name }));
+    } else {
+      showToast(t('toastOpenFailed'));
+    }
+  };
+
+  /* ---------------- search / recent ---------------- */
+
+  function focusInput() {
+    var input = document.getElementById('searchInput');
+    if (input && typeof input.focus === 'function') {
+      try { input.focus(); } catch (e) {}
+    }
+  }
+
+  function addRecent(q) {
+    var arr = [];
+    for (var i = 0; i < state.recent.length; i++) {
+      if (state.recent[i] !== q) arr.push(state.recent[i]);
+    }
+    arr.unshift(q);
+    state.recent = arr.slice(0, MAX_RECENT);
+    writeStore(STORE.recent, JSON.stringify(state.recent));
+    renderRecent();
+  }
+
+  function doSearch(app) {
+    var q = sanitizeQuery(state.query);
+    if (!q) {
+      showToast(t('emptyQuery'));
+      focusInput();
+      return false;
+    }
+    state.query = q;
+    var input = document.getElementById('searchInput');
+    if (input && input.value !== q) input.value = q;
+    addRecent(q);
+    openMapFor(app, q);
+    return true;
+  }
+
+  function submitSearch() {
+    return doSearch(activeApp());
+  }
+
+  function allowedAppsForRegion(region) {
+    if (region === 'KR') return KO_APPS;
+    if (region === 'CN') return ['amap'];
+    return ['google'];
+  }
+
+  function openAltApp(app) {
+    if (allowedAppsForRegion(effectiveRegion()).indexOf(app) < 0) return;
+    doSearch(app);
+  }
+
+  function clearQuery() {
+    state.query = '';
+    var input = document.getElementById('searchInput');
+    if (input) input.value = '';
+    focusInput();
+  }
+
+  function pickRecent(raw) {
+    var q = sanitizeQuery(raw);
+    if (!q) return;
+    state.query = q;
+    var input = document.getElementById('searchInput');
+    if (input) input.value = q;
+    if (input && typeof input.scrollIntoView === 'function') {
+      try { input.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+    }
+    focusInput();
+    showToast(t('recentPicked'));
+  }
+
+  function deleteRecent(raw) {
+    var q = sanitizeQuery(raw);
+    var arr = [];
+    for (var i = 0; i < state.recent.length; i++) {
+      if (state.recent[i] !== q) arr.push(state.recent[i]);
+    }
+    state.recent = arr;
+    writeStore(STORE.recent, state.recent.length ? JSON.stringify(state.recent) : null);
+    renderRecent();
+  }
+
+  function clearRecent() {
+    state.recent = [];
+    writeStore(STORE.recent, null);
+    renderRecent();
+  }
+
+  /* ---------------- clipboard ---------------- */
+
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      if (document.body && document.body.appendChild) document.body.appendChild(ta);
+      if (typeof ta.select === 'function') ta.select();
+      document.execCommand('copy');
+      if (document.body && document.body.removeChild) document.body.removeChild(ta);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function copyAddress() {
+    var q = sanitizeQuery(state.query);
+    if (!q) {
+      showToast(t('copyEmpty'));
+      return false;
+    }
+    var ok = false;
+    var bridge = getBridge();
+    if (bridge && typeof bridge.copyText === 'function') {
+      try { bridge.copyText(q); ok = true; } catch (e) { ok = false; }
+    } else if (typeof navigator !== 'undefined' && navigator && navigator.clipboard &&
+               typeof navigator.clipboard.writeText === 'function') {
+      try { navigator.clipboard.writeText(q); ok = true; } catch (e) { ok = false; }
+    }
+    if (!ok) legacyCopy(q);
+    showToast(t('copyDone'));
+    return true;
+  }
+
+  function applyPaste(txt) {
+    var q = sanitizeQuery(txt);
+    if (!q) {
+      showToast(t('pasteEmpty'));
+      return;
+    }
+    state.query = q;
+    var input = document.getElementById('searchInput');
+    if (input) input.value = q;
+    focusInput();
+    showToast(t('pasteDone'));
+  }
+
+  function pasteFromClipboard() {
+    var bridge = getBridge();
+    if (bridge && typeof bridge.getClipboard === 'function') {
+      var txt = '';
+      try { txt = bridge.getClipboard(); } catch (e) { txt = ''; }
+      applyPaste(txt);
+      return;
+    }
+    if (typeof navigator !== 'undefined' && navigator && navigator.clipboard &&
+        typeof navigator.clipboard.readText === 'function') {
+      try {
+        var p = navigator.clipboard.readText();
+        if (p && typeof p.then === 'function') {
+          p.then(function(val) { applyPaste(val); }, function() { showToast(t('pasteDenied')); });
+        } else {
+          applyPaste(p);
+        }
+      } catch (e) {
+        showToast(t('pasteDenied'));
+      }
+      return;
+    }
+    showToast(t('pasteDenied'));
+  }
+
+  /* ---------------- rendering ---------------- */
+
+  function renderHeader() {
+    document.title = t('appTitle');
+    if (document.documentElement) document.documentElement.lang = state.lang;
+    setText('appTitle', t('appTitle'));
+    var btns = document.querySelectorAll('[data-action="lang"]');
+    for (var i = 0; i < btns.length; i++) {
+      var on = btns[i].getAttribute('data-lang') === state.lang;
+      if (btns[i].classList) btns[i].classList.toggle('active', on);
+    }
+  }
+
+  function renderLocation() {
+    setText('locTitle', t('locTitle'));
+    setText('btnLocateLabel', t('btnLocate'));
+    setText('regionLabel', t('regionTitle'));
+    var st = state.geo.status;
+    var msg;
+    if (st === 'loading') msg = t('gpsLoading');
+    else if (st === 'ok') msg = t('gpsOk');
+    else if (st === 'denied') msg = t('gpsDenied');
+    else if (st === 'timeout') msg = t('gpsTimeout');
+    else if (st === 'unavailable') msg = t('gpsUnavailable');
+    else if (st === 'error') msg = t('gpsError');
+    else msg = t('gpsIdle');
+    setText('locStatus', msg);
+
+    var coords = '';
+    if (st === 'ok' && isValidCoord(state.geo.lat, state.geo.lon)) {
+      coords = tf('coordsFmt', { lat: Number(state.geo.lat).toFixed(5), lon: Number(state.geo.lon).toFixed(5) });
+    }
+    setText('locCoords', coords);
+
+    var region = effectiveRegion();
+    var badge = document.getElementById('countryBadge');
+    if (badge) {
+      badge.className = 'country-badge ' + region.toLowerCase();
+      badge.innerHTML = '<span class="badge-flag">' + REGION_FLAG[region] + '</span>' +
+        '<span class="badge-name">' + esc(regionName(region)) + '</span>' +
+        '<span class="badge-mode">' + esc(state.regionOverride ? t('badgeManual') : t('badgeAuto')) + '</span>';
+    }
+
+    var chips = document.getElementById('regionChips');
+    if (chips) {
+      var cur = state.regionOverride || 'auto';
+      var defs = [['auto', '🌐', t('regionAuto')], ['KR', REGION_FLAG.KR, t('regionKR')], ['CN', REGION_FLAG.CN, t('regionCN')], ['OTHER', REGION_FLAG.OTHER, t('regionOTHER')]];
+      var html = '';
+      for (var i = 0; i < defs.length; i++) {
+        var d = defs[i];
+        html += '<button type="button" class="chip' + (cur === d[0] ? ' active' : '') + '" data-action="region" data-region="' + d[0] + '"><span class="chip-ico">' + d[1] + '</span>' + esc(d[2]) + '</button>';
+      }
+      chips.innerHTML = html;
+    }
+
+    var btn = document.getElementById('btnLocate');
+    if (btn && btn.classList) btn.classList.toggle('loading', st === 'loading');
+  }
+
+  function renderControls() {
+    setText('destTitle', t('destTitle'));
+    setText('modeTitle', t('modeTitle'));
+    setText('appTitleLabel', t('appTitleLabel'));
+    setText('pasteLabel', t('btnPaste'));
+    setText('copyLabel', t('btnCopy'));
+
+    var input = document.getElementById('searchInput');
+    if (input) {
+      if (input.placeholder !== t('searchPlaceholder')) input.placeholder = t('searchPlaceholder');
+      if (input.value !== state.query) input.value = state.query;
+      if (input.setAttribute) input.setAttribute('aria-label', t('destTitle'));
+    }
+    var bc = document.getElementById('btnClear');
+    if (bc && bc.setAttribute) bc.setAttribute('aria-label', t('btnClear'));
+
+    var modes = document.getElementById('modeChips');
+    if (modes) {
+      var mdefs = [['transit', '🚇', t('modeTransit')], ['driving', '🚗', t('modeDriving')], ['walking', '🚶', t('modeWalking')]];
+      var mhtml = '';
+      for (var i = 0; i < mdefs.length; i++) {
+        var md = mdefs[i];
+        mhtml += '<button type="button" class="chip' + (state.mode === md[0] ? ' active' : '') + '" data-action="mode" data-mode="' + md[0] + '"><span class="chip-ico">' + md[1] + '</span>' + esc(md[2]) + '</button>';
+      }
+      modes.innerHTML = mhtml;
+    }
+
+    var region = effectiveRegion();
+    var app = activeApp();
+    var picker = document.getElementById('appPicker');
+    if (picker) {
+      if (region === 'KR') {
+        var phtml = '';
+        for (var j = 0; j < KO_APPS.length; j++) {
+          var a = KO_APPS[j];
+          phtml += '<button type="button" class="seg-btn' + (state.koApp === a ? ' active' : '') + '" data-action="ko-app" data-app="' + a + '"><span class="app-dot ' + a + '">' + APP_DOT[a] + '</span><span>' + esc(appName(a)) + '</span></button>';
+        }
+        picker.innerHTML = '<div class="seg" role="group">' + phtml + '</div>';
+      } else {
+        picker.innerHTML = '<div class="fixed-app"><span class="app-dot ' + app + '">' + APP_DOT[app] + '</span><span class="fixed-app-name">' + esc(appName(app)) + '</span></div>';
+      }
+    }
+
+    var note = document.getElementById('appNote');
+    if (note) note.textContent = t(region === 'KR' ? 'noteKR' : (region === 'CN' ? 'noteCN' : 'noteOTHER'));
+
+    setText('btnGoLabel', tf('btnGoFmt', { app: appName(app) }));
+
+    var alt = document.getElementById('altApps');
+    if (alt) {
+      if (region === 'KR') {
+        var others = [];
+        for (var k = 0; k < KO_APPS.length; k++) {
+          if (KO_APPS[k] !== state.koApp) others.push(KO_APPS[k]);
+        }
+        var ahtml = '<div class="alt-title">' + esc(t('altTitle')) + '</div><div class="alt-row">';
+        for (var x = 0; x < others.length; x++) {
+          var oa = others[x];
+          ahtml += '<button type="button" class="alt-btn" data-action="alt-app" data-app="' + oa + '"><span class="app-dot ' + oa + '">' + APP_DOT[oa] + '</span>' + esc(appName(oa)) + '</button>';
+        }
+        ahtml += '</div>';
+        alt.innerHTML = ahtml;
+      } else {
+        alt.innerHTML = '';
+      }
+    }
+
+    setText('recentTitle', t('recentTitle'));
+    setText('btnClearRecent', t('btnClearAll'));
+    setText('footerNote', t('footer'));
+  }
+
+  function renderRecent() {
+    var list = document.getElementById('recentList');
+    if (list) {
+      if (!state.recent.length) {
+        list.innerHTML = '<div class="recent-empty">' + esc(t('recentEmpty')) + '</div>';
+      } else {
+        var html = '';
+        for (var i = 0; i < state.recent.length; i++) {
+          var q = state.recent[i];
+          html += '<div class="recent-item">' +
+            '<button type="button" class="recent-main" data-action="recent" data-q="' + esc(q) + '"><span class="recent-ico">🕘</span><span class="recent-q">' + esc(q) + '</span></button>' +
+            '<button type="button" class="recent-del" data-action="recent-del" data-q="' + esc(q) + '" aria-label="' + esc(t('btnDelete')) + '">✕</button>' +
+            '</div>';
+        }
+        list.innerHTML = html;
+      }
+    }
+    var clr = document.getElementById('btnClearRecent');
+    if (clr && clr.classList) clr.classList.toggle('hidden', !state.recent.length);
+  }
+
+  function renderAll() {
+    renderHeader();
+    renderLocation();
+    renderControls();
+    renderRecent();
+  }
+
+  /* ---------------- events ---------------- */
+
+  function onClick(e) {
+    var target = e && e.target;
+    var el = (target && target.closest) ? target.closest('[data-action]') : null;
+    if (!el) return;
+    var action = el.getAttribute('data-action');
+    if (action === 'lang') setLang(el.getAttribute('data-lang'));
+    else if (action === 'locate') locate();
+    else if (action === 'region') setRegion(el.getAttribute('data-region'));
+    else if (action === 'mode') setMode(el.getAttribute('data-mode'));
+    else if (action === 'ko-app') setKoApp(el.getAttribute('data-app'));
+    else if (action === 'alt-app') openAltApp(el.getAttribute('data-app'));
+    else if (action === 'go') submitSearch();
+    else if (action === 'clear') clearQuery();
+    else if (action === 'paste') pasteFromClipboard();
+    else if (action === 'copy') copyAddress();
+    else if (action === 'recent') pickRecent(el.getAttribute('data-q'));
+    else if (action === 'recent-del') deleteRecent(el.getAttribute('data-q'));
+    else if (action === 'clear-recent') clearRecent();
+  }
+
+  function onInput(e) {
+    var target = e && e.target;
+    if (target && target.id === 'searchInput') {
+      state.query = target.value;
+    }
+  }
+
+  function onKeyDown(e) {
+    var target = e && e.target;
+    if (target && target.id === 'searchInput' && (e.key === 'Enter' || e.keyCode === 13)) {
+      if (typeof e.preventDefault === 'function') e.preventDefault();
+      submitSearch();
+    }
+  }
+
+  function bindEvents() {
+    if (document.addEventListener) {
+      document.addEventListener('click', onClick);
+      document.addEventListener('input', onInput);
+      document.addEventListener('keydown', onKeyDown);
+    }
+  }
+
+  function init() {
+    loadState();
+    if (document.documentElement) document.documentElement.lang = state.lang;
+    bindEvents();
+    renderAll();
+    locate();
+  }
+
+  // test/debug hooks (read-only surface + pure functions)
+  window.__sn = {
+    state: state,
+    LANGS: LANGS,
+    REGIONS: REGIONS,
+    MODES: MODES,
+    KO_APPS: KO_APPS,
+    ALL_APPS: ALL_APPS,
+    BOX: BOX,
+    I18N: I18N,
+    STORE: STORE,
+    t: t,
+    tf: tf,
+    appName: appName,
+    regionName: regionName,
+    esc: esc,
+    sanitizeQuery: sanitizeQuery,
+    isValidCoord: isValidCoord,
+    detectCountry: detectCountry,
+    effectiveRegion: effectiveRegion,
+    activeApp: activeApp,
+    detectPlatform: detectPlatform,
+    buildLinks: buildLinks,
+    setLang: setLang,
+    setMode: setMode,
+    setKoApp: setKoApp,
+    setRegion: setRegion,
+    locate: locate,
+    applyFix: applyFix,
+    onGeoError: onGeoError,
+    openMapFor: openMapFor,
+    submitSearch: submitSearch,
+    doSearch: doSearch,
+    openAltApp: openAltApp,
+    clearQuery: clearQuery,
+    addRecent: addRecent,
+    pickRecent: pickRecent,
+    deleteRecent: deleteRecent,
+    clearRecent: clearRecent,
+    copyAddress: copyAddress,
+    pasteFromClipboard: pasteFromClipboard,
+    applyPaste: applyPaste,
+    showToast: showToast,
+    hideToast: hideToast,
+    launchFromBrowser: launchFromBrowser,
+    openWeb: openWeb,
+    renderAll: renderAll
+  };
+
+  // Service worker (PWA 오프라인 캐시) — https/localhost 에서만 등록. Android WebView(file:)에서는 건너뛴다.
+  try {
+    if (typeof navigator !== 'undefined' && navigator && 'serviceWorker' in navigator &&
+        typeof location !== 'undefined' && location &&
+        (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      if (typeof window.addEventListener === 'function') {
+        window.addEventListener('load', function() {
+          try { navigator.serviceWorker.register('./sw.js').catch(function() {}); } catch (e) {}
+        });
+      }
+    }
+  } catch (e) {}
+
+  init();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Compass ring (white) -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="4" android:fillColor="#00000000"
+        android:pathData="M54,54 m-21,0 a21,21 0 1,0 42,0 a21,21 0 1,0 -42,0" />
+    <!-- N/E/S/W ticks -->
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.4" android:strokeLineCap="round"
+        android:pathData="M54,27 L54,32 M54,76 L54,81 M27,54 L32,54 M76,54 L81,54" />
+    <!-- Needle: north (gold) -->
+    <path android:fillColor="#FFD166" android:pathData="M54,33 L61,54 L47,54 Z" />
+    <!-- Needle: south (white) -->
+    <path android:fillColor="#F8FAFC" android:pathData="M54,75 L61,54 L47,54 Z" />
+    <!-- Center pin -->
+    <path android:fillColor="#0B4EA2" android:strokeColor="#FFFFFF" android:strokeWidth="1.6"
+        android:pathData="M54,54 m-2.6,0 a2.6,2.6 0 1,0 5.2,0 a2.6,2.6 0 1,0 -5.2,0" />
+</vector>
